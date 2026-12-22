@@ -1,0 +1,114 @@
+{
+ "steps": [
+  [
+   {
+    "id": "crash-er-1",
+    "difficultyId": 2,
+    "title": "Ny forretningsmodel",
+    "question": "AI-agenterne har slettet halvdelen af datamodellen. Ledelsen vil redde firmaet med firmaabonnementer: én virksomhed kan have mange medarbejdere, og hver medarbejder kan have flere kontrakter over tid. Hvordan ændrer du ER-modellen?",
+    "options": [
+     "Ny tabel `company` og fremmednøglen `company_id` i `customer`",
+     "Kolonnerne `company_name` og `company_cvr` direkte i `contract`",
+     "Ny tabel `company_contract` med kolonnerne `employee1`, `employee2` …"
+    ],
+    "explanation": "Virksomhed–kunde er en én-til-mange-relation, så fremmednøglen ligger på mange-siden (`customer`). Firmadata i `contract` bliver gentaget på hver kontrakt (redundans), og en kolonne pr. medarbejder bryder 1NF."
+   },
+   {
+    "id": "crash-er-2",
+    "difficultyId": 2,
+    "title": "Udstyrspakker",
+    "question": "AI'en har lovet kunderne udstyrspakker (vinterdæk, anhængertræk, barnesæde), men har aldrig lavet dem i databasen. En pakke kan sidde på mange biler. Hvordan modellerer du det?",
+    "options": [
+     "Tabellen `equipment` og koblingstabellen `car_equipment`",
+     "En kolonne `equipment` i `car` med teksten \"vinterdæk,træk\"",
+     "Tabellen `equipment` med en kolonne `car_id`, der peger på bilen"
+    ],
+    "explanation": "Mange-til-mange kræver en koblingstabel. Kommaseparerede værdier bryder 1NF, og `car_id` i `equipment` giver kun én bil pr. pakke."
+   }
+  ],
+  [
+   {
+    "id": "crash-nf-1",
+    "difficultyId": 2,
+    "title": "Regnearket fra salg",
+    "question": "AI'en har eksporteret alle kontrakter til ét kæmpe regneark og slettet tabellerne. Hvilket design er på 3NF?",
+    "table": "kontrakt(kontrakt_id, kunde_navn, kunde_email, postnr, by, nummerplade, maerke, model, maanedspris)",
+    "options": [
+     "`customer`, `zip_code`, `car` og `contract`, hvor `by` ligger i `zip_code`",
+     "`customer`, `car` og `contract`, hvor `by` ligger i `customer`",
+     "Den samme tabel, men hvor `kunde_email` og `nummerplade` er UNIQUE"
+    ],
+    "explanation": "Kunde- og bildata afhænger ikke af kontrakten, så de får egne tabeller. `by` afhænger af `postnr` og ikke af kunden (transitiv afhængighed), så postnumre får også deres egen tabel. Først da er det 3NF."
+   },
+   {
+    "id": "crash-nf-2",
+    "difficultyId": 2,
+    "title": "Skadesarket",
+    "question": "En AI-agent har lavet denne tabel til skadeteamet. Hvilken normalform bryder den, og hvad er rettelsen?",
+    "table": "skade(rapport_id, kontrakt_id, dato, beskrivelse1, pris1, beskrivelse2, pris2, beskrivelse3, pris3)",
+    "options": [
+     "1NF. Skaderne skal være rækker i deres egen tabel `damage`",
+     "3NF. Kolonnen `dato` skal flyttes over i tabellen `contract`",
+     "Ingen. Tilføj `beskrivelse4` og `pris4`, så der er plads til flere"
+    ],
+    "explanation": "Nummererede kolonner er en gentagen gruppe, som bryder 1NF. Hver skade skal være en række i sin egen tabel med en fremmednøgle til rapporten. Sådan er Bilabonnements database også bygget."
+   }
+  ],
+  [
+   {
+    "sql": "crash-sql-1"
+   },
+   {
+    "sql": "crash-sql-2"
+   }
+  ],
+  [
+   {
+    "id": "crash-sp-1",
+    "difficultyId": 2,
+    "title": "Siden går ned",
+    "question": "AI-agenterne har skrevet en ny controller, og nu går siden /cars ned under trafikken. Hvad er den bedste rettelse?",
+    "code": [
+     "CarController.java",
+     [
+      [
+       "java",
+       "@GetMapping(\"/cars\")\npublic String cars(Model model) {\n    List<Car> available = new ArrayList<>();\n    for (Car car : carRepository.findAll()) {\n        if (carRepository.getStatus(car.getId()).equals(\"AVAILABLE\"))\n            available.add(car);\n    }\n    model.addAttribute(\"cars\", available);\n    return \"cars\";\n}",
+       31,
+       []
+      ]
+     ]
+    ],
+    "options": [
+     "Hent de ledige biler med én SQL-forespørgsel med JOIN",
+     "Køb en større server, og lad koden være, som den er",
+     "Flyt løkken ud i Thymeleaf, og filtrér med `th:if`"
+    ],
+    "explanation": "Koden laver én forespørgsel for listen og så én pr. bil (N+1-problemet). Én forespørgsel med JOIN og WHERE flytter filtreringen til databasen. I Thymeleaf kører den samme løkke bare et andet sted."
+   },
+   {
+    "id": "crash-sp-2",
+    "difficultyId": 2,
+    "title": "Whitelabel Error Page",
+    "question": "En AI-agent har »ryddet op« og slettet kunder. Nu viser /contracts en Whitelabel Error Page, og loggen siger: Property or field 'firstName' cannot be found on null. Hvad er rettelsen?",
+    "code": [
+     "contracts.html",
+     [
+      [
+       "html",
+       "<tr th:each=\"contract : ${contracts}\">\n    <td th:text=\"${contract.customer.firstName}\"></td>\n    <td th:text=\"${contract.car.licensePlate}\"></td>\n</tr>",
+       12,
+       []
+      ]
+     ]
+    ],
+    "options": [
+     "Brug `customer?.firstName`, og stop sletning af kunder med kontrakter",
+     "Brug `th:utext` i stedet for `th:text`, så tomme felter er tilladt",
+     "Pak tabellen ind i et `try`/`catch` i Thymeleaf-skabelonen"
+    ],
+    "explanation": "`?.` returnerer null i stedet for at kaste en fejl. Den egentlige fejl er, at kunder blev slettet, selvom kontrakterne peger på dem. Fremmednøglen i databasen burde have forhindret det. `th:utext` ændrer ikke noget, og Thymeleaf har ingen try/catch."
+   }
+  ]
+ ]
+}

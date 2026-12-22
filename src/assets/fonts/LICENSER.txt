@@ -1,0 +1,4 @@
+Skrifterne er frie og beskåret til de tegn, spillet bruger.
+SIL Open Font License 1.1 (https://openfontlicense.org): Besley, Old Standard TT, Libre Franklin, Libre Bodoni, Bodoni Moda,
+  Barlow Condensed, Lora, Tinos, PT Serif, UnifrakturMaguntia
+GUST Font License (https://www.gust.org.pl/projects/e-foundry/licenses): TeX Gyre Bonum (bookman.woff2)

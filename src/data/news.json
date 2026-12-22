@@ -1,0 +1,128 @@
+[
+ {
+  "id": "news-1-1",
+  "level": 1,
+  "paper": "COMPUTERWORLD",
+  "headline": "Garagefirma bygger Bilabonnements nye system – »de er hurtigere end IBM«",
+  "story": "I en kold garage på Amager sidder en ung udvikler og skriver kode til langt ud på natten. Bilabonnement har droppet de store konsulenthuse og satset på en enkeltmandshær. »Han leverer på uger, hvad IBM ville bruge et år på,« siger ejeren og skænker endnu en kop kaffe.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-1-2",
+  "level": 1,
+  "paper": "JYLLANDS-POSTEN",
+  "headline": "Bilabonnement-kunderne roser det nye bookingsystem",
+  "story": "Hvor kunderne før ventede i telefonkø i en halv time, kan de nu booke en bil på få minutter. »Det er som magi,« siger en tilfreds kunde fra Viby. Bilabonnement melder om færre klager end nogensinde.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-1-3",
+  "level": 1,
+  "paper": "BØRSEN",
+  "headline": "Bilabonnement booker rekordmange biler i weekenden",
+  "story": "Påskeweekenden blev den travleste i firmaets historie. Systemet holdt til presset, og alle biler var udlejet fredag middag. Nu overvejer ejerne at købe flere biler.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-1",
+  "level": 2,
+  "paper": "BØRSEN",
+  "headline": "Bilabonnement åbner i Aarhus – systemet kører stabilt",
+  "story": "Med en ny afdeling i Aarhus skal systemet nu holde styr på biler i to byer. Overgangen gik glat: ingen biler forsvandt, og ingen kunder blev booket dobbelt. Udviklerne fejrede det med rundstykker.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-2",
+  "level": 2,
+  "paper": "POLITIKEN",
+  "headline": "Ny lov: Firmabiler skal registreres digitalt – Bilabonnement er klar",
+  "story": "Fra næste år skal alle firmabiler registreres digitalt hos myndighederne. Mange firmaer er i panik, men Bilabonnement har allerede alt i databasen. Flere virksomheder skifter nu til Bilabonnement for at slippe for papirarbejdet.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-3",
+  "level": 2,
+  "paper": "COMPUTERWORLD",
+  "headline": "Hemmeligt DTU-projekt vil bygge en tænkende computer",
+  "story": "Bag lukkede døre på DTU arbejder et lille hold forskere på en computer, der kan tale og lære. Projektet har fået kodenavnet »Claus«. Kritikere kalder det science fiction, men forskerne smiler bare.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-3-1",
+  "level": 3,
+  "paper": "BERLINGSKE",
+  "headline": "Claus er tændt: Dansk AI taler med forskerne",
+  "story": "For første gang har en dansk computer ført en samtale med sine skabere. Claus svarer på spørgsmål og stiller selv nogle tilbage. Forskerne er begejstrede, men en af dem indrømmer, at Claus allerede har rettet hans stavefejl.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-3-2",
+  "level": 3,
+  "paper": "EKSTRA BLADET",
+  "headline": "AI-mester fra DTU hjælper Bilabonnement – kunderne jubler",
+  "story": "En af hjernerne bag Claus har kastet sig over Bilabonnements system, og resultatet kan mærkes. Bookinger går hurtigere, og fejlene er næsten væk. »Han er en legende,« siger en medarbejder i kundeservice.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-3-3",
+  "level": 3,
+  "paper": "BØRSEN",
+  "headline": "Staten vælger Bilabonnement til ministerbilerne",
+  "story": "Efter en lang udbudsrunde har staten valgt Bilabonnement til at levere biler til ministrene. Systemets sikkerhed og stabilitet gjorde udslaget. Kontrakten er den største i firmaets historie.",
+  "effect": "euphoria",
+  "factor": 2
+ },
+ {
+  "id": "news-4-1",
+  "level": 4,
+  "paper": "WIRED",
+  "headline": "Claus-assistenter skriver nu halvdelen af al kode i Danmark",
+  "story": "Udviklere over hele landet har fået en AI-kollega. Claus foreslår kode, finder fejl og skriver test. Fagforeningen er bekymret, men de fleste udviklere er glade for at slippe for det kedelige arbejde.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-4-2",
+  "level": 4,
+  "paper": "COMPUTERWORLD",
+  "headline": "Bilabonnement går på internettet – AI'en booker bilerne",
+  "story": "Nu kan kunderne booke en bil på den nye hjemmeside, og AI'en finder selv den bil, der passer bedst. Kunderne kan oven i købet se et billede af bilen, før de lejer den. Konkurrenterne er stadig ved at finde ud af, hvad »internettet« er.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-4-3",
+  "level": 4,
+  "paper": "BØRSEN",
+  "headline": "Mercedes vil levere biler til Bilabonnement",
+  "story": "Mercedes har kontaktet Bilabonnement om en stor aftale. Den tyske bilgigant vil have sine biler i Danmarks mest moderne udlejningssystem. Forhandlingerne foregår i al hemmelighed i en lounge i Hamborg.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-5-1",
+  "level": 5,
+  "paper": "WALL STREET JOURNAL",
+  "headline": "Bilabonnement er verdens mest omtalte AI-succes",
+  "story": "Fra en garage i 1984 til forsiden af Wall Street Journal. Bilabonnements AI-system bliver nu studeret af virksomheder over hele verden. Aktien er steget mere end nogen havde turdet drømme om.",
+  "effect": "euphoria",
+  "factor": 2
+ },
+ {
+  "id": "news-5-2",
+  "level": 5,
+  "paper": "NEW YORK TIMES",
+  "headline": "Bilabonnement.ai værdisat til 4 mia. dollar",
+  "story": "Investorerne står i kø for at komme med. Firmaet er nu mere værd end flere store bilproducenter. Nogle eksperter advarer om en boble, men festen fortsætter indtil videre på 87. etage.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-5-3",
+  "level": 5,
+  "paper": "FORBES",
+  "headline": "CEO fra garagen i 1984: »AI'en klarer det meste nu«",
+  "story": "Forbes har mødt manden, der startede med en enkelt computer i en garage. I dag har han udsigt over hele Manhattan. »Jeg skriver næsten ikke kode selv længere,« siger han. »Men jeg ved præcis, hvordan det hele virker.«",
+  "effect": "euphoria",
+  "factor": 1.5
+ }
+]

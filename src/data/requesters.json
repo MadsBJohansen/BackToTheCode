@@ -1,0 +1,263 @@
+{
+ "depts": {
+  "po": {
+   "label": "Product Owner",
+   "group": "kolleger",
+   "closings": []
+  },
+  "ledelse": {
+   "label": "Ledelsen",
+   "group": "kolleger",
+   "closings": [
+    "Det skal bruges til næste ledelsesmøde.",
+    "Det er vigtigt for vores plan fremover.",
+    "Jeg vil gerne have overblik over virksomheden."
+   ]
+  },
+  "kundeservice": {
+   "label": "Kundeservice",
+   "group": "kunder",
+   "closings": [
+    "Det vil spare os mange opkald fra kunderne.",
+    "Kunderne spørger om det hver eneste dag.",
+    "Så kan vi svare kunderne med det samme."
+   ]
+  },
+  "marketing": {
+   "label": "Marketing",
+   "group": "kolleger",
+   "closings": [
+    "Det skal bruges til vores næste kampagne.",
+    "Så kan vi målrette vores markedsføring bedre.",
+    "Vi lancerer snart, så tiden er knap."
+   ]
+  },
+  "salg": {
+   "label": "Salg",
+   "group": "kolleger",
+   "closings": [
+    "Så kan vi lukke flere aftaler.",
+    "Sælgerne spørger efter det hele tiden.",
+    "Det skal bruges til et tilbud til en storkunde."
+   ]
+  },
+  "oekonomi": {
+   "label": "Økonomi",
+   "group": "kolleger",
+   "closings": [
+    "Det skal bruges til regnskabet.",
+    "Revisoren spørger efter tallene.",
+    "Så kan vi styre økonomien bedre."
+   ]
+  },
+  "vaerksted": {
+   "label": "Værkstedet",
+   "group": "kolleger",
+   "closings": [
+    "Så ved vi, hvad vi skal reparere først.",
+    "Det sparer os for at lede i papirer.",
+    "Bilerne står og venter på os."
+   ]
+  },
+  "data": {
+   "label": "Dataregistrering",
+   "group": "kolleger",
+   "closings": [
+    "Så slipper vi for at taste det ind manuelt.",
+    "Vi bruger for meget tid på det i dag.",
+    "Så bliver vores data mere præcise."
+   ]
+  },
+  "flaade": {
+   "label": "Flåden",
+   "group": "kolleger",
+   "closings": [
+    "Så har jeg overblik over bilerne.",
+    "Det gør planlægningen af flåden meget lettere.",
+    "Bilerne skal ud at køre hurtigst muligt."
+   ]
+  },
+  "hr": {
+   "label": "HR",
+   "group": "kolleger",
+   "closings": [
+    "Det skal bruges til medarbejdersamtalerne.",
+    "Så har vi styr på, hvem der gør hvad.",
+    "Det er vigtigt for vores arbejdsmiljø."
+   ]
+  }
+ },
+ "people": [
+  {
+   "id": "po",
+   "name": "Maria",
+   "title": "Product Owner",
+   "dept": "po",
+   "level": 1,
+   "kind": "po",
+   "portrait": "Product Owner"
+  },
+  {
+   "id": "poul",
+   "name": "Poul",
+   "title": "Ejer og grundlægger",
+   "dept": "ledelse",
+   "level": 1,
+   "kind": "boss",
+   "portrait": "emp11"
+  },
+  {
+   "id": "camilla",
+   "name": "Camilla",
+   "title": "Kundeservicemedarbejder",
+   "dept": "kundeservice",
+   "level": 1,
+   "kind": "normal",
+   "portrait": "emp00"
+  },
+  {
+   "id": "kasper",
+   "name": "Kasper",
+   "title": "Mekaniker",
+   "dept": "vaerksted",
+   "level": 1,
+   "kind": "normal",
+   "portrait": "Skadeteam"
+  },
+  {
+   "id": "bent",
+   "name": "Bent",
+   "title": "Bogholder",
+   "dept": "oekonomi",
+   "level": 1,
+   "kind": "normal",
+   "portrait": "emp03"
+  },
+  {
+   "id": "karen",
+   "name": "Karen",
+   "title": "Dataregistrant",
+   "dept": "data",
+   "level": 2,
+   "kind": "normal",
+   "portrait": "Dataregistrering"
+  },
+  {
+   "id": "noah",
+   "name": "Noah",
+   "title": "Nyansat i Kundeservice",
+   "dept": "kundeservice",
+   "level": 2,
+   "kind": "junior",
+   "portrait": "emp10"
+  },
+  {
+   "id": "ole",
+   "name": "Ole",
+   "title": "Flådechef",
+   "dept": "flaade",
+   "level": 2,
+   "kind": "normal",
+   "portrait": "emp07"
+  },
+  {
+   "id": "sara",
+   "name": "Sara",
+   "title": "Marketingchef",
+   "dept": "marketing",
+   "level": 3,
+   "kind": "normal",
+   "portrait": "emp13"
+  },
+  {
+   "id": "frederik",
+   "name": "Frederik",
+   "title": "Praktikant i Marketing",
+   "dept": "marketing",
+   "level": 3,
+   "kind": "junior",
+   "portrait": "emp14"
+  },
+  {
+   "id": "nikolaj",
+   "name": "Nikolaj",
+   "title": "Salgschef",
+   "dept": "salg",
+   "level": 3,
+   "kind": "normal",
+   "portrait": "emp02"
+  },
+  {
+   "id": "clara",
+   "name": "Clara",
+   "title": "Salgsassistent",
+   "dept": "salg",
+   "level": 3,
+   "kind": "normal",
+   "portrait": "emp04"
+  },
+  {
+   "id": "louise",
+   "name": "Louise",
+   "title": "HR-chef",
+   "dept": "hr",
+   "level": 4,
+   "kind": "normal",
+   "portrait": "emp09"
+  },
+  {
+   "id": "anders",
+   "name": "Anders",
+   "title": "HR-konsulent",
+   "dept": "hr",
+   "level": 4,
+   "kind": "normal",
+   "portrait": "emp05"
+  },
+  {
+   "id": "villads",
+   "name": "Villads",
+   "title": "Studentermedhjælper i Dataregistrering",
+   "dept": "data",
+   "level": 4,
+   "kind": "junior",
+   "portrait": "emp01"
+  },
+  {
+   "id": "henrik",
+   "name": "Henrik",
+   "title": "Teamleder i Kundeservice",
+   "dept": "kundeservice",
+   "level": 4,
+   "kind": "normal",
+   "portrait": "emp08"
+  },
+  {
+   "id": "thomas",
+   "name": "Thomas",
+   "title": "Økonomichef",
+   "dept": "oekonomi",
+   "level": 4,
+   "kind": "normal",
+   "portrait": "Forretningsudvikler"
+  },
+  {
+   "id": "soeren",
+   "name": "Søren",
+   "title": "Direktør",
+   "dept": "ledelse",
+   "level": 5,
+   "kind": "boss",
+   "portrait": "Ledelsen"
+  },
+  {
+   "id": "ulla",
+   "name": "Ulla",
+   "title": "Bestyrelsesformand",
+   "dept": "ledelse",
+   "level": 5,
+   "kind": "boss",
+   "portrait": "emp12"
+  }
+ ]
+}

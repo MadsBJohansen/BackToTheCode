@@ -1,0 +1,23 @@
+{
+  "name": "back-to-the-code",
+  "version": "0.1.0",
+  "description": "Retro eksamenstr\u00e6ningsspil: byg Bilabonnements it-system fra 1984 til 2000.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.16.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,280 @@
+{
+ "po": [
+  {
+   "dept": "po",
+   "title": "Søg efter kunder",
+   "text": "Kundeservice og Dataregistrering vil kunne søge en kunde frem på navn eller e-mail. Kan I tage den med i sprinten?",
+   "task": "backend"
+  },
+  {
+   "dept": "po",
+   "title": "Overblik over aktive kontrakter",
+   "text": "Ledelsen vil se alle kontrakter, der kører lige nu. Kan I lave en oversigt?",
+   "task": "database"
+  },
+  {
+   "dept": "po",
+   "title": "Forståelige fejlbeskeder",
+   "text": "Kunderne forstår ikke fejlbeskederne på siden. Kan I skrive dem om, så de forklarer, hvad kunden skal gøre?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "Ryd op på forsiden",
+   "text": "Flere afdelinger synes, at forsiden er rodet. Kan I rydde op i HTML’en og give den et enkelt layout med CSS?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "Ens knapper",
+   "text": "Brugertestene viser, at knapperne ser forskellige ud fra side til side, og det forvirrer. Kan I lave én fælles CSS-klasse til dem?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "User stories til næste sprint",
+   "text": "Før næste sprint skal vi have skrevet user stories med acceptkriterier for de nye ønsker. Kan I hjælpe?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Overblik over kvartalet",
+   "text": "Jeg vil have et overblik over indtægter og udgifter pr. kvartal, så jeg kan træffe de rigtige beslutninger.",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Åbning i Aarhus",
+   "text": "Vi overvejer at åbne en afdeling i Aarhus. Kan I lave en feasibility study, så vi ved, om det kan betale sig?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "SWOT-analyse",
+   "text": "Vi skal præsentere vores styrker, svagheder, muligheder og trusler for investorerne. Kan I lave en SWOT-analyse?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Hjemmesiden på mobil",
+   "text": "Jeg kigger på hjemmesiden på min telefon, og den er umulig at læse. Den skal fungere på mobil, så kunderne ikke går et andet sted hen.",
+   "task": "frontend"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Nyt logo på siden",
+   "text": "Vi har fået et nyt logo. Det skal stå i toppen af alle sider, så det skal ind i den fælles header med HTML og CSS.",
+   "task": "frontend"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Risikoanalyse",
+   "text": "Hvad sker der, hvis vores server går ned en hel weekend? Vi skal have en risikoanalyse, så vi ved, hvad vi skal gøre.",
+   "task": "analysis"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Afleveringsdato",
+   "text": "Kunderne ringer hele tiden og spørger, hvornår de skal aflevere bilen. Kan datoen stå tydeligt på kundens side?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Større bestil-knap",
+   "text": "Kunderne kan ikke finde knappen »Bestil« på mobilen. Kan den blive større og få en farve, der skiller sig ud?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Billeder af bilerne",
+   "text": "Kunderne vil gerne se bilen, før de lejer den. Kan der komme et billede af hver bil på siden?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Tydelig formular",
+   "text": "Bestillingsformularen forvirrer kunderne. Kan hvert felt få en tydelig label og lidt mere luft imellem?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Søg på kundens mail",
+   "text": "Når en kunde ringer, skal jeg kunne finde kundens kontrakt ud fra e-mailen. Kan I lave det?",
+   "task": "database"
+  },
+  {
+   "dept": "marketing",
+   "title": "Banner til kampagnen",
+   "text": "Vi lancerer en kampagne i næste uge. Forsiden skal have et banner øverst med vores tilbud.",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Ens farver og skrifttype",
+   "text": "Farver og skrifttyper er forskellige fra side til side. Kan I samle dem i ét fælles stylesheet?",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Nyhedsbrev",
+   "text": "Vi vil gerne have en formular på forsiden, hvor kunderne kan skrive sig op til vores nyhedsbrev.",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Galleri med biler",
+   "text": "Kan I lave et galleri med billeder af vores biler, som ser godt ud på både computer og telefon?",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Tilbudskort",
+   "text": "Månedens tilbud skal stå i en boks, der skiller sig ud: runde hjørner, en skygge og en tydelig pris.",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Sammenlign biler",
+   "text": "Kunderne vil gerne sammenligne to biler side om side. Kan I lave en tabel, der viser forskellene?",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Tilbudsformular",
+   "text": "Kan vi få en formular på hjemmesiden, hvor erhvervskunder kan bede om et tilbud?",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Ugens rapport",
+   "text": "Til salgsmødet om mandagen skal jeg bruge en rapport over ugens nye kontrakter.",
+   "task": "database"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Månedsrapport til bestyrelsen",
+   "text": "Til bestyrelsesmødet skal jeg bruge en rapport over månedens indtægter.",
+   "task": "database"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Eksport til regneark",
+   "text": "Kan alle kontrakter eksporteres til et regneark? Så kan jeg lave regnskabet uden at taste det hele ind igen.",
+   "task": "backend"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Bagud med betaling",
+   "text": "Jeg skal kunne se, hvilke kunder der er bagud med betalingen, så vi kan sende en rykker.",
+   "task": "database"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Billeder på skaderapport",
+   "text": "Vi vil gerne vedhæfte billeder til en skaderapport, så alle kan se, hvor skaden er.",
+   "task": "backend"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Skadesformular til tablet",
+   "text": "Skaderapporten er svær at udfylde på vores tablet ude i hallen. Kan felterne og knapperne blive større?",
+   "task": "frontend"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Venter på reparation",
+   "text": "Vi mangler en oversigt over de biler, der venter på at blive repareret, så vi kan tage dem i rækkefølge.",
+   "task": "database"
+  },
+  {
+   "dept": "data",
+   "title": "Søg på nummerplade",
+   "text": "Jeg vil kunne finde en bil ud fra nummerpladen, så jeg ikke skal bladre i papirer.",
+   "task": "backend"
+  },
+  {
+   "dept": "data",
+   "title": "Validering af årgang",
+   "text": "Man kan taste årgangen 3025 ind på en bil. Kan I tilføje validering, så det ikke kan lade sig gøre?",
+   "task": "backend"
+  },
+  {
+   "dept": "data",
+   "title": "Kortere kundeformular",
+   "text": "Det tager for lang tid at oprette en kunde. Kan formularen få færre felter og et pænere layout?",
+   "task": "frontend"
+  },
+  {
+   "dept": "flaade",
+   "title": "Hvor står bilerne?",
+   "text": "Jeg vil se, hvor alle bilerne står lige nu, så jeg kan planlægge flåden.",
+   "task": "database"
+  },
+  {
+   "dept": "flaade",
+   "title": "Advarsel ved høj kilometer",
+   "text": "Kan systemet give besked, når en bil har kørt over 100.000 km? Så kan den komme til service i tide.",
+   "task": "backend"
+  },
+  {
+   "dept": "hr",
+   "title": "Medarbejdere og roller",
+   "text": "Kan vi få en side, der viser alle medarbejdere og deres roller? Den skal være pæn og let at overskue.",
+   "task": "frontend"
+  },
+  {
+   "dept": "hr",
+   "title": "Adgang til nyansatte",
+   "text": "Nyansatte skal have en bruger med de rigtige rettigheder fra første arbejdsdag.",
+   "task": "backend"
+  },
+  {
+   "dept": "hr",
+   "title": "Hvem har oprettet hvad",
+   "text": "Til medarbejdersamtalerne skal jeg kunne se, hvem der har oprettet hvilke kontrakter.",
+   "task": "database"
+  }
+ ],
+ "leaders": {
+  "mads": [
+   {
+    "title": "Fremmednøgle mangler",
+    "text": "Der mangler en fremmednøgle mellem contract og car. Det skal rettes, før vi får kontrakter på biler, der ikke findes."
+   },
+   {
+    "title": "Normalisér adresserne",
+    "text": "By og postnummer står flere steder i databasen. Lad os normalisere dem ud i zip_code-tabellen, før data bliver uens."
+   }
+  ],
+  "rasmus": [
+   {
+    "title": "Enklere booking",
+    "text": "Jeg har snakket med kunderne (og min hund). De vil have en enklere bookingproces."
+   },
+   {
+    "title": "Interessentanalyse",
+    "text": "Vi bør lave en interessentanalyse, før vi bygger mere. Det tager kun fem minutter … eller tyve."
+   }
+  ],
+  "gustav": [
+   {
+    "title": "Sikrere login",
+    "text": "Login er ikke sikkert nok. Passwords skal hashes med BCrypt. Nu."
+   },
+   {
+    "title": "Flere unit tests",
+    "text": "Testdækningen er alt for lav. Lad os skrive unit tests til ContractService i den her sprint."
+   }
+  ],
+  "al": [
+   {
+    "title": "Claus på forsiden",
+    "text": "Yo, lad Claus lave forsiden om. Den bliver sick, bro."
+   },
+   {
+    "title": "Chat med Claus",
+    "text": "Kunderne skal kunne chatte med Claus. No cap, det er fremtiden."
+   }
+  ]
+ }
+}

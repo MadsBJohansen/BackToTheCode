@@ -1,0 +1,166 @@
+{
+  "jannick": {
+    "fallback": [
+      "Læs koden linje for linje og se på, hvad hver metode faktisk returnerer. Svaret ligger tit i én enkelt linje.",
+      "Spørg dig selv: hvilket lag er det her (controller, service eller repository), og hvad må det lag egentlig?"
+    ],
+    "concepts": {
+      "Controller": [
+        "Tænk på, hvad controlleren får ind (request, session, model) og hvad den returnerer: et view-navn eller en redirect.",
+        "Se på annotationerne og på rækkefølgen af if-sætningerne. Hvad sker der, hvis en værdi er null?"
+      ],
+      "Service": [
+        "Servicen er der, hvor reglerne bor. Kig efter, hvad den kalder i repositoryet, og hvad den gør med resultatet.",
+        "Følg en værdi gennem metoden: hvad er den i starten, og hvad er den, når metoden returnerer?"
+      ],
+      "Repository": [
+        "Repositoryet taler med databasen. Tænk på JdbcTemplate, RowMapper og hvad der sker med ? i SQL'en.",
+        "Kig på, hvad metoden returnerer, når der ikke er nogen række i databasen."
+      ],
+      "HTML": [
+        "Tænk på, hvad Thymeleaf gør ved attributterne th:text, th:each og th:if, før browseren ser siden.",
+        "Find ud af, hvilket navn i skabelonen der skal matche et navn, controlleren har lagt i modellen."
+      ],
+      "Database": [
+        "Tænk på forskellen mellem tabel, kolonne og række, og på hvad en primærnøgle sikrer.",
+        "Se på, hvordan Java-typen svarer til kolonnetypen i MySQL."
+      ],
+      "Model": [
+        "Modelklassen er bare data. Tænk på private felter, getters og setters og hvad indkapsling beskytter mod.",
+        "Spørg dig selv, om det her hører til i modellen eller i servicen."
+      ],
+      "Test": [
+        "En test har tre dele: opstil data, kald metoden, tjek resultatet. Hvilken del handler spørgsmålet om?",
+        "Tænk på, hvad JUnit har brug for for at finde og køre en test."
+      ],
+      "Sikkerhed": [
+        "Tænk på, hvor brugerens input ender henne, og om det nogensinde kan blive til kode.",
+        "Hvem må se siden, og hvor bliver det tjekket?"
+      ]
+    },
+    "tasks": {
+      "fix-01": "Hvad sammenligner == egentlig på objekter? Er det indholdet eller selve objektet?",
+      "fix-02": "Hvad er det sidste gyldige indeks i et array med 5 pladser? Tæl efter i løkkens betingelse.",
+      "fix-03": "Hvilket adgangsniveau skal et felt have, hvis kun klassen selv må røre det?",
+      "fix-04": "Match formularens method med annotationen på controller-metoden.",
+      "fix-05": "Hvad sker der i browseren, hvis man trykker F5 efter en POST? Hvad ville en redirect ændre?",
+      "fix-06": "Hvad bruger man i en prepared statement i stedet for at lime værdien ind i teksten?",
+      "fix-07": "Hvad er car, hvis findById ikke finder noget? Hvad må man ikke kalde på det?",
+      "fix-08": "Hvordan ved JUnit, hvilke metoder der er tests? Kig efter, hvad der mangler lige før metoden."
+    }
+  },
+  "jaron": {
+    "fallback": [
+      "Tænk stort! Hvad er hele pointen med begrebet, og hvem har gavn af det? Svaret ligger i formålet.",
+      "Læs påstanden igen og kig efter ord som altid, aldrig og kun. De er sjældent rigtige!"
+    ],
+    "concepts": {
+      "MVC": [
+        "Tre bogstaver, tre ansvar! Spørg dig selv: er det data, visning eller styring, påstanden taler om?",
+        "Kig på, hvem der må kende til hvem. View skal ikke indeholde forretningslogik!"
+      ],
+      "GRASP": [
+        "GRASP handler om, hvem der skal have ansvaret. Hvilken klasse har oplysningerne i forvejen?",
+        "Tænk på lav kobling og høj samhørighed. Hvad gør klassen mindre afhængig af andre?"
+      ],
+      "Gestalt": [
+        "Gestalt handler om, hvordan øjet samler ting til helheder. Nærhed, lighed, lukkethed og kontinuitet?",
+        "Spørg dig selv, hvad øjet grupperer sammen, før hjernen overhovedet læser teksten."
+      ],
+      "Golden Rules": [
+        "Shneidermans otte regler handler om brugeren: konsistens, feedback, fortrydelse og kontrol. Hvilken regel passer?",
+        "Hvad ville en træt bruger få brug for her? Feedback, genveje eller mulighed for at fortryde?"
+      ],
+      "Normalisering": [
+        "Tænk 1NF, 2NF, 3NF: atomare værdier først, så delvise afhængigheder, så transitive afhængigheder.",
+        "Hvad afhænger af hvad? Hvis en kolonne afhænger af noget andet end nøglen, skal den ud i sin egen tabel!"
+      ],
+      "UML": [
+        "Hvilket diagram bruger man til hvad? Struktur, forløb eller tilstande? Så er du allerede tæt på.",
+        "Kig på pilene og multipliciteterne. Hvad siger de om forholdet mellem klasserne?"
+      ],
+      "Scrum": [
+        "Tænk på rollerne, eventsene og artefakterne. Hvem ejer hvad, og hvornår sker det?",
+        "Scrum er iterativt: små skridt, hurtig feedback. Passer påstanden til den tankegang?"
+      ],
+      "Krav": [
+        "Tænk på forskellen mellem funktionelle og ikke-funktionelle krav, og på FURPS+ og INVEST.",
+        "Et godt krav kan testes. Kan man se, om det her er opfyldt?"
+      ],
+      "Test": [
+        "Hvem tester hvad, og hvornår? Tænk på black box, white box og testniveauerne.",
+        "Spørg dig selv, om testen tjekker koden indefra eller adfærden udefra."
+      ],
+      "UX": [
+        "Brugeren i centrum! Tænk på, hvordan man finder ud af, hvad brugeren faktisk har brug for.",
+        "Hvad ville du se, hvis du kiggede en rigtig bruger over skulderen?"
+      ],
+      "Kvalitet": [
+        "Kvalitet kan måles. Tænk på, hvad man kan teste, og hvad der er et mål, og hvad der bare er en mening.",
+        "Hvilken kvalitetsegenskab handler det om: vedligeholdelse, pålidelighed, brugbarhed?"
+      ],
+      "Feasibility": [
+        "Hoffers seks kategorier: operationel, teknisk, tidsmæssig, juridisk, politisk og økonomisk. Hvilken passer?",
+        "En feasibility study ender i en Go/No Go. Hvad skal der til for at kunne sige ja?"
+      ],
+      "Interessent": [
+        "Tænk på magt og interesse: hvem skal man holde tæt, informere eller bare holde øje med?",
+        "Interessenter er ikke kun brugerne. Hvem påvirkes af systemet, eller kan påvirke projektet?"
+      ],
+      "Risiko": [
+        "En risiko har en sandsynlighed og en konsekvens. Hvor ligger den i matricen, og hvad gør man ved den?",
+        "Tænk på de fire strategier: undgå, reducere, overføre eller acceptere."
+      ],
+      "SWOT": [
+        "Indre eller ydre? Styrker og svagheder ligger i virksomheden, muligheder og trusler udenfor!",
+        "Spørg dig selv, om virksomheden selv kan ændre det, eller om det kommer udefra."
+      ],
+      "Implementering": [
+        "Tænk på de fire strategier for ibrugtagning: big bang, parallel, pilot og trinvis. Hvad er risikoen ved hver?",
+        "Hvad sker der med det gamle system, mens det nye tages i brug?"
+      ],
+      "ERP/CRM": [
+        "ERP styrer virksomhedens interne ressourcer, CRM styrer kunderne. Hvem er påstanden egentlig om?",
+        "Tænk på, hvilke data der samles ét sted, og hvem der får gavn af det!"
+      ],
+      "Organisation": [
+        "Tænk på, hvordan virksomheden er bygget op: hierarki, afdelinger og hvordan et it-system ændrer arbejdsgangene.",
+        "Hvem har ansvaret, og hvem rapporterer til hvem? Det afgør, hvordan systemet skal passe ind."
+      ],
+      "Kommunikation": [
+        "Afsender, budskab, modtager og støj! Hvad kan gå galt på vejen?",
+        "Tilpas budskabet til modtageren. Hvem skal forstå det her?"
+      ],
+      "Opbevaring af CPR-numre": [
+        "Tænk på dataminimering og behandlingsgrundlag. Må man overhovedet gemme det her, og hvorfor?"
+      ],
+      "Indsigtsret": [
+        "Kunden har ret til at se, hvad du har om vedkommende. Spørg dig selv, hvor lang tid du har til at svare."
+      ],
+      "Dataminimering": [
+        "Kun det, man har brug for! Hvilke oplysninger er nødvendige for formålet?"
+      ],
+      "Sikkerhedsbrud": [
+        "Tænk på tidsfristen og på, hvem der skal have besked, når det er gået galt."
+      ],
+      "Kørekortkopier": [
+        "Kopier af legitimation er følsomme. Hvad er formålet, og hvor længe må de gemmes?"
+      ],
+      "Opbevaring af regnskab": [
+        "Bogføringsloven har en fast opbevaringstid. Husk, at fristen regnes fra regnskabsårets udgang!"
+      ],
+      "Momssatsen": [
+        "Der er kun én almindelig sats i Danmark, og den lægges oven i prisen uden moms."
+      ],
+      "Moms på udlejning": [
+        "Tænk på, om udlejning af biler er momspligtigt, og hvad det betyder for prisen."
+      ],
+      "CVR-nummer": [
+        "Tænk på, hvad nummeret bruges til: det identificerer virksomheden over for myndighederne og på fakturaer."
+      ],
+      "Omsætning og overskud": [
+        "Overskud er omsætning minus udgifter. Hvad af de to tal bliver spurgt om?"
+      ]
+    }
+  }
+}

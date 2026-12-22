@@ -1,0 +1,95 @@
+{
+ "leaders": [
+  {
+   "id": "mads",
+   "name": "Mads",
+   "departmentId": "database",
+   "age": 36,
+   "strength": "Overblik og sans for detaljer",
+   "weakness": "Bliver let stresset",
+   "portrait": "team_mads",
+   "looks": "Halvlangt hår ned i øjnene, altid sort tøj og pulsur. Har overblikket og ser de detaljer, alle andre overser.",
+   "hello": "Fedt. Jeg har allerede fundet tre fejl i jeres database."
+  },
+  {
+   "id": "rasmus",
+   "name": "Rasmus",
+   "departmentId": "analysis",
+   "age": 34,
+   "strength": "Gennemskuer scenarier, positiv energi",
+   "weakness": "Snakker for meget",
+   "portrait": "team_rasmus",
+   "looks": "Kort hår, briller og en smule tyndere i toppen. Har hund og er kontorets hygge-type. Gennemskuer scenarier og giver teamet positiv energi.",
+   "hello": "Hej hej! Må hunden komme med på kontoret?"
+  },
+  {
+   "id": "gustav",
+   "name": "Gustav",
+   "departmentId": "backend",
+   "age": 23,
+   "strength": "Ekstrem hurtig og stabil",
+   "weakness": "Utålmodig",
+   "portrait": "team_gustav",
+   "looks": "Kort hår, pulsur og løbesko. Sporty løbertype, der koder ekstremt hurtigt og stabilt.",
+   "hello": "Lad os komme i gang. Jeg har allerede løbet 10 km i morges."
+  },
+  {
+   "id": "al",
+   "name": "aL",
+   "departmentId": "frontend",
+   "strength": "AI-mesteren, helt chill",
+   "weakness": "Bruger for meget AI, så koden bliver kringlet",
+   "portrait": "team_al",
+   "looks": "Gangster-rapper-typen og helt chill. Var med til at tænde Claus på DTU i 1991 og kalder sig selv AI-mesteren.",
+   "hello": "Yo! Claus og jeg er bedste venner. Han skriver halvdelen af systemet, mens vi drikker kaffe."
+  }
+ ],
+ "bilabonnement": [
+  {
+   "id": "po",
+   "name": "Product Owner",
+   "portrait": "bilabonnement_product_owner"
+  },
+  {
+   "id": "dataregistrering",
+   "name": "Dataregistrering",
+   "portrait": "bilabonnement_data_registration"
+  },
+  {
+   "id": "skadeteam",
+   "name": "Skadeteam",
+   "portrait": null
+  },
+  {
+   "id": "forretningsudvikler",
+   "name": "Forretningsudvikler",
+   "portrait": null
+  },
+  {
+   "id": "ledelsen",
+   "name": "Ledelsen",
+   "portrait": null
+  }
+ ],
+ "investors": [
+  {
+   "id": "jaron",
+   "name": "Jaron",
+   "portrait": null
+  },
+  {
+   "id": "jannick",
+   "name": "Jannick",
+   "portrait": null
+  }
+ ],
+ "cto": {
+  "id": "jakob",
+  "name": "Jakob",
+  "title": "CTO",
+  "availableFromLevel": 5,
+  "strength": "Ved rigtig meget om det hele og giver et ekstremt boost til hele teamet",
+  "weakness": "Dyrest at ansætte, og spørger man ham på 3 opgaver i træk, går han ned med stress i 7 minutter",
+  "portrait": null
+ }
+}

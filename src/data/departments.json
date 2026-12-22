@@ -1,0 +1,22 @@
+[
+ {
+  "id": "analysis",
+  "name": "Analyse og forretning",
+  "leaderId": "rasmus"
+ },
+ {
+  "id": "database",
+  "name": "Database og kvalitet",
+  "leaderId": "mads"
+ },
+ {
+  "id": "backend",
+  "name": "Backend og sikkerhed",
+  "leaderId": "gustav"
+ },
+ {
+  "id": "frontend",
+  "name": "Frontend og AI",
+  "leaderId": "al"
+ }
+]

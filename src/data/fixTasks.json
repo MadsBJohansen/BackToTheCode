@@ -1,0 +1,4274 @@
+[
+  {
+    "id": "fix-01",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Sammenlign strenge",
+    "question": "Chefen er admin, men systemet nægter at tro på det. `isAdmin` svarer altid false.",
+    "file": "UserService.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "public boolean isAdmin(User user) {"
+    ],
+    "line": "    return user.getRole() == \"ADMIN\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return user.getRole().equals(\"ADMIN\");",
+      "return \"ADMIN\".equals(user.getRole());",
+      "return user.getRole().equalsIgnoreCase(\"ADMIN\");"
+    ],
+    "explanation": "== sammenligner, om det er det samme objekt. Strenge skal sammenlignes med .equals()."
+  },
+  {
+    "id": "fix-02",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "For-løkken",
+    "question": "Listen med priser bliver læst ét skridt for langt: `ArrayIndexOutOfBoundsException`.",
+    "file": "PriceCalculator.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "int total = 0;"
+    ],
+    "line": "for (int i = 0; i <= prices.length; i++) {",
+    "after": [
+      "    total += prices[i];",
+      "}"
+    ],
+    "accept": [
+      "for (int i = 0; i < prices.length; i++) {",
+      "for (int i = 0; i <= prices.length - 1; i++) {"
+    ],
+    "explanation": "Det sidste indeks i et array er length - 1. Med <= læser løkken én plads for langt."
+  },
+  {
+    "id": "fix-03",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Indkapsling",
+    "question": "Alle klasser kan ændre månedsprisen, som de har lyst til. Indkapsl feltet.",
+    "file": "Contract.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "public class Contract {"
+    ],
+    "line": "    public double monthlyPrice;",
+    "after": [
+      "",
+      "    public double getMonthlyPrice() { return monthlyPrice; }",
+      "}"
+    ],
+    "accept": [
+      "private double monthlyPrice;"
+    ],
+    "explanation": "Felter skal være private og kun ændres gennem metoder. Det er indkapsling."
+  },
+  {
+    "id": "fix-04",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "405 Method Not Allowed",
+    "question": "Formularen sendes med method=\"post\", men giver 405 Method Not Allowed.",
+    "file": "ContractController.java",
+    "lang": "java",
+    "startLine": 40,
+    "before": [],
+    "line": "@GetMapping(\"/contracts\")",
+    "after": [
+      "public String create(@ModelAttribute Contract contract) {",
+      "    contractService.create(contract);",
+      "    return \"redirect:/contracts\";",
+      "}"
+    ],
+    "accept": [
+      "@PostMapping(\"/contracts\")",
+      "@PostMapping(value = \"/contracts\")",
+      "@RequestMapping(value = \"/contracts\", method = RequestMethod.POST)"
+    ],
+    "explanation": "En formular med method=\"post\" skal tages imod af en @PostMapping."
+  },
+  {
+    "id": "fix-05",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Post/Redirect/Get",
+    "question": "En utålmodig sælger trykker F5, og bilen bliver oprettet igen. Stop det.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 22,
+    "before": [
+      "@PostMapping(\"/cars\")",
+      "public String create(@ModelAttribute Car car) {",
+      "    carService.create(car);"
+    ],
+    "line": "    return \"cars\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "Efter en POST skal man redirecte, så browseren laver et nyt GET. Så sender F5 ikke formularen igen."
+  },
+  {
+    "id": "fix-06",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "SQL-injection",
+    "question": "En kunde \"søger\" på `' OR '1'='1` og ser hele flåden. Gør brand til en parameter.",
+    "file": "CarRepository.java",
+    "lang": "java",
+    "startLine": 31,
+    "before": [
+      "public List<Car> findByBrand(String brand) {"
+    ],
+    "line": "    String sql = \"SELECT * FROM car WHERE brand = '\" + brand + \"'\";",
+    "after": [
+      "    return jdbcTemplate.query(sql, carRowMapper, brand);",
+      "}"
+    ],
+    "accept": [
+      "String sql = \"SELECT * FROM car WHERE brand = ?\";"
+    ],
+    "explanation": "Med ? sender JdbcTemplate værdien som parameter, adskilt fra SQL'en. Så kan input aldrig blive til kode."
+  },
+  {
+    "id": "fix-07",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "NullPointerException",
+    "question": "Bilen findes ikke, og siden crasher. Returnér \"Ukendt\" i stedet.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 18,
+    "before": [
+      "public String brandOf(int id) {",
+      "    Car car = carRepository.findById(id);"
+    ],
+    "line": "    return car.getBrand();",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return car == null ? \"Ukendt\" : car.getBrand();",
+      "return car != null ? car.getBrand() : \"Ukendt\";",
+      "return (car == null) ? \"Ukendt\" : car.getBrand();",
+      "return (car != null) ? car.getBrand() : \"Ukendt\";"
+    ],
+    "explanation": "findById returnerer null, når bilen ikke findes. Tjek for null, før du kalder en metode på objektet."
+  },
+  {
+    "id": "fix-08",
+    "topicId": "su",
+    "difficultyId": 0,
+    "title": "Testen kører ikke",
+    "question": "Testen har været grøn i et år. Desværre fordi JUnit aldrig har kørt den.",
+    "file": "ContractServiceTest.java",
+    "lang": "java",
+    "startLine": 25,
+    "before": [],
+    "line": "void returnMileageCannotDecrease() {",
+    "after": [
+      "    assertThrows(ContractException.class, () -> service.registerReturn(1, 100));",
+      "}"
+    ],
+    "accept": [
+      "@Test void returnMileageCannotDecrease() {",
+      "@Test public void returnMileageCannotDecrease() {"
+    ],
+    "explanation": "En testmetode skal have @Test, ellers finder JUnit den ikke."
+  },
+  {
+    "id": "fix-09",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Alle kunder fik samme telefon",
+    "question": "Kun kunde 7 skulle have nyt telefonnummer. Nu har alle 50 kunder det samme.",
+    "file": "update.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "UPDATE customer",
+      "SET phone_number = '12345678'"
+    ],
+    "line": "WHERE id > 0;",
+    "after": [],
+    "accept": [
+      "WHERE id = 7;",
+      "WHERE id = 7"
+    ],
+    "explanation": "UPDATE uden en præcis WHERE rammer alle rækker. WHERE id = 7 rammer kun én.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-10",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Dyreste først",
+    "question": "Listen skal vise de dyreste biler først.",
+    "file": "cars.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "ORDER BY base_price;",
+    "after": [],
+    "accept": [
+      "ORDER BY base_price DESC;",
+      "ORDER BY base_price DESC"
+    ],
+    "explanation": "ORDER BY sorterer stigende (ASC) som standard. DESC giver de højeste først.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-11",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Antal pr. mærke",
+    "question": "Forespørgslen skal vise antal biler pr. mærke, men giver en fejl.",
+    "file": "brands.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, COUNT(*)"
+    ],
+    "line": "FROM car;",
+    "after": [],
+    "accept": [
+      "FROM car GROUP BY brand;",
+      "FROM car GROUP BY brand"
+    ],
+    "explanation": "Når man blander en almindelig kolonne og en aggregatfunktion, skal man gruppere efter kolonnen med GROUP BY.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-12",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "WHERE eller HAVING",
+    "question": "Vis kunder, hvis kontrakter tilsammen koster over 6.000 kr.",
+    "file": "bigcustomers.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer_id, SUM(monthly_price)",
+      "FROM contract",
+      "GROUP BY customer_id"
+    ],
+    "line": "WHERE SUM(monthly_price) > 6000;",
+    "after": [],
+    "accept": [
+      "HAVING SUM(monthly_price) > 6000;",
+      "HAVING SUM(monthly_price) > 6000"
+    ],
+    "explanation": "WHERE filtrerer rækker før grupperingen. Betingelser på aggregater som SUM skal stå i HAVING.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-13",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Biler uden kontrakt",
+    "question": "Listen skal vise alle biler, også dem uden kontrakt.",
+    "file": "fleet.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.id, contract.id",
+      "FROM car"
+    ],
+    "line": "JOIN contract ON contract.car_id = car.id;",
+    "after": [],
+    "accept": [
+      "LEFT JOIN contract ON contract.car_id = car.id;",
+      "LEFT JOIN contract ON car.id = contract.car_id;",
+      "LEFT OUTER JOIN contract ON contract.car_id = car.id;",
+      "LEFT OUTER JOIN contract ON car.id = contract.car_id;",
+      "LEFT JOIN contract ON contract.car_id = car.id",
+      "LEFT JOIN contract ON car.id = contract.car_id"
+    ],
+    "explanation": "JOIN (INNER) viser kun biler med en kontrakt. LEFT JOIN beholder alle biler og sætter NULL, hvor der ikke er en kontrakt.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-14",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "th:text",
+    "question": "Siden viser teksten ${car.brand} i stedet for mærket.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 18,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td>${car.brand}</td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td th:text=\"${car.brand}\"></td>"
+    ],
+    "explanation": "Thymeleaf evaluerer kun udtryk i th:-attributter. th:text sætter elementets tekst til værdien."
+  },
+  {
+    "id": "fix-15",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "th:each",
+    "question": "Tabellen er tom, og Thymeleaf giver en fejl.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 17,
+    "before": [],
+    "line": "<tr th:each=\"${cars}\">",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "explanation": "th:each skal have en variabel til hvert element: \"car : ${cars}\"."
+  },
+  {
+    "id": "fix-16",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Formularfeltet",
+    "question": "Månedsprisen bliver ikke sendt med til controlleren. Ret den markerede linje med th:field.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/contracts}\" th:object=\"${contract}\" method=\"post\">"
+    ],
+    "line": "    <input type=\"number\" th:value=\"*{monthlyPrice}\">",
+    "after": [
+      "    <button>Save</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"number\" th:field=\"*{monthlyPrice}\">",
+      "<input th:field=\"*{monthlyPrice}\" type=\"number\">"
+    ],
+    "explanation": "th:field sætter både name, id og value, så feltet bliver sendt med og bundet til objektet."
+  },
+  {
+    "id": "fix-17",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "CSS",
+    "question": "Knappen bliver ikke rød.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      ".knap {"
+    ],
+    "line": "    colour: red;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: red;"
+    ],
+    "explanation": "CSS bruger amerikansk stavning: color. En ukendt egenskab bliver bare ignoreret."
+  },
+  {
+    "id": "fix-18",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Billedets alt-tekst",
+    "question": "Billedet mangler alt-tekst, så skærmlæsere ikke kan beskrive det. Tilføj alt=\"Car\".",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [],
+    "line": "<img src=\"car.png\">",
+    "after": [],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Car\">",
+      "<img alt=\"Car\" src=\"car.png\">"
+    ],
+    "explanation": "alt-teksten beskriver billedet for blinde brugere og vises, hvis billedet ikke kan hentes. Det er en del af universel udformning."
+  },
+  {
+    "id": "fix-19",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Semikolon i CSS",
+    "question": "Skriftstørrelsen bliver ikke sat, og farven under den virker heller ikke.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      "p {"
+    ],
+    "line": "    font-size: 16px",
+    "after": [
+      "    color: black;",
+      "}"
+    ],
+    "accept": [
+      "font-size: 16px;"
+    ],
+    "explanation": "Hver CSS-egenskab skal slutte med semikolon. Uden det bliver næste linje en del af værdien, og begge fejler."
+  },
+  {
+    "id": "fix-20",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Linkets href",
+    "question": "Linket til bilsiden virker ikke.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<a hrf=\"/cars\">Cars</a>",
+    "after": [],
+    "accept": [
+      "<a href=\"/cars\">Cars</a>"
+    ],
+    "explanation": "Attributten hedder href. Browseren ignorerer attributter, den ikke kender."
+  },
+  {
+    "id": "fix-21",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link med Thymeleaf",
+    "question": "Linket peger på den forkerte adresse, når appen ligger under en kontekststi. Brug Thymeleafs link-udtryk.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<a th:href=\"/cars\">Cars</a>",
+    "after": [],
+    "accept": [
+      "<a th:href=\"@{/cars}\">Cars</a>"
+    ],
+    "explanation": "@{...} er Thymeleafs link-udtryk. Det lægger kontekststien på, så linket virker, uanset hvor appen ligger."
+  },
+  {
+    "id": "fix-22",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Klasse-selector",
+    "question": "Reglen rammer ikke knapperne med class=\"knap\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "knap {",
+    "after": [
+      "    background: navy;",
+      "}"
+    ],
+    "accept": [
+      ".knap {"
+    ],
+    "explanation": "En klasse vælges med punktum: .knap. Uden punktum leder CSS efter et <knap>-element."
+  },
+  {
+    "id": "fix-23",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Overskriften lukkes",
+    "question": "Siden ser forkert ud, fordi overskriften ikke bliver lukket rigtigt.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "<h1>Bilabonnement</h2>",
+    "after": [],
+    "accept": [
+      "<h1>Bilabonnement</h1>"
+    ],
+    "explanation": "Et åbnet element skal lukkes med samme tag. <h1> lukkes med </h1>."
+  },
+  {
+    "id": "fix-24",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Enhed i CSS",
+    "question": "Teksten bliver ikke større.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "h1 {"
+    ],
+    "line": "    font-size: 32;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 32px;"
+    ],
+    "explanation": "CSS-tal skal have en enhed (px, em, rem, %). Kun 0 kan skrives uden."
+  },
+  {
+    "id": "fix-25",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Knappen",
+    "question": "Knappen vises ikke.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [],
+    "line": "<buton>Save</buton>",
+    "after": [],
+    "accept": [
+      "<button>Save</button>"
+    ],
+    "explanation": "Elementet hedder button. Browseren viser ukendte tags som almindelig tekst."
+  },
+  {
+    "id": "fix-26",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "th:if",
+    "question": "Beskeden »No cars« skal kun vises, når listen er tom.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [],
+    "line": "<p th:if=\"${cars}\">No cars</p>",
+    "after": [],
+    "accept": [
+      "<p th:if=\"${cars.isEmpty()}\">No cars</p>",
+      "<p th:if=\"${#lists.isEmpty(cars)}\">No cars</p>"
+    ],
+    "explanation": "th:if viser elementet, hvis udtrykket er sandt. Her skal det være en betingelse, der er sand, når listen er tom: ${cars.isEmpty()}."
+  },
+  {
+    "id": "fix-27",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Formularens metode",
+    "question": "Formularen sender data som GET, så felterne står i adressen. Den skal sende POST.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<form th:action=\"@{/contracts}\" method=\"get\">",
+    "after": [
+      "    <button>Save</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/contracts}\" method=\"post\">"
+    ],
+    "explanation": "Formulardata, der ændrer noget, skal sendes med POST. GET lægger værdierne i adressen."
+  },
+  {
+    "id": "fix-28",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "ID-selector",
+    "question": "Reglen rammer ikke <div id=\"header\">.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": ".header {",
+    "after": [
+      "    background: navy;",
+      "}"
+    ],
+    "accept": [
+      "#header {"
+    ],
+    "explanation": "Et id vælges med #: #header. Punktum er til klasser."
+  },
+  {
+    "id": "fix-29",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Flexbox",
+    "question": "Menupunkterne står under hinanden i stedet for ved siden af hinanden.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {"
+    ],
+    "line": "    display: flexbox;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: flex;"
+    ],
+    "explanation": "Værdien hedder flex. »flexbox« er navnet på layoutet, ikke på værdien."
+  },
+  {
+    "id": "fix-30",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Centrering med margin",
+    "question": "Indholdet skal centreres vandret, med 0 i margen oppe og nede.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".side {",
+      "    width: 800px;"
+    ],
+    "line": "    margin: auto 0;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 0 auto;"
+    ],
+    "explanation": "margin: 0 auto giver 0 oppe/nede og auto til siderne, så blokken centreres. Første værdi er oppe/nede, anden højre/venstre."
+  },
+  {
+    "id": "fix-31",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Link med id",
+    "question": "Linket til den enkelte bil får ikke bilens id med.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td><a th:href=\"@{/cars/car.id}\">View car</a></td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">View car</a></td>",
+      "<td><a th:href=\"@{'/cars/'+${car.id}}\">View car</a></td>"
+    ],
+    "explanation": "Stiens variabel skrives i {id} og får sin værdi i parentesen bagefter: @{/cars/{id}(id=${car.id})}."
+  },
+  {
+    "id": "fix-32",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Mobilvisning",
+    "question": "Mobilstilen skal gælde på skærme op til 600 px, men den virker kun på store skærme.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "@media (min-width: 600px) {",
+    "after": [
+      "    nav { display: none; }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {"
+    ],
+    "explanation": "max-width betyder »op til«. Mobile styles hører til små skærme, så man bruger max-width."
+  },
+  {
+    "id": "fix-33",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Label og input",
+    "question": "Når man klikker på teksten »Email«, kommer markøren ikke i feltet.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 6,
+    "before": [],
+    "line": "<label for=\"mail\">Email</label>",
+    "after": [
+      "<input id=\"email\" type=\"email\">"
+    ],
+    "accept": [
+      "<label for=\"email\">Email</label>"
+    ],
+    "explanation": "for skal være lig med inputtets id. Så hænger de sammen, og skærmlæsere kan læse det op."
+  },
+  {
+    "id": "fix-34",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Hover",
+    "question": "Knappen skifter ikke farve, når musen er over den.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 7,
+    "before": [],
+    "line": ".knap::hover {",
+    "after": [
+      "    background: darkred;",
+      "}"
+    ],
+    "accept": [
+      ".knap:hover {"
+    ],
+    "explanation": "Pseudo-klasser som :hover har ét kolon. To kolon er til pseudo-elementer som ::before."
+  },
+  {
+    "id": "fix-35",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Tre kolonner",
+    "question": "Gitteret skal have tre lige store kolonner, men kun to vises.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 5,
+    "before": [
+      ".biler {",
+      "    display: grid;"
+    ],
+    "line": "    grid-template-columns: 1fr 1fr;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: 1fr 1fr 1fr;",
+      "grid-template-columns: repeat(3, 1fr);",
+      "grid-template-columns: repeat(3,1fr);"
+    ],
+    "explanation": "Hver værdi er én kolonne. 1fr 1fr 1fr eller repeat(3, 1fr) giver tre lige store."
+  },
+  {
+    "id": "fix-36",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Klasse efter betingelse",
+    "question": "Rækken skal have klassen »udlejet«, når bilen er udlejet, uden at miste sine andre klasser.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "<tr th:class=\"${car.rented} ? 'udlejet'\">",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>"
+    ],
+    "accept": [
+      "<tr th:classappend=\"${car.rented} ? 'udlejet'\">",
+      "<tr th:classappend=\"${car.rented ? 'udlejet' : ''}\">"
+    ],
+    "explanation": "th:classappend lægger en klasse til de eksisterende. th:class ville erstatte dem."
+  },
+  {
+    "id": "fix-37",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Valideringsfejl",
+    "question": "Valideringsfejlen for navnet vises ikke.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<input th:field=\"*{name}\">"
+    ],
+    "line": "<span th:error=\"*{name}\"></span>",
+    "after": [],
+    "accept": [
+      "<span th:errors=\"*{name}\"></span>"
+    ],
+    "explanation": "Thymeleaf hedder det th:errors (flertal). Den viser fejlene fra BindingResult for feltet."
+  },
+  {
+    "id": "fix-38",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Descendant-selector",
+    "question": "Alle links i menuen skal være hvide, også dem i underlisterne. Nu rammer reglen kun de øverste.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "nav > a {",
+    "after": [
+      "    color: white;",
+      "}"
+    ],
+    "accept": [
+      "nav a {"
+    ],
+    "explanation": "Mellemrum vælger alle efterkommere. > vælger kun direkte børn."
+  },
+  {
+    "id": "fix-39",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Læg to tal sammen",
+    "question": "Skriv linjen, så metoden returnerer summen af a og b.",
+    "file": "Calculator.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "public int sum(int a, int b) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return a + b;",
+      "return b + a;"
+    ],
+    "explanation": "Metoden har returtypen int, så den skal returnere et heltal med return.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-40",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Løkken går for langt",
+    "question": "Endnu en løkke, der ikke ved, hvornår den skal stoppe: `IndexOutOfBoundsException`.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 12,
+    "before": [
+      "public void printAll(List<Car> cars) {"
+    ],
+    "line": "    for (int i = 0; i <= cars.size(); i++) {",
+    "after": [
+      "        System.out.println(cars.get(i));",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "for (int i = 0; i < cars.size(); i++) {",
+      "for (int i = 0; i <= cars.size() - 1; i++) {"
+    ],
+    "explanation": "Index starter på 0, så det sidste element har index size() - 1. Brug < i stedet for <=."
+  },
+  {
+    "id": "fix-41",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Længden af en tekst",
+    "question": "Skriv linjen, så metoden returnerer antallet af tegn i text.",
+    "file": "TextUtil.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public int count(String text) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return text.length();"
+    ],
+    "explanation": "String har metoden length() (med parenteser). Det er arrays, der har length uden parenteser.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-42",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Myndig",
+    "question": "Han fylder 18 i dag og vil leje en bil, men systemet afviser ham. Reglen er 18 år eller ældre.",
+    "file": "RentalService.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "public boolean canRent(int age) {"
+    ],
+    "line": "    return age > 18;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return age >= 18;",
+      "return 18 <= age;",
+      "return !(age < 18);"
+    ],
+    "explanation": "> udelukker 18. Brug >= for \"18 eller ældre\"."
+  },
+  {
+    "id": "fix-43",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Opret en liste",
+    "question": "Skriv linjen, der opretter en tom ArrayList af Car med navnet cars.",
+    "file": "Garage.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "public class Garage {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "List<Car> cars = new ArrayList<>();",
+      "List<Car> cars = new ArrayList<Car>();",
+      "ArrayList<Car> cars = new ArrayList<>();"
+    ],
+    "explanation": "Brug interfacet List som type og new ArrayList<>() til at oprette den.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-44",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Glemt new",
+    "question": "Koden kan ikke kompileres. Den skal oprette en Car, men noget mangler.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public static void main(String[] args) {"
+    ],
+    "line": "    Car car = Car(\"Volvo\", 4000);",
+    "after": [
+      "    System.out.println(car);",
+      "}"
+    ],
+    "accept": [
+      "Car car = new Car(\"Volvo\", 4000);"
+    ],
+    "explanation": "Objekter oprettes med new og konstruktøren."
+  },
+  {
+    "id": "fix-45",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Getter",
+    "question": "Skriv linjen, så getBrand() returnerer feltet brand.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "public String getBrand() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return brand;",
+      "return this.brand;"
+    ],
+    "explanation": "En getter returnerer bare feltets værdi.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-46",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Setter der ikke virker",
+    "question": "Du kalder `setBrand(\"Ford\")`, og brand er stadig null. Hvor blev Forden af?",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 18,
+    "before": [
+      "public void setBrand(String brand) {"
+    ],
+    "line": "    brand = brand;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "this.brand = brand;"
+    ],
+    "explanation": "Parameteren skygger for feltet. brand = brand tildeler parameteren til sig selv. Brug this.brand."
+  },
+  {
+    "id": "fix-47",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "For-each",
+    "question": "Skriv linjen, der gennemløber listen cars med en for-each-løkke og kalder variablen car.",
+    "file": "Garage.java",
+    "lang": "java",
+    "startLine": 10,
+    "before": [
+      "public void printAll() {"
+    ],
+    "line": "",
+    "after": [
+      "        System.out.println(car.getBrand());",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "for (Car car : cars) {"
+    ],
+    "explanation": "For-each: for (Type navn : samling).",
+    "mode": "write"
+  },
+  {
+    "id": "fix-48",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Heltalsdivision",
+    "question": "Gennemsnittet af 5 delt med 2 skal være 2.5, men Java siger 2.0.",
+    "file": "Stats.java",
+    "lang": "java",
+    "startLine": 7,
+    "before": [
+      "public double average(int total, int count) {"
+    ],
+    "line": "    return total / count;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return (double) total / count;",
+      "return total / (double) count;",
+      "return 1.0 * total / count;",
+      "return total * 1.0 / count;"
+    ],
+    "explanation": "To int giver heltalsdivision. Cast den ene til double, før der divideres."
+  },
+  {
+    "id": "fix-49",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Hent alle biler",
+    "question": "Metoden skal svare på GET /cars, men svarer kun på POST. Ret annotationen.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 11,
+    "before": [
+      "@Controller",
+      "public class CarController {"
+    ],
+    "line": "    @PostMapping(\"/cars\")",
+    "after": [
+      "    public String list(Model model) {"
+    ],
+    "accept": [
+      "@GetMapping(\"/cars\")",
+      "@RequestMapping(value = \"/cars\", method = RequestMethod.GET)",
+      "@RequestMapping(\"/cars\")"
+    ],
+    "explanation": "@GetMapping bruges til at hente data. @PostMapping bruges, når en formular sendes."
+  },
+  {
+    "id": "fix-50",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Send data til Thymeleaf",
+    "question": "Skriv linjen, der gør listen cars tilgængelig i skabelonen under navnet \"cars\".",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "    public String list(Model model) {",
+      "        List<Car> cars = carService.findAll();"
+    ],
+    "line": "",
+    "after": [
+      "        return \"cars\";",
+      "    }"
+    ],
+    "accept": [
+      "model.addAttribute(\"cars\", cars);"
+    ],
+    "explanation": "Model.addAttribute(navn, værdi) gør data tilgængelig i Thymeleaf som ${cars}.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-51",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Skabelonens navn",
+    "question": "Siden giver en fejl: Template might not exist. Ret returværdien.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 16,
+    "before": [
+      "    public String list(Model model) {",
+      "        model.addAttribute(\"cars\", carService.findAll());"
+    ],
+    "line": "        return \"cars.html\";",
+    "after": [
+      "    }"
+    ],
+    "accept": [
+      "return \"cars\";"
+    ],
+    "explanation": "Spring Boot og Thymeleaf lægger selv præfikset templates/ og suffikset .html på. Returnér kun navnet."
+  },
+  {
+    "id": "fix-52",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Constructor injection",
+    "question": "Skriv linjen, der gemmer carRepository i feltet.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "    public CarService(CarRepository carRepository) {"
+    ],
+    "line": "",
+    "after": [
+      "    }"
+    ],
+    "accept": [
+      "this.carRepository = carRepository;"
+    ],
+    "explanation": "Constructor injection: Spring giver konstruktøren sine afhængigheder, og de gemmes i et final felt.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-53",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Null-tjek",
+    "question": "Koden kaster NullPointerException, når navnet er null.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 21,
+    "before": [
+      "public boolean hasName(Car car) {"
+    ],
+    "line": "    return !car.getName().equals(null);",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return car.getName() != null;",
+      "return null != car.getName();"
+    ],
+    "explanation": "Man kalder aldrig metoder på et objekt, der kan være null. Sammenlign med == eller !=."
+  },
+  {
+    "id": "fix-54",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Sammenlign status",
+    "question": "Bilen er solgt, men `isSold` påstår det modsatte.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 30,
+    "before": [
+      "public boolean isSold() {"
+    ],
+    "line": "    return status == \"SOLD\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"SOLD\".equals(status);",
+      "return status.equals(\"SOLD\");",
+      "return status.equalsIgnoreCase(\"SOLD\");"
+    ],
+    "explanation": "Strenge sammenlignes med equals(), ikke ==."
+  },
+  {
+    "id": "fix-55",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Ugyldig pris",
+    "question": "Skriv linjen, der kaster en IllegalArgumentException med teksten \"Price must be positive\".",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 24,
+    "before": [
+      "public void setPrice(double price) {",
+      "    if (price <= 0) {"
+    ],
+    "line": "",
+    "after": [
+      "    }",
+      "    this.price = price;",
+      "}"
+    ],
+    "accept": [
+      "throw new IllegalArgumentException(\"Price must be positive\");"
+    ],
+    "explanation": "Brug throw new ... til at afbryde metoden med en undtagelse, når input er ugyldigt.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-56",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Main-metoden",
+    "question": "Du trykker på den grønne pil i IntelliJ, og der sker ingenting. Programmet mangler en rigtig start.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public class Main {"
+    ],
+    "line": "    public void main(String[] args) {",
+    "after": [
+      "        System.out.println(\"Hello\");",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "public static void main(String[] args) {"
+    ],
+    "explanation": "Java starter i public static void main(String[] args)."
+  },
+  {
+    "id": "fix-57",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Interface",
+    "question": "Klassen ElectricCar skal opfylde interfacet Vehicle.",
+    "file": "ElectricCar.java",
+    "lang": "java",
+    "startLine": 1,
+    "before": [],
+    "line": "public class ElectricCar extends Vehicle {",
+    "after": [
+      "    @Override",
+      "    public int getRange() { return 400; }",
+      "}"
+    ],
+    "accept": [
+      "public class ElectricCar implements Vehicle {"
+    ],
+    "explanation": "En klasse implementerer et interface med implements. extends bruges til arv fra en klasse."
+  },
+  {
+    "id": "fix-58",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Kald superklassen",
+    "question": "Skriv linjen, der sender brand videre til superklassens konstruktør.",
+    "file": "Truck.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "    public Truck(String brand, int load) {"
+    ],
+    "line": "",
+    "after": [
+      "        this.load = load;",
+      "    }"
+    ],
+    "accept": [
+      "super(brand);"
+    ],
+    "explanation": "super(...) kalder superklassens konstruktør og skal være første linje i konstruktøren.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-59",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Overskriv toString",
+    "question": "Skriv annotationen, der viser, at metoden overskriver toString() fra Object.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 40,
+    "before": [],
+    "line": "",
+    "after": [
+      "public String toString() {",
+      "    return brand + \" \" + model;",
+      "}"
+    ],
+    "accept": [
+      "@Override"
+    ],
+    "explanation": "@Override får compileren til at tjekke, at metoden faktisk overskriver en metode fra superklassen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-60",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Semikolon",
+    "question": "Alt er rigtigt på nær ét tegn, og compileren er rasende.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 41,
+    "before": [
+      "public String toString() {"
+    ],
+    "line": "    return brand + \" \" + model",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return brand + \" \" + model;"
+    ],
+    "explanation": "Hver sætning i Java slutter med semikolon."
+  },
+  {
+    "id": "fix-61",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Find en bil",
+    "question": "Skriv linjen, der returnerer bilen med id fra repository, eller null hvis den ikke findes.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 17,
+    "before": [
+      "public Car find(Long id) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return carRepository.findById(id).orElse(null);"
+    ],
+    "explanation": "findById() returnerer en Optional. orElse(null) giver bilen, eller null hvis den ikke findes.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-62",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Repository",
+    "question": "Skriv linjen, der gør CarRepository til et Spring Data JPA-repository for Car med nøgle af typen Long.",
+    "file": "CarRepository.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "import org.springframework.data.jpa.repository.JpaRepository;",
+      ""
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "public interface CarRepository extends JpaRepository<Car, Long> {"
+    ],
+    "explanation": "Et Spring Data repository er et interface, der extends JpaRepository<Entity, IdType>.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-63",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Primærnøgle",
+    "question": "Skriv annotationen, der gør id til entitetens primærnøgle.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "@Entity",
+      "public class Car {"
+    ],
+    "line": "",
+    "after": [
+      "    private Long id;"
+    ],
+    "accept": [
+      "@Id"
+    ],
+    "explanation": "@Id markerer primærnøglen. Ofte kombineres den med @GeneratedValue.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-64",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Pathvariabel",
+    "question": "Adressen er /cars/7, men Spring leder efter id et andet sted. Ret parameteren.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 27,
+    "before": [
+      "    @GetMapping(\"/cars/{id}\")"
+    ],
+    "line": "    public String show(@RequestParam Long id, Model model) {",
+    "after": [
+      "        model.addAttribute(\"car\", carService.find(id));",
+      "        return \"car\";",
+      "    }"
+    ],
+    "accept": [
+      "public String show(@PathVariable Long id, Model model) {"
+    ],
+    "explanation": "{id} i stien læses med @PathVariable. @RequestParam læser ?id=7 i adressen."
+  },
+  {
+    "id": "fix-65",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Gem formular",
+    "question": "Skriv annotationen, så metoden modtager formularen, som sendes med POST til /cars/save.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 33,
+    "before": [],
+    "line": "",
+    "after": [
+      "public String save(@ModelAttribute Car car) {",
+      "    carService.save(car);"
+    ],
+    "accept": [
+      "@PostMapping(\"/cars/save\")"
+    ],
+    "explanation": "Formularer sendes med POST, så metoden skal have @PostMapping.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-66",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Redirect efter gem",
+    "question": "Skriv linjen, der sender brugeren videre til /cars efter at bilen er gemt.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 35,
+    "before": [
+      "    carService.save(car);"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "Efter en POST sender man brugeren videre med redirect:, så siden ikke sendes igen ved opdatering.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-67",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Redirect uden kolon",
+    "question": "Efter gem får brugeren en fejl i stedet for listen. Der mangler ét tegn.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 36,
+    "before": [
+      "    carService.save(car);"
+    ],
+    "line": "    return \"redirect/cars\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "Præfikset hedder redirect: med kolon."
+  },
+  {
+    "id": "fix-68",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Sidste element",
+    "question": "Koden kaster ArrayIndexOutOfBoundsException. Ret linjen, så den henter det sidste navn.",
+    "file": "Names.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "String[] names = {\"Anna\", \"Bo\", \"Carl\"};"
+    ],
+    "line": "String last = names[names.length];",
+    "after": [
+      "System.out.println(last);"
+    ],
+    "accept": [
+      "String last = names[names.length - 1];"
+    ],
+    "explanation": "Det sidste index er length - 1."
+  },
+  {
+    "id": "fix-69",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Lagerbeholdning",
+    "question": "Skriv linjen, der opretter et Map fra String til Integer kaldet stock.",
+    "file": "Stock.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public class Stock {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "Map<String, Integer> stock = new HashMap<>();",
+      "private Map<String, Integer> stock = new HashMap<>();",
+      "private final Map<String, Integer> stock = new HashMap<>();",
+      "Map<String, Integer> stock = new HashMap<String, Integer>();"
+    ],
+    "explanation": "Map<Nøgle, Værdi> med HashMap som implementering.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-70",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Tæl en op",
+    "question": "Skriv linjen, der lægger 1 til lagertallet for \"Volvo\" i stock.",
+    "file": "Stock.java",
+    "lang": "java",
+    "startLine": 11,
+    "before": [
+      "public void addVolvo() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "stock.put(\"Volvo\", stock.get(\"Volvo\") + 1);",
+      "stock.merge(\"Volvo\", 1, Integer::sum);"
+    ],
+    "explanation": "Man kan ikke bruge ++ på stock.get(). Læs værdien, læg 1 til og put den tilbage.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-71",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Uendelig løkke",
+    "question": "Programmet hænger, og blæseren larmer. Skriv den linje, der mangler i løkken.",
+    "file": "Loop.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "int i = 0;",
+      "while (i < 10) {",
+      "    System.out.println(i);"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "i++;",
+      "i += 1;",
+      "i = i + 1;",
+      "++i;"
+    ],
+    "explanation": "Uden at i bliver talt op, er betingelsen altid sand, og løkken stopper aldrig.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-72",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Feltet er offentligt",
+    "question": "Alle klasser kan ændre brand direkte. Ret linjen, så feltet er indkapslet.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public class Car {"
+    ],
+    "line": "    public String brand;",
+    "after": [
+      "    public String getBrand() { return brand; }",
+      "}"
+    ],
+    "accept": [
+      "private String brand;"
+    ],
+    "explanation": "Indkapsling: felter er private, og man bruger getters og setters."
+  },
+  {
+    "id": "fix-73",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Abstrakt metode",
+    "question": "Skriv linjen, der erklærer en abstrakt metode calculatePrice() uden krop, som returnerer en double.",
+    "file": "Vehicle.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public abstract class Vehicle {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "public abstract double calculatePrice();",
+      "abstract double calculatePrice();",
+      "protected abstract double calculatePrice();"
+    ],
+    "explanation": "En abstrakt metode har ingen krop. Underklasserne skal implementere den.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-74",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Polymorfi",
+    "question": "Variablen skal kunne rumme enhver slags Vehicle, men koden kan ikke tage en Truck.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "public static void main(String[] args) {"
+    ],
+    "line": "    Car vehicle = new Truck(\"Scania\");",
+    "after": [
+      "    System.out.println(vehicle.calculatePrice());",
+      "}"
+    ],
+    "accept": [
+      "Vehicle vehicle = new Truck(\"Scania\");"
+    ],
+    "explanation": "Typen på variablen skal være superklassen (eller interfacet), så den kan pege på alle underklasser."
+  },
+  {
+    "id": "fix-75",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Stream",
+    "question": "Skriv linjen, der returnerer en liste med de biler, hvor getPrice() er under 100000.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 22,
+    "before": [
+      "public List<Car> cheap(List<Car> cars) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return cars.stream().filter(c -> c.getPrice() < 100000).toList();",
+      "return cars.stream().filter(c -> c.getPrice() < 100000).collect(Collectors.toList());",
+      "return cars.stream().filter(car -> car.getPrice() < 100000).toList();",
+      "return cars.stream().filter(car -> car.getPrice() < 100000).collect(Collectors.toList());"
+    ],
+    "explanation": "stream().filter(betingelse) beholder de elementer, hvor betingelsen er sand.",
+    "mode": "write",
+    "pattern": "^returncars\\.stream\\(\\)\\.filter\\(\\(?(\\w+)\\)?->\\1\\.getPrice\\(\\)<100_?000\\)\\.(toList\\(\\)|collect\\(Collectors\\.toList\\(\\)\\));$"
+  },
+  {
+    "id": "fix-76",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Kopi af liste",
+    "question": "Metoden skulle sortere en kopi, men den originale liste bliver også sorteret.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 29,
+    "before": [
+      "public List<Car> sortedByPrice(List<Car> cars) {"
+    ],
+    "line": "    List<Car> copy = cars;",
+    "after": [
+      "    copy.sort(Comparator.comparingDouble(Car::getPrice));",
+      "    return copy;",
+      "}"
+    ],
+    "accept": [
+      "List<Car> copy = new ArrayList<>(cars);"
+    ],
+    "explanation": "copy = cars kopierer kun referencen. Opret en ny liste med new ArrayList<>(cars)."
+  },
+  {
+    "id": "fix-77",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Try-with-resources",
+    "question": "Filen lukkes aldrig, hvis der sker en fejl. Ret linjen, så reader lukkes automatisk (ret kun denne linje).",
+    "file": "FileLoader.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "public String load(Path path) throws IOException {"
+    ],
+    "line": "    BufferedReader reader = Files.newBufferedReader(path);",
+    "after": [
+      "        return reader.readLine();",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "try (BufferedReader reader = Files.newBufferedReader(path)) {"
+    ],
+    "explanation": "try-with-resources lukker ressourcen automatisk, også når der sker en fejl."
+  },
+  {
+    "id": "fix-78",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Unit test",
+    "question": "Skriv linjen, der tjekker, at sum(2, 3) giver 5 (JUnit 5, forventet værdi først).",
+    "file": "CalculatorTest.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "@Test",
+      "void sumAddsNumbers() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "assertEquals(5, new Calculator().sum(2, 3));",
+      "assertEquals(5, calculator.sum(2, 3));"
+    ],
+    "explanation": "assertEquals(expected, actual). Testen skal fejle, hvis metoden regner forkert.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-79",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Equals uden hashCode",
+    "question": "Et HashSet indeholder den samme bil to gange, selvom `equals()` siger, at de er ens. Skriv den linje, der mangler.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 50,
+    "before": [
+      "@Override",
+      "public boolean equals(Object o) {",
+      "    return o instanceof Car c && c.id.equals(id);",
+      "}",
+      "",
+      "@Override"
+    ],
+    "line": "",
+    "after": [
+      "    return Objects.hash(id);",
+      "}"
+    ],
+    "accept": [
+      "public int hashCode() {"
+    ],
+    "explanation": "Overskriver man equals(), skal man også overskrive hashCode() med de samme felter.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-80",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Billigste først",
+    "question": "Listen skal vise de billigste biler først, men viser de dyreste.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "ORDER BY base_price DESC;",
+    "after": [],
+    "accept": [
+      "ORDER BY base_price ASC;",
+      "ORDER BY base_price ASC",
+      "ORDER BY base_price;",
+      "ORDER BY base_price"
+    ],
+    "explanation": "ORDER BY sorterer stigende som standard (ASC). DESC vender rækkefølgen.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-81",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Kun Tesla",
+    "question": "Skriv linjen, der kun henter biler af mærket Tesla.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "WHERE brand = 'Tesla';",
+      "WHERE brand = 'Tesla'",
+      "WHERE brand = 'tesla';",
+      "WHERE brand = 'tesla'"
+    ],
+    "explanation": "WHERE filtrerer rækker. Tekst står i enkelte anførselstegn.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-82",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Tæl bilerne",
+    "question": "Skriv linjen, der tæller alle biler i tabellen car.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car;"
+    ],
+    "accept": [
+      "SELECT COUNT(*)",
+      "SELECT COUNT(id)",
+      "SELECT COUNT(1)",
+      "SELECT COUNT(*) AS total_count",
+      "SELECT COUNT(*) AS total"
+    ],
+    "explanation": "COUNT(*) tæller rækker.",
+    "ignoreCase": true,
+    "mode": "write",
+    "pattern": "^SELECTCOUNT\\((\\*|\\w+)\\)(AS\\w+)?$"
+  },
+  {
+    "id": "fix-83",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Forkert kolonne",
+    "question": "Forespørgslen fejler med Unknown column.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "SELECT brand, model, price",
+    "after": [
+      "FROM car",
+      "ORDER BY brand;"
+    ],
+    "accept": [
+      "SELECT brand, model, base_price"
+    ],
+    "explanation": "Kolonnen hedder base_price, ikke price. Tjek ERD for de rigtige navne.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-84",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Tilføj en lokation",
+    "question": "Skriv linjen med de værdier, der gemmer lokationen Aarhus Syd, Sydvej 5, med zip_code_id 3.",
+    "file": "insert.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "INSERT INTO location (name, street_address, zip_code_id)"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "VALUES ('Aarhus Syd', 'Sydvej 5', 3);",
+      "VALUES ('Aarhus Syd', 'Sydvej 5', 3)"
+    ],
+    "explanation": "INSERT INTO ... VALUES (...) skal have værdierne i samme rækkefølge som kolonnerne.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-85",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Gennemsnitspris",
+    "question": "Forespørgslen viser alle biler i stedet for ét gennemsnit pr. mærke.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, AVG(base_price) AS avg_price",
+      "FROM car"
+    ],
+    "line": "GROUP BY model;",
+    "after": [],
+    "accept": [
+      "GROUP BY brand;",
+      "GROUP BY brand"
+    ],
+    "explanation": "Gruppér efter det, der står i SELECT uden en aggregering: brand.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-86",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Mærker med mange biler",
+    "question": "Skriv linjen, der kun viser mærker med flere end 5 biler.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, COUNT(*) AS total_count",
+      "FROM car",
+      "GROUP BY brand"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "HAVING COUNT(*) > 5;",
+      "HAVING COUNT(*) > 5",
+      "HAVING total_count > 5;",
+      "HAVING total_count > 5"
+    ],
+    "explanation": "HAVING filtrerer grupper efter aggregering. WHERE virker før gruppering.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-87",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "WHERE med aggregering",
+    "question": "Forespørgslen fejler: Invalid use of group function.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer_id, COUNT(*) AS total_count",
+      "FROM contract",
+      "GROUP BY customer_id"
+    ],
+    "line": "WHERE COUNT(*) > 1;",
+    "after": [],
+    "accept": [
+      "HAVING COUNT(*) > 1;",
+      "HAVING COUNT(*) > 1",
+      "HAVING total_count > 1;",
+      "HAVING total_count > 1"
+    ],
+    "explanation": "Aggregeringer filtreres med HAVING, ikke WHERE.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-88",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Biler med kontrakt",
+    "question": "Skriv linjen, der kobler contract til car (contract.car_id = car.id), så kun biler med en kontrakt vises.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.brand, car.model, contract.start_date",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "JOIN contract ON contract.car_id = car.id;",
+      "JOIN contract ON contract.car_id = car.id",
+      "INNER JOIN contract ON contract.car_id = car.id;",
+      "INNER JOIN contract ON contract.car_id = car.id",
+      "JOIN contract ON car.id = contract.car_id;",
+      "JOIN contract ON car.id = contract.car_id",
+      "INNER JOIN contract ON car.id = contract.car_id;",
+      "INNER JOIN contract ON car.id = contract.car_id"
+    ],
+    "explanation": "JOIN kobler tabeller via fremmednøglen. ON beskriver koblingen.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-89",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Biler uden kontrakt",
+    "question": "Forespørgslen skulle finde biler uden kontrakt, men finder ingen. Der ER nogen.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.id, car.brand, car.model",
+      "FROM car",
+      "LEFT JOIN contract ON contract.car_id = car.id"
+    ],
+    "line": "WHERE contract.car_id = NULL;",
+    "after": [],
+    "accept": [
+      "WHERE contract.car_id IS NULL;",
+      "WHERE contract.car_id IS NULL",
+      "WHERE contract.id IS NULL;",
+      "WHERE contract.id IS NULL"
+    ],
+    "explanation": "Man sammenligner aldrig med = NULL. Brug IS NULL.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-90",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Slet kun en kontrakt",
+    "question": "Én kontrakt skulle slettes. Nu er alle væk. Ret linjen, så kun kontrakt 12 bliver slettet.",
+    "file": "delete.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "DELETE FROM contract"
+    ],
+    "line": "WHERE id > 0;",
+    "after": [],
+    "accept": [
+      "WHERE id = 12;",
+      "WHERE id = 12"
+    ],
+    "explanation": "DELETE uden præcis WHERE sletter alle rækker, der matcher.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-91",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Aflever bilen",
+    "question": "Skriv linjen, der sætter return_mileage til 45000 for kontrakt 8.",
+    "file": "update.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "UPDATE contract"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "SET return_mileage = 45000 WHERE id = 8;",
+      "SET return_mileage = 45000 WHERE id = 8",
+      "SET return_mileage=45000 WHERE id=8;"
+    ],
+    "explanation": "UPDATE ... SET ... WHERE. Uden WHERE ændres alle rækker.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-92",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Månedlig indtægt",
+    "question": "Skriv linjen, der beregner den samlede månedlige pris for alle kontrakter og kalder den revenue.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM contract;"
+    ],
+    "accept": [
+      "SELECT SUM(monthly_price) AS revenue",
+      "SELECT SUM(monthly_price) revenue"
+    ],
+    "explanation": "SUM() lægger værdier sammen. AS giver kolonnen et navn.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-93",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Søg på navn",
+    "question": "Søgningen finder kun kunder, der hedder præcis \"an\". Ret linjen, så den finder alle fornavne, der starter med An.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT first_name, last_name",
+      "FROM customer"
+    ],
+    "line": "WHERE first_name = 'An%';",
+    "after": [],
+    "accept": [
+      "WHERE first_name LIKE 'An%';",
+      "WHERE first_name LIKE 'An%'"
+    ],
+    "explanation": "Jokertegnet % virker kun med LIKE.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-94",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Sorter på to kolonner",
+    "question": "Skriv linjen, der sorterer efter brand og derefter efter base_price faldende.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "ORDER BY brand, base_price DESC;",
+      "ORDER BY brand, base_price DESC",
+      "ORDER BY brand ASC, base_price DESC;",
+      "ORDER BY brand ASC, base_price DESC"
+    ],
+    "explanation": "Flere kolonner i ORDER BY adskilles med komma. DESC gælder kun kolonnen foran.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-95",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Ingen dublerede mærker",
+    "question": "Skriv linjen, der viser hvert mærke kun én gang.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car;"
+    ],
+    "accept": [
+      "SELECT DISTINCT brand"
+    ],
+    "explanation": "DISTINCT fjerner dubletter.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-96",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Join på forkert kolonne",
+    "question": "Kontrakter vises hos de forkerte kunder.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer.first_name, contract.start_date",
+      "FROM customer"
+    ],
+    "line": "JOIN contract ON contract.id = customer.id;",
+    "after": [],
+    "accept": [
+      "JOIN contract ON contract.customer_id = customer.id;",
+      "JOIN contract ON contract.customer_id = customer.id",
+      "JOIN contract ON customer.id = contract.customer_id;",
+      "JOIN contract ON customer.id = contract.customer_id",
+      "INNER JOIN contract ON contract.customer_id = customer.id;",
+      "INNER JOIN contract ON contract.customer_id = customer.id",
+      "INNER JOIN contract ON customer.id = contract.customer_id;",
+      "INNER JOIN contract ON customer.id = contract.customer_id"
+    ],
+    "explanation": "Kobl via fremmednøglen contract.customer_id, ikke via primærnøglerne.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-97",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Dyreste bil pr. mærke",
+    "question": "Skriv linjen, der finder den højeste base_price pr. mærke og kalder den max_price.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car",
+      "GROUP BY brand;"
+    ],
+    "accept": [
+      "SELECT brand, MAX(base_price) AS max_price",
+      "SELECT brand, MAX(base_price) max_price"
+    ],
+    "explanation": "MAX() sammen med GROUP BY giver ét resultat pr. gruppe.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-98",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Biler over gennemsnittet",
+    "question": "Skriv linjen, der kun viser biler, hvis base_price er højere end gennemsnittet af alle biler (brug en underforespørgsel).",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "WHERE base_price > (SELECT AVG(base_price) FROM car);",
+      "WHERE base_price > (SELECT AVG(base_price) FROM car)"
+    ],
+    "explanation": "En underforespørgsel i parentes kan returnere en enkelt værdi, man kan sammenligne med.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-99",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Skaderapporter og pris",
+    "question": "Skriv linjen, der lægger repair_cost sammen pr. skaderapport (damage_report_id).",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM damage",
+      "GROUP BY damage_report_id;"
+    ],
+    "accept": [
+      "SELECT damage_report_id, SUM(repair_cost) AS total_cost",
+      "SELECT damage_report_id, SUM(repair_cost)",
+      "SELECT damage_report_id, SUM(repair_cost) AS total",
+      "SELECT damage_report_id, SUM(repair_cost) total_cost"
+    ],
+    "explanation": "GROUP BY med SUM() giver samlet pris pr. gruppe.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-100",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Manglende gruppering",
+    "question": "Forespørgslen fejler med only_full_group_by.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, COUNT(*) AS total_count",
+      "FROM car"
+    ],
+    "line": "GROUP BY brand;",
+    "after": [],
+    "accept": [
+      "GROUP BY brand, model;",
+      "GROUP BY brand, model"
+    ],
+    "explanation": "Alle kolonner i SELECT, som ikke er aggregeringer, skal stå i GROUP BY.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-101",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Tre tabeller",
+    "question": "Skriv linjen, der kobler contract til customer via customer_id.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer.first_name, car.brand, contract.monthly_price",
+      "FROM contract",
+      "JOIN car ON contract.car_id = car.id"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "JOIN customer ON contract.customer_id = customer.id;",
+      "JOIN customer ON contract.customer_id = customer.id",
+      "JOIN customer ON customer.id = contract.customer_id;",
+      "JOIN customer ON customer.id = contract.customer_id",
+      "INNER JOIN customer ON contract.customer_id = customer.id;",
+      "INNER JOIN customer ON contract.customer_id = customer.id",
+      "INNER JOIN customer ON customer.id = contract.customer_id;",
+      "INNER JOIN customer ON customer.id = contract.customer_id"
+    ],
+    "explanation": "Man kan kæde flere JOIN efter hinanden.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-102",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Dokumenttype",
+    "question": "Browseren bruger quirks mode. Skriv den første linje i filen.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "<html lang=\"en\">"
+    ],
+    "accept": [
+      "<!DOCTYPE html>",
+      "<!doctype html>"
+    ],
+    "explanation": "<!DOCTYPE html> fortæller browseren, at siden er HTML5.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-103",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Sidens sprog",
+    "question": "Skærmlæsere udtaler teksten forkert. Skriv linjen, der sætter sproget til engelsk på html-elementet.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "<!DOCTYPE html>"
+    ],
+    "line": "",
+    "after": [
+      "<head>"
+    ],
+    "accept": [
+      "<html lang=\"en\">"
+    ],
+    "explanation": "lang-attributtet på html fortæller browser og skærmlæser, hvilket sprog siden har.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-104",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Sidens titel",
+    "question": "Fanen i browseren viser ingen titel. Skriv linjen, der sætter titlen til Cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "<head>",
+      "    <meta charset=\"UTF-8\">"
+    ],
+    "line": "",
+    "after": [
+      "</head>"
+    ],
+    "accept": [
+      "<title>Cars</title>"
+    ],
+    "explanation": "<title> i head vises i browserens fane og i søgeresultater.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-105",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Tegnsæt",
+    "question": "Æ, ø og å vises forkert. Skriv linjen, der sætter tegnsættet til UTF-8.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "<head>"
+    ],
+    "line": "",
+    "after": [
+      "    <title>Cars</title>",
+      "</head>"
+    ],
+    "accept": [
+      "<meta charset=\"UTF-8\">",
+      "<meta charset=\"utf-8\">"
+    ],
+    "explanation": "meta charset fortæller browseren, hvordan teksten er kodet.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-106",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Viewport",
+    "question": "Siden er lille og zoomet ud på mobilen. Skriv linjen, der gør siden responsiv.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 5,
+    "before": [
+      "<head>",
+      "    <meta charset=\"UTF-8\">"
+    ],
+    "line": "",
+    "after": [
+      "    <title>Cars</title>",
+      "</head>"
+    ],
+    "accept": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    ],
+    "explanation": "viewport-metatagget får mobilen til at bruge enhedens egen bredde.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-107",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Overskrift",
+    "question": "Siden skal have en h1-overskrift med teksten Our cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<h1>Our cars</h1>"
+    ],
+    "explanation": "h1 er sidens vigtigste overskrift. Der er normalt kun én pr. side.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-108",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Liste",
+    "question": "Listen vises ikke som punkter. Ret linjen, så den bruger en uordnet liste.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<li>Tesla</li>",
+      "<li>Volvo</li>"
+    ],
+    "line": "<list>",
+    "after": [
+      "</ul>"
+    ],
+    "accept": [
+      "<ul>"
+    ],
+    "explanation": "<ul> er en uordnet liste, og <li> er punkterne. Der findes ikke noget element, der hedder list."
+  },
+  {
+    "id": "fix-109",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Afsnit",
+    "question": "Teksten skal være et afsnit, men HTML kender ikke det tag.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <paragraph>Welcome to our site</paragraph>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p>Welcome to our site</p>"
+    ],
+    "explanation": "Afsnit hedder <p>."
+  },
+  {
+    "id": "fix-110",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Billede",
+    "question": "Skriv linjen, der viser billedet car.png med alt-teksten \"Red car\".",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Red car\">",
+      "<img alt=\"Red car\" src=\"car.png\">",
+      "<img src=\"car.png\" alt=\"Red car\" />"
+    ],
+    "explanation": "img har ingen sluttag. src peger på filen, og alt beskriver billedet for skærmlæsere.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-111",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Billedets kilde",
+    "question": "Billedet vises ikke.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <img source=\"car.png\" alt=\"Red car\">",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Red car\">",
+      "<img src=\"car.png\" alt=\"Red car\" />"
+    ],
+    "explanation": "Attributten hedder src, ikke source."
+  },
+  {
+    "id": "fix-112",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link",
+    "question": "Skriv linjen, der laver et link til /cars med teksten See cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<nav>"
+    ],
+    "line": "",
+    "after": [
+      "</nav>"
+    ],
+    "accept": [
+      "<a href=\"/cars\">See cars</a>"
+    ],
+    "explanation": "Links laves med <a href=\"...\">.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-113",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Åbn i ny fane",
+    "question": "Linket skal åbne i en ny fane.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<nav>"
+    ],
+    "line": "    <a href=\"https://example.com\" blank>Partner</a>",
+    "after": [
+      "</nav>"
+    ],
+    "accept": [
+      "<a href=\"https://example.com\" target=\"_blank\">Partner</a>",
+      "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Partner</a>"
+    ],
+    "explanation": "target=\"_blank\" åbner linket i en ny fane."
+  },
+  {
+    "id": "fix-114",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Tabelrække",
+    "question": "Rækken vises ikke som en tabelrække.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<table>"
+    ],
+    "line": "    <row><td>Tesla</td><td>Model 3</td></row>",
+    "after": [
+      "</table>"
+    ],
+    "accept": [
+      "<tr><td>Tesla</td><td>Model 3</td></tr>"
+    ],
+    "explanation": "Rækker hedder <tr>, og cellerne <td>."
+  },
+  {
+    "id": "fix-115",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Tabeloverskrifter",
+    "question": "Skriv linjen, der laver tre overskriftsceller: Brand, Model og Price.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<table>",
+      "    <tr>"
+    ],
+    "line": "",
+    "after": [
+      "    </tr>"
+    ],
+    "accept": [
+      "<th>Brand</th><th>Model</th><th>Price</th>"
+    ],
+    "explanation": "<th> er overskriftsceller i en tabel.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-116",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Knappen sender ikke",
+    "question": "Du klikker \"Save\", og intet sker. Gør knappen til en submit-knap.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <button type=\"button\">Save</button>",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<button type=\"submit\">Save</button>",
+      "<button>Save</button>"
+    ],
+    "explanation": "type=\"submit\" (standard for button i en formular) sender formularen. type=\"button\" gør ingenting."
+  },
+  {
+    "id": "fix-117",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Tekstfelt",
+    "question": "Skriv linjen, der laver et tekstfelt med navnet brand.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" name=\"brand\">",
+      "<input name=\"brand\" type=\"text\">",
+      "<input name=\"brand\">"
+    ],
+    "explanation": "Et input har brug for name, ellers sendes værdien ikke med formularen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-118",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Label hører til feltet",
+    "question": "Et klik på teksten Brand markerer ikke feltet. Ret linjen, så label hører til feltet med id brand.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <label>Brand</label> <input id=\"brand\" name=\"brand\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<label for=\"brand\">Brand</label> <input id=\"brand\" name=\"brand\">"
+    ],
+    "explanation": "label for skal have samme værdi som inputtets id."
+  },
+  {
+    "id": "fix-119",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Obligatorisk felt",
+    "question": "Browseren tillader, at feltet er tomt. Ret linjen, så feltet er påkrævet.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <input type=\"text\" name=\"brand\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" name=\"brand\" required>",
+      "<input required type=\"text\" name=\"brand\">"
+    ],
+    "explanation": "Attributten required forhindrer, at formularen sendes med et tomt felt."
+  },
+  {
+    "id": "fix-120",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Talfelt",
+    "question": "Pris skal kun kunne være et tal.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <input type=\"text\" name=\"price\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"number\" name=\"price\">",
+      "<input name=\"price\" type=\"number\">"
+    ],
+    "explanation": "type=\"number\" giver et talfelt, som kun accepterer tal."
+  },
+  {
+    "id": "fix-121",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Vælgeliste",
+    "question": "Skriv linjen, der laver en valgmulighed med teksten Electric og værdien EV.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<select name=\"fuel\">"
+    ],
+    "line": "",
+    "after": [
+      "</select>"
+    ],
+    "accept": [
+      "<option value=\"EV\">Electric</option>"
+    ],
+    "explanation": "En option har en value, som sendes, og en tekst, som brugeren ser.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-122",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Semantisk navigation",
+    "question": "Menuen er en div. Ret linjen, så den bruger det semantiske element for navigation.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 7,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <div class=\"menu\">",
+    "after": [
+      "        <a href=\"/\">Home</a>",
+      "    </div>"
+    ],
+    "accept": [
+      "<nav class=\"menu\">"
+    ],
+    "explanation": "<nav> fortæller browser og skærmlæser, at det er en navigationsmenu. (Det afsluttende tag skal også skiftes i den rigtige kode, men her rettes kun åbningstagget.)"
+  },
+  {
+    "id": "fix-123",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Ret formularens adresse",
+    "question": "Skriv det åbnende form-tag med Thymeleaf, så formularen sendes til /cars/save med POST.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" name=\"brand\">",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/cars/save}\" method=\"post\">",
+      "<form method=\"post\" th:action=\"@{/cars/save}\">"
+    ],
+    "explanation": "th:action med @{...} laver en adresse, som tager højde for applikationens kontekststi.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-124",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Vis navnet",
+    "question": "Siden viser ${car.brand} som tekst. Ret linjen med Thymeleaf.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <h1>${car.brand}</h1>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<h1 th:text=\"${car.brand}\"></h1>",
+      "<h1 th:text=\"${car.brand}\">Brand</h1>"
+    ],
+    "explanation": "Thymeleaf evaluerer udtryk i th:-attributter. th:text sætter elementets tekst."
+  },
+  {
+    "id": "fix-125",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Gennemløb listen",
+    "question": "Tabellen viser kun én række. Skriv linjen, der gentager tr for hver bil (car) i cars.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<table>"
+    ],
+    "line": "",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>",
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "explanation": "th:each gentager elementet for hvert element i listen: th:each=\"car : ${cars}\".",
+    "mode": "write"
+  },
+  {
+    "id": "fix-126",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Link med parameter",
+    "question": "Skriv en td med et link med teksten See, som går til /cars/{id} for hver bil. Brug Thymeleaf.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">See</a></td>",
+      "<td><a th:href=\"@{/cars/__${car.id}__}\">See</a></td>",
+      "<td><a th:href=\"@{|/cars/${car.id}|}\">See</a></td>"
+    ],
+    "explanation": "@{/cars/{id}(id=${car.id})} indsætter id i adressen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-127",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Vis kun hvis",
+    "question": "Beskeden \"No cars\" vises altid. Ret linjen, så den kun vises, når listen er tom.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p>No cars</p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:if=\"${#lists.isEmpty(cars)}\">No cars</p>",
+      "<p th:if=\"${cars.isEmpty()}\">No cars</p>",
+      "<p th:if=\"${cars.empty}\">No cars</p>",
+      "<p th:unless=\"${not #lists.isEmpty(cars)}\">No cars</p>"
+    ],
+    "explanation": "th:if viser kun elementet, hvis betingelsen er sand."
+  },
+  {
+    "id": "fix-128",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Billede fra static",
+    "question": "Billedet static/images/car.png vises ikke. Ret linjen med Thymeleaf.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <img src=\"images/car.png\" alt=\"Car\">",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img th:src=\"@{/images/car.png}\" alt=\"Car\">",
+      "<img alt=\"Car\" th:src=\"@{/images/car.png}\">"
+    ],
+    "explanation": "Brug th:src med @{...}, så stien bliver rigtig, uanset hvor siden ligger."
+  },
+  {
+    "id": "fix-129",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Bind formularen til objektet",
+    "question": "Formularen skal bindes til objektet car. Skriv resten af form-tagget, og husk at lukke det med >.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" method=\"post\""
+    ],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" th:field=\"*{brand}\">",
+      "</form>"
+    ],
+    "accept": [
+      "th:object=\"${car}\">",
+      "th:object=\"${car}\" >"
+    ],
+    "explanation": "th:object binder formularen til et objekt. Felter kan så bruge *{felt}.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-130",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Feltet bindes ikke",
+    "question": "Værdien i feltet gemmes ikke i objektet.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" th:object=\"${car}\" method=\"post\">"
+    ],
+    "line": "    <input type=\"text\" name=\"brand\" value=\"*{brand}\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" th:field=\"*{brand}\">",
+      "<input th:field=\"*{brand}\">"
+    ],
+    "explanation": "th:field sætter id, name og value på én gang og binder feltet til objektets felt."
+  },
+  {
+    "id": "fix-131",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Klasse, når bilen er solgt",
+    "question": "Rækken skal have klassen sold, når bilen er solgt.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<table>"
+    ],
+    "line": "    <tr th:each=\"car : ${cars}\" class=\"sold\" th:text=\"${car.brand}\">",
+    "after": [
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\" th:classappend=\"${car.sold} ? 'sold'\">",
+      "<tr th:each=\"car : ${cars}\" th:classappend=\"${car.sold} ? 'sold' : ''\">"
+    ],
+    "explanation": "th:classappend tilføjer en klasse kun, når betingelsen er sand."
+  },
+  {
+    "id": "fix-132",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Genbrug af fragment",
+    "question": "Skriv linjen, der indsætter fragmentet header fra filen fragments.html.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "    <h1>Welcome</h1>",
+      "</body>"
+    ],
+    "accept": [
+      "<div th:replace=\"~{fragments :: header}\"></div>",
+      "<div th:replace=\"fragments :: header\"></div>",
+      "<header th:replace=\"~{fragments :: header}\"></header>",
+      "<header th:replace=\"fragments :: header\"></header>",
+      "<div th:insert=\"~{fragments :: header}\"></div>",
+      "<div th:insert=\"fragments :: header\"></div>"
+    ],
+    "explanation": "th:replace og th:insert henter et fragment fra en anden fil.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-133",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Pris med to decimaler",
+    "question": "Prisen vises som 4000.5. Ret linjen, så den vises med to decimaler.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p th:text=\"${car.price}\"></p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:text=\"${#numbers.formatDecimal(car.price, 1, 2)}\"></p>",
+      "<p th:text=\"${#numbers.formatDecimal(car.price, 0, 2)}\"></p>",
+      "<p th:text=\"${#numbers.formatDecimal(car.price,1,'COMMA',2,'POINT')}\"></p>"
+    ],
+    "explanation": "#numbers.formatDecimal(tal, heltalscifre, decimaler) formaterer tal i Thymeleaf."
+  },
+  {
+    "id": "fix-134",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Valideringsfejl under feltet",
+    "question": "Skriv linjen, der viser fejlteksten for feltet brand, når valideringen fejler.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<input type=\"text\" th:field=\"*{brand}\">"
+    ],
+    "line": "",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<span th:if=\"${#fields.hasErrors('brand')}\" th:errors=\"*{brand}\"></span>",
+      "<span th:errors=\"*{brand}\"></span>",
+      "<p th:if=\"${#fields.hasErrors('brand')}\" th:errors=\"*{brand}\"></p>"
+    ],
+    "explanation": "#fields.hasErrors() tjekker, om feltet har fejl. th:errors viser fejlteksterne.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-135",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Else-gren",
+    "question": "Skriv et afsnit med teksten Welcome back, som kun vises, når user ikke er null.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<p th:if=\"${user == null}\">Please log in</p>"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "<p th:unless=\"${user == null}\">Welcome back</p>",
+      "<p th:if=\"${user != null}\">Welcome back</p>"
+    ],
+    "explanation": "th:unless er det modsatte af th:if.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-136",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Kolonne i tabel",
+    "question": "Tabellen viser brand og model. Skriv den td, der viser bilens price.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">",
+      "    <td th:text=\"${car.brand}\"></td>",
+      "    <td th:text=\"${car.model}\"></td>"
+    ],
+    "line": "",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td th:text=\"${car.price}\"></td>",
+      "<td th:text=\"${car.basePrice}\"></td>",
+      "<td th:text=\"${car.base_price}\"></td>"
+    ],
+    "explanation": "Hver kolonne er en td med et th:text.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-137",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Linket uden id",
+    "question": "Linket får ikke bilens id med.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td><a th:href=\"@{/cars/{id}(car.id)}\">See</a></td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">See</a></td>"
+    ],
+    "explanation": "Sti-variablen skal have et navn og en værdi: (id=${car.id})."
+  },
+  {
+    "id": "fix-138",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "th:each med tæller",
+    "question": "Skriv linjen, der gentager tr for hver bil (car) i cars og gemmer tælleren i variablen s.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<table>"
+    ],
+    "line": "",
+    "after": [
+      "    <td th:text=\"${s.count}\"></td>",
+      "</tr>",
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car, s : ${cars}\">",
+      "<tr th:each=\"car,s : ${cars}\">"
+    ],
+    "explanation": "th:each=\"element, status : ${liste}\" giver adgang til index, count, first og last.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-139",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Sletteknap",
+    "question": "Skriv det åbnende form-tag, der sender POST til /cars/delete/{id} med bilens id.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 15,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "",
+    "after": [
+      "    <button type=\"submit\">Delete</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/cars/delete/{id}(id=${car.id})}\" method=\"post\">",
+      "<form method=\"post\" th:action=\"@{/cars/delete/{id}(id=${car.id})}\">"
+    ],
+    "explanation": "Man sletter med en POST-formular og ikke et almindeligt link, så data ikke ændres ved et fejlklik eller af en søgemaskine.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-140",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Skjult felt",
+    "question": "Skriv linjen, der sender id med som et skjult felt.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" th:object=\"${car}\" method=\"post\">"
+    ],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" th:field=\"*{brand}\">",
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"hidden\" th:field=\"*{id}\">",
+      "<input th:field=\"*{id}\" type=\"hidden\">"
+    ],
+    "explanation": "type=\"hidden\" sender en værdi med uden at vise et felt.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-141",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Tekst og udtryk",
+    "question": "Siden giver en fejl, fordi pris og enhed ikke er sat rigtigt sammen.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p th:text=\"${car.price} ' kr'\"></p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:text=\"${car.price} + ' kr'\"></p>",
+      "<p th:text=\"|${car.price} kr|\"></p>",
+      "<p th:text=\"${car.price + ' kr'}\"></p>"
+    ],
+    "explanation": "Man sætter tekst sammen med + eller bruger literal substitution med |...|."
+  },
+  {
+    "id": "fix-142",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Tekstfarve",
+    "question": "Overskriften skal være blå.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: blue;"
+    ],
+    "explanation": "color sætter tekstfarven.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-143",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Baggrundsfarve",
+    "question": "Siden skal have en lysegrå baggrund (lightgray).",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "body {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "background-color: lightgray;",
+      "background: lightgray;"
+    ],
+    "explanation": "background-color sætter baggrundsfarven.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-144",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Forkert egenskab",
+    "question": "Baggrunden bliver ikke grå.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "body {"
+    ],
+    "line": "    background-colour: lightgray;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "background-color: lightgray;",
+      "background: lightgray;"
+    ],
+    "explanation": "CSS bruger amerikansk stavning: color."
+  },
+  {
+    "id": "fix-145",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Kolon mangler",
+    "question": "Skriftstørrelsen ændres ikke.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "p {"
+    ],
+    "line": "    font-size 18px;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 18px;"
+    ],
+    "explanation": "Egenskab og værdi adskilles med kolon."
+  },
+  {
+    "id": "fix-146",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Skriftstørrelse",
+    "question": "Afsnit skal have skriftstørrelsen 18 pixels.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "p {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 18px;"
+    ],
+    "explanation": "font-size angives med en enhed, fx px.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-147",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Fed tekst",
+    "question": "Skriv linjen, der gør teksten i .price fed.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".price {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-weight: bold;",
+      "font-weight: 700;"
+    ],
+    "explanation": "font-weight styrer tykkelsen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-148",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Centreret tekst",
+    "question": "Skriv linjen, der centrerer teksten i overskriften.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "text-align: center;"
+    ],
+    "explanation": "text-align centrerer tekst vandret i sin boks.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-149",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Klasse-selector",
+    "question": "Reglen rammer ikke elementet med class=\"card\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "card {",
+    "after": [
+      "    border: 1px solid black;",
+      "}"
+    ],
+    "accept": [
+      ".card {"
+    ],
+    "explanation": "Klasser vælges med et punktum foran navnet."
+  },
+  {
+    "id": "fix-150",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Id-selector",
+    "question": "Reglen rammer ikke elementet med id=\"header\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 14,
+    "before": [],
+    "line": ".header {",
+    "after": [
+      "    height: 80px;",
+      "}"
+    ],
+    "accept": [
+      "#header {"
+    ],
+    "explanation": "Id vælges med #, klasser med punktum."
+  },
+  {
+    "id": "fix-151",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Enhed mangler",
+    "question": "Margenen virker ikke.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "    margin: 20;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 20px;"
+    ],
+    "explanation": "Tal uden enhed er kun gyldige for 0 (og nogle få egenskaber). Brug px, em eller rem."
+  },
+  {
+    "id": "fix-152",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Afstand inde i boksen",
+    "question": "Der skal være 16 pixels luft inde i kortet, mellem kanten og teksten.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "padding: 16px;"
+    ],
+    "explanation": "padding er afstanden indeni boksen. margin er afstanden udenfor.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-153",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Ramme",
+    "question": "Kortet skal have en 2 pixels tyk, hel, sort ramme.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "border: 2px solid black;",
+      "border: 2px solid #000;"
+    ],
+    "explanation": "border: bredde stil farve.",
+    "mode": "write",
+    "pattern": "^border:(?=.*2px)(?=.*solid)(?=.*(black|#000)).+$"
+  },
+  {
+    "id": "fix-154",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Afrundede hjørner",
+    "question": "Knappen skal have afrundede hjørner på 8 pixels.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "border-radius: 8px;"
+    ],
+    "explanation": "border-radius runder hjørnerne.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-155",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Hover",
+    "question": "Knappen skal blive grøn, når musen er over den.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 24,
+    "before": [],
+    "line": ".btn:hovered {",
+    "after": [
+      "    background-color: green;",
+      "}"
+    ],
+    "accept": [
+      ".btn:hover {"
+    ],
+    "explanation": "Pseudo-klassen hedder :hover."
+  },
+  {
+    "id": "fix-156",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Musemarkør",
+    "question": "Skriv linjen, der gør, at musen bliver til en hånd over knappen.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "cursor: pointer;"
+    ],
+    "explanation": "cursor: pointer viser håndmarkøren.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-157",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link uden understregning",
+    "question": "Links skal ikke være understreget.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "a {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "text-decoration: none;"
+    ],
+    "explanation": "text-decoration: none fjerner understregningen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-158",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Skjul element",
+    "question": "Elementet med klassen hidden skal ikke vises og ikke fylde noget.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 30,
+    "before": [
+      ".hidden {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: none;"
+    ],
+    "explanation": "display: none fjerner elementet fra layoutet. visibility: hidden skjuler det, men lader pladsen stå.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-159",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Flexbox",
+    "question": "Menupunkterne står under hinanden. Skriv linjen, der gør nav til en flex-container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: flex;"
+    ],
+    "explanation": "display: flex placerer børnene på en række.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-160",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Midt på linjen",
+    "question": "Menupunkterne klumper sig sammen til venstre. Skriv linjen, der spreder dem ud over bredden.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "justify-content: space-between;",
+      "justify-content: space-around;",
+      "justify-content: space-evenly;"
+    ],
+    "explanation": "justify-content styrer fordelingen langs hovedaksen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-161",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Lodret centrering",
+    "question": "Indholdet skal centreres lodret i flex-containeren.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".hero {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "    height: 300px;",
+      "}"
+    ],
+    "accept": [
+      "align-items: center;"
+    ],
+    "explanation": "align-items styrer placeringen på tværaksen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-162",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Kolonner",
+    "question": "Børnene skal stå under hinanden i en flex-container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".sidebar {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "flex-direction: column;"
+    ],
+    "explanation": "flex-direction: column stabler børnene lodret.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-163",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Afstand mellem børn",
+    "question": "Der skal være 16 pixels mellem børnene i flex-containeren.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "gap: 16px;"
+    ],
+    "explanation": "gap sætter afstanden mellem børnene i flex og grid.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-164",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Grid med tre kolonner",
+    "question": "Skriv linjen, der laver et grid med tre lige store kolonner.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: grid;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: repeat(3, 1fr);",
+      "grid-template-columns: 1fr 1fr 1fr;"
+    ],
+    "explanation": "fr er en brøkdel af den tilgængelige plads.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-165",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Grid der ikke bliver et grid",
+    "question": "Kortene står stadig under hinanden.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {"
+    ],
+    "line": "    display: gridded;",
+    "after": [
+      "    grid-template-columns: 1fr 1fr 1fr;",
+      "}"
+    ],
+    "accept": [
+      "display: grid;"
+    ],
+    "explanation": "Værdien hedder grid."
+  },
+  {
+    "id": "fix-166",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Centrering med margin",
+    "question": "Siden skal stå midt på skærmen med en maksimal bredde på 800px. Skriv linjen, der centrerer .container vandret.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".container {",
+      "    max-width: 800px;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 0 auto;",
+      "margin-left: auto; margin-right: auto;",
+      "margin-left: auto;",
+      "margin: auto;"
+    ],
+    "explanation": "margin: 0 auto centrerer en blok med en bredde vandret.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-167",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Bredde i procent",
+    "question": "Billedet løber ud over siden. Ret linjen, så det aldrig er bredere end sin container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "img {"
+    ],
+    "line": "    width: 1200px;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "max-width: 100%;",
+      "width: 100%;"
+    ],
+    "explanation": "max-width: 100% lader billedet skrumpe, men aldrig blive større end containeren."
+  },
+  {
+    "id": "fix-168",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Box-sizing",
+    "question": "Elementerne bliver bredere end 100 %, når der er padding. Skriv linjen, der inkluderer padding og ramme i bredden.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "* {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "box-sizing: border-box;"
+    ],
+    "explanation": "border-box lader width gælde hele boksen, med padding og border.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-169",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Mobil layout",
+    "question": "Skriv linjen, der kun gælder på skærme, som er højst 600px brede.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 40,
+    "before": [],
+    "line": "",
+    "after": [
+      "    .cards {",
+      "        grid-template-columns: 1fr;",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {",
+      "@media screen and (max-width: 600px) {"
+    ],
+    "explanation": "Media queries giver forskellig CSS til forskellige skærmstørrelser.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-170",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Media query med fejl",
+    "question": "Reglen virker aldrig på mobil.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 40,
+    "before": [],
+    "line": "@media (min-width: 600px) {",
+    "after": [
+      "    .cards {",
+      "        grid-template-columns: 1fr;",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {",
+      "@media screen and (max-width: 600px) {"
+    ],
+    "explanation": "max-width gælder op til bredden. min-width gælder fra bredden og opefter."
+  },
+  {
+    "id": "fix-171",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Variabel",
+    "question": "Skriv linjen, der bruger CSS-variablen --main-color som tekstfarve.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: var(--main-color);"
+    ],
+    "explanation": "var(--navn) bruger en variabel, defineret fx i :root.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-172",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Definér variabel",
+    "question": "Skriv linjen, der definerer variablen --main-color med værdien #0a5.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      ":root {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "--main-color: #0a5;",
+      "--main-color: #00aa55;"
+    ],
+    "explanation": "Variabler starter med to bindestreger og defineres på :root, så de er globale.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-173",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Specificitet",
+    "question": "Reglen i .card overskrives af p. Ret selectoren, så den er mere specifik.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "p {",
+      "    color: black;",
+      "}"
+    ],
+    "line": ".card {",
+    "after": [
+      "    color: red;",
+      "}"
+    ],
+    "accept": [
+      "p.card {",
+      ".card p {"
+    ],
+    "explanation": "En mere specifik selector vinder over en mindre specifik. p.card er mere specifik end p. (Man bør undgå !important.)"
+  },
+  {
+    "id": "fix-174",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Børnevælger",
+    "question": "Kun p direkte inde i .card skal være fede.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 16,
+    "before": [],
+    "line": ".card p {",
+    "after": [
+      "    font-weight: bold;",
+      "}"
+    ],
+    "accept": [
+      ".card > p {"
+    ],
+    "explanation": "> vælger direkte børn. Et mellemrum vælger alle efterkommere."
+  },
+  {
+    "id": "fix-175",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Hver anden række",
+    "question": "Hver anden række i tabellen skal have gul baggrund.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "tr:odd {",
+    "after": [
+      "    background-color: yellow;",
+      "}"
+    ],
+    "accept": [
+      "tr:nth-child(odd) {",
+      "tr:nth-child(2n+1) {",
+      "tr:nth-of-type(odd) {"
+    ],
+    "explanation": "Pseudo-klassen hedder :nth-child(odd/even)."
+  },
+  {
+    "id": "fix-176",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Overgang",
+    "question": "Farven skal glide blødt over på 0,3 sekunder i stedet for at springe.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {",
+      "    background-color: blue;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "transition: background-color 0.3s;",
+      "transition: background-color .3s;",
+      "transition: all 0.3s;",
+      "transition: 0.3s;",
+      "transition: background-color 300ms;"
+    ],
+    "explanation": "transition animerer ændringen af en egenskab.",
+    "mode": "write",
+    "pattern": "^transition:(all|background|background-color)?0?\\.3s[\\w-]*$|^transition:(all|background|background-color)?300ms[\\w-]*$"
+  },
+  {
+    "id": "fix-177",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Skygge",
+    "question": "Kortet skal svæve lidt over siden. Giv det en blød skygge, og vælg selv værdierne.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);",
+      "box-shadow: 0 2px 4px rgba(0,0,0,0.2);",
+      "box-shadow: 0 2px 6px rgba(0,0,0,.3);",
+      "box-shadow: 0 2px 5px gray;",
+      "box-shadow: 2px 2px 5px gray;",
+      "box-shadow: 0 0 5px black;",
+      "box-shadow: 2px 2px 4px black;"
+    ],
+    "explanation": "box-shadow: x y blur farve.",
+    "mode": "write",
+    "pattern": "^box-shadow:-?\\d.*$"
+  },
+  {
+    "id": "fix-178",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Fast menu",
+    "question": "Menuen skal blive stående øverst, når man scroller.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {",
+      "    top: 0;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "position: fixed;",
+      "position: sticky;"
+    ],
+    "explanation": "position: fixed og sticky holder elementet på plads ved scroll.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-179",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Position",
+    "question": "Mærkaten skal placeres i forhold til kortet. Ret linjen på kortet.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "    position: static;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "position: relative;"
+    ],
+    "explanation": "Et absolut placeret barn bruger nærmeste forælder med position (ikke static) som reference."
+  },
+  {
+    "id": "fix-180",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Lag",
+    "question": "Pop-up'en gemmer sig bag indholdet. Skriv linjen, der lægger den øverst.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 30,
+    "before": [
+      ".popup {",
+      "    position: fixed;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "z-index: 10;",
+      "z-index: 100;",
+      "z-index: 999;",
+      "z-index: 1000;",
+      "z-index: 9999;",
+      "z-index: 1;"
+    ],
+    "explanation": "z-index bestemmer lagene for placerede elementer. Højere tal ligger øverst.",
+    "mode": "write",
+    "pattern": "^z-index:[1-9]\\d*$"
+  },
+  {
+    "id": "fix-181",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Overflow",
+    "question": "Lange tekster løber ud af kortet. Skriv linjen, der skjuler det, der løber over.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {",
+      "    width: 200px;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "overflow: hidden;",
+      "overflow: auto;"
+    ],
+    "explanation": "overflow styrer, hvad der sker med indhold, der ikke kan være i boksen.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-182",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Ens kolonner",
+    "question": "Alle kort skal have samme højde i rækken.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: flex;"
+    ],
+    "line": "    align-items: center;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "align-items: stretch;"
+    ],
+    "explanation": "stretch (standard) strækker børnene, så de fylder hele tværaksen."
+  },
+  {
+    "id": "fix-183",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Flex-vækst",
+    "question": "Det midterste element skal fylde al ledig plads i flex-rækken.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      ".main {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "flex: 1;",
+      "flex-grow: 1;",
+      "flex: 1 1 auto;"
+    ],
+    "explanation": "flex: 1 (flex-grow: 1) lader elementet vokse til at fylde resten.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-184",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Auto-fit grid",
+    "question": "Skriv linjen, der laver så mange kolonner som muligt med en minimumsbredde på 200px.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: grid;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));",
+      "grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));"
+    ],
+    "explanation": "repeat(auto-fit, minmax(min, 1fr)) laver et responsivt grid uden media queries.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-185",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Tekst der ikke brydes",
+    "question": "Prisen brydes over to linjer. Skriv linjen, der forhindrer linjeskift.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".price {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "white-space: nowrap;"
+    ],
+    "explanation": "white-space: nowrap forhindrer linjeskift i teksten.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-186",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Kontrast",
+    "question": "Lysegrå tekst på hvid baggrund. Bedstemor kan ikke læse den. Vælg en mørk farve.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".note {",
+      "    background-color: white;"
+    ],
+    "line": "    color: #ddd;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: #333;",
+      "color: black;",
+      "color: #222;",
+      "color: #000;",
+      "color: #444;",
+      "color: #555;",
+      "color: #111;"
+    ],
+    "explanation": "WCAG kræver tilstrækkelig kontrast mellem tekst og baggrund, mindst 4,5:1 for almindelig tekst.",
+    "pattern": "^color:(black|#[0-5]{3}|#([0-5][0-9a-f]){3})$"
+  },
+  {
+    "id": "fix-187",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Placeholder-farve",
+    "question": "Skriv linjen, der gør placeholder-teksten grå i inputfelter.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "",
+    "after": [
+      "    color: gray;",
+      "}"
+    ],
+    "accept": [
+      "input::placeholder {"
+    ],
+    "explanation": "::placeholder er et pseudo-element, der vælger placeholder-teksten.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-188",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Fokus",
+    "question": "Tastaturbrugere kan ikke se, hvor de er. Giv det aktive felt en synlig outline, og vælg selv farven.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 24,
+    "before": [
+      "input:focus {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "outline: 2px solid blue;",
+      "outline: 2px solid #00f;",
+      "outline: 3px solid blue;",
+      "outline: 2px solid dodgerblue;"
+    ],
+    "explanation": "Fjern aldrig fokusmarkeringen uden at erstatte den. outline gør fokus tydelig for tastaturbrugere.",
+    "mode": "write",
+    "pattern": "^outline:(?=.*\\d+(\\.\\d+)?(px|em|rem))(?=.*(solid|dashed|dotted|double)).+$"
+  }
+]

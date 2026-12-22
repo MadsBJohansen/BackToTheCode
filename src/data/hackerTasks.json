@@ -1,0 +1,416 @@
+[
+ {
+  "id": "hack-01",
+  "difficultyId": 1,
+  "title": "SQL-injection i login",
+  "attack": "Hackeren skriver ' OR '1'='1 i login-feltet og er nu logget ind som admin.",
+  "code": [
+   "UserRepository.java",
+   [
+    [
+     "java",
+     "public User findByUsername(String username) {\n    String sql = \"SELECT * FROM user WHERE username = '\" + username + \"'\";\n    return jdbcTemplate.queryForObject(sql, userRowMapper);\n}",
+     24,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Send `username` som parameter: `WHERE username = ?`",
+   "Fjern alle apostroffer med `username.replace(\"'\", \"\")`",
+   "Sæt `maxlength=\"50\"` på login-feltet i HTML-formen"
+  ],
+  "explanation": "Med en parameter (PreparedStatement) sendes værdien adskilt fra SQL'en, så input aldrig bliver til kode. At fjerne tegn kan omgås med andre tricks, og `maxlength` i HTML kan hackeren bare slette i browseren."
+ },
+ {
+  "id": "hack-02",
+  "difficultyId": 0,
+  "title": "Passwords i klartekst",
+  "attack": "Hackerne har stjålet en kopi af databasen og kan læse alle medarbejderes passwords.",
+  "code": [
+   "UserRepository.java",
+   [
+    [
+     "java",
+     "public void create(User user) {\n    String sql = \"INSERT INTO user (username, password_hash, role) VALUES (?, ?, ?)\";\n    jdbcTemplate.update(sql, user.getUsername(), user.getPassword(), user.getRole());\n}",
+     41,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Hash passwordet med BCrypt, før det gemmes",
+   "Gem passwordet Base64-kodet i databasen",
+   "Kryptér passwordet med en nøgle fra `application.properties`"
+  ],
+  "explanation": "Passwords skal hashes med en langsom, saltet hash som BCrypt, så de ikke kan regnes tilbage. Base64 er bare en kodning og kan vendes med det samme. Kryptering kan dekrypteres, hvis nøglen bliver stjålet sammen med databasen."
+ },
+ {
+  "id": "hack-03",
+  "difficultyId": 1,
+  "title": "Manglende adgangskontrol",
+  "attack": "En medarbejder fra dataregistrering sletter admin-brugere ved at kalde URL'en direkte.",
+  "code": [
+   "AdminController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/admin/users/{id}/delete\")\npublic String deleteUser(@PathVariable int id) {\n    userService.delete(id);\n    return \"redirect:/admin/users\";\n}",
+     57,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Hent brugeren fra sessionen, og afvis alle, der ikke er ADMIN",
+   "Skjul knappen »Slet« i Thymeleaf for alle andre end admins",
+   "Omdøb URL'en til noget, der er svært at gætte"
+  ],
+  "explanation": "Adgangskontrol skal ligge på serveren. At skjule knappen eller URL'en er »security by obscurity«: hackeren kan stadig sende requesten selv."
+ },
+ {
+  "id": "hack-04",
+  "difficultyId": 1,
+  "title": "XSS i skaderapport",
+  "attack": "En hacker har skrevet et <script> i en skadesbeskrivelse. Nu kører hans JavaScript hos alle, der åbner rapporten.",
+  "code": [
+   "damage-report.html",
+   [
+    [
+     "html",
+     "<li th:each=\"damage : ${damages}\">\n    <p th:utext=\"${damage.description}\"></p>\n</li>",
+     18,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Brug `th:text` i stedet for `th:utext`",
+   "Brug `th:value` i stedet for `th:utext`",
+   "Læg beskrivelsen ind i en `<textarea>`"
+  ],
+  "explanation": "`th:text` escaper <, > og &, så scriptet bliver vist som almindelig tekst. `th:utext` indsætter rå HTML, og derfor kører scriptet."
+ },
+ {
+  "id": "hack-05",
+  "difficultyId": 0,
+  "title": "Log ud virker ikke",
+  "attack": "En medarbejder loggede ud på kontoret, men den næste ved computeren er stadig logget ind som ham.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "@GetMapping(\"/logout\")\npublic String logout(HttpSession session) {\n    return \"redirect:/\";\n}",
+     48,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Kald `session.invalidate()` før redirect",
+   "Sæt en cookie, der hedder `logged_out=true`",
+   "Redirect til `/login` i stedet for `/`"
+  ],
+  "explanation": "Sessionen lever videre på serveren, indtil den bliver ugyldiggjort. `session.invalidate()` sletter den, så den næste ikke overtager login'et."
+ },
+ {
+  "id": "hack-06",
+  "difficultyId": 2,
+  "title": "Se andres kontrakter",
+  "attack": "En kunde ændrer /contracts/12 til /contracts/13 i adresselinjen og kan læse andre kunders kontrakter.",
+  "code": [
+   "ContractController.java",
+   [
+    [
+     "java",
+     "@GetMapping(\"/contracts/{id}\")\npublic String showContract(@PathVariable int id, Model model) {\n    model.addAttribute(\"contract\", contractRepository.findById(id));\n    return \"contract\";\n}",
+     33,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Tjek, at kontrakten tilhører den, der er logget ind. Ellers svar 403",
+   "Brug `@PostMapping`, så id'et ikke kan ses i adresselinjen",
+   "Kod id'et i URL'en med Base64, så det ikke kan gættes"
+  ],
+  "explanation": "Det hedder IDOR (Insecure Direct Object Reference). Serveren skal tjekke, at brugeren ejer det objekt, han beder om. POST og Base64 gør det kun lidt sværere at gætte."
+ },
+ {
+  "id": "hack-07",
+  "difficultyId": 2,
+  "title": "SQL-injection i søgning",
+  "attack": "Hackeren søger på '; DROP TABLE contract; -- og alle kontrakter er væk.",
+  "code": [
+   "CarRepository.java",
+   [
+    [
+     "java",
+     "public List<Car> search(String brand) {\n    String sql = \"SELECT * FROM car WHERE brand LIKE '%\" + brand + \"%'\";\n    return jdbcTemplate.query(sql, carRowMapper);\n}",
+     62,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "`LIKE ?` med `\"%\" + brand + \"%\"` som parameter",
+   "`LIKE '%?%'` med `brand` som parameter",
+   "Afvis søgningen, hvis den indeholder ordet DROP"
+  ],
+  "explanation": "Parameteren skal stå alene som `?`, og % sættes på i Java. Står `?` inde i anførselstegn, er det bare et spørgsmålstegn i en tekst. En sortliste med ord som DROP kan altid omgås."
+ },
+ {
+  "id": "hack-08",
+  "difficultyId": 0,
+  "title": "Password i logfilen",
+  "attack": "En ekstern konsulent med adgang til logfilerne har læst alle passwords.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "log.info(\"Login: \" + username + \" / \" + password);\nUser user = userService.login(username, password);",
+     27,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Log kun brugernavnet, og om login lykkedes",
+   "Log passwordet med `log.debug` i stedet for `log.info`",
+   "Slet logfilen automatisk hver nat klokken 3"
+  ],
+  "explanation": "Følsomme data som passwords må aldrig ende i logs. Debug-logs bliver også gemt, og en log, der slettes om natten, kan nås at blive læst inden."
+ },
+ {
+  "id": "hack-09",
+  "difficultyId": 0,
+  "title": "Database-password på GitHub",
+  "attack": "Repoet er offentligt på GitHub, og hackerne har fundet databasens password.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "spring.datasource.url=jdbc:mysql://prod-db:3306/projekt3_gruppe_4_db\nspring.datasource.username=root\nspring.datasource.password=Bilabonnement2000!",
+     1,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Læs det fra en miljøvariabel, og skift passwordet nu",
+   "Gør repoet privat, og behold passwordet, som det er",
+   "Slet linjen, og push en ny commit uden passwordet"
+  ],
+  "explanation": "Hemmeligheder hører ikke til i koden. Et lækket password skal altid skiftes, for det ligger i Git-historikken for evigt, også når linjen er slettet, eller repoet bliver privat."
+ },
+ {
+  "id": "hack-10",
+  "difficultyId": 1,
+  "title": "Appen kører som root",
+  "attack": "Hackerne har overtaget appen og kan nu slette hele databaseserveren, fordi appen forbinder som root.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "spring.datasource.username=root\nspring.datasource.password=${DB_PASSWORD}",
+     2,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Lav en bruger, der kun har rettigheder til jeres egen database",
+   "Giv root et password på mindst 32 tegn med specialtegn",
+   "Omdøb root-brugeren, så hackerne ikke kan gætte navnet"
+  ],
+  "explanation": "Det hedder least privilege: appen skal kun have SELECT, INSERT, UPDATE og DELETE på projektets database. Så kan en hacker, der overtager appen, ikke droppe databaser eller oprette brugere."
+ },
+ {
+  "id": "hack-11",
+  "difficultyId": 1,
+  "title": "Brute force på login",
+  "attack": "Et script prøver 10.000 passwords i minuttet på admin-brugeren.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/login\")\npublic String login(@RequestParam String username, @RequestParam String password,\n                    HttpSession session) {\n    User user = userService.login(username, password);",
+     24,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Indfør ventetid eller lås kontoen efter fx 5 forkerte forsøg",
+   "Skriv »forkert password« i stedet for »forkert login«",
+   "Flyt login-siden til en ny adresse, som scriptet ikke kender"
+  ],
+  "explanation": "Rate limiting og midlertidig låsning gør brute force umulig i praksis. En anden URL bliver fundet på få sekunder."
+ },
+ {
+  "id": "hack-12",
+  "difficultyId": 2,
+  "title": "Hackerne kan gætte brugernavne",
+  "attack": "Hackerne har fundet alle gyldige brugernavne ved at læse fejlbeskederne på login-siden.",
+  "code": [
+   "UserService.java",
+   [
+    [
+     "java",
+     "User user = userRepository.findByUsername(username);\nif (user == null) throw new LoginException(\"User not found\");\nif (!encoder.matches(password, user.getPasswordHash()))\n    throw new LoginException(\"Wrong password\");",
+     15,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Giv altid samme besked: »Wrong username or password«",
+   "Fjern fejlbeskederne helt, og vis en tom side i stedet",
+   "Skriv fejlbeskederne på et andet sprog end resten af siden"
+  ],
+  "explanation": "Forskellige beskeder afslører, hvilke brugernavne der findes (user enumeration). Med én fælles besked ved hackeren ikke, hvad der var forkert."
+ },
+ {
+  "id": "hack-13",
+  "difficultyId": 2,
+  "title": "CSRF: kontrakter annulleres",
+  "attack": "Admin klikkede på et link i en mail, og hans browser har annulleret 40 kontrakter.",
+  "code": [
+   "contract.html",
+   [
+    [
+     "html",
+     "<form action=\"/contracts/5/cancel\" method=\"post\">\n    <button type=\"submit\">Cancel contract</button>\n</form>",
+     44,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Brug `th:action`, så formularen får et CSRF-token med",
+   "Brug `method=\"get\"`, så der ikke sendes en formular",
+   "Tilføj et skjult felt med `name=\"admin\"` og `value=\"true\"`"
+  ],
+  "explanation": "Et CSRF-token beviser, at requesten kommer fra jeres egen side. `th:action` lægger det automatisk på, når Spring Security er slået til. GET gør det endnu nemmere at angribe."
+ },
+ {
+  "id": "hack-14",
+  "difficultyId": 1,
+  "title": "Negativ månedspris",
+  "attack": "En hacker har oprettet en kontrakt med en månedspris på −5.000 kr, så Bilabonnement betaler ham hver måned.",
+  "code": [
+   "ContractController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/contracts\")\npublic String create(@RequestParam int carId, @RequestParam double monthlyPrice) {\n    contractService.create(carId, monthlyPrice);\n    return \"redirect:/contracts\";\n}",
+     71,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Validér prisen på serveren, og afvis negative tal",
+   "Sæt `min=\"0\"` på feltet med prisen i HTML-formen",
+   "Rund prisen op til nærmeste hele tal med `Math.ceil`"
+  ],
+  "explanation": "Alt input fra brugeren skal valideres på serveren. Validering i HTML kan slettes i browseren. Et CHECK-constraint i databasen er sidste sikkerhedsnet."
+ },
+ {
+  "id": "hack-15",
+  "difficultyId": 0,
+  "title": "Stacktrace på fejlsiden",
+  "attack": "Fejlsiden viser hele stacktracen med tabelnavne, og hackerne bruger dem til at angribe databasen.",
+  "code": [
+   "ErrorController.java",
+   [
+    [
+     "java",
+     "@ExceptionHandler(Exception.class)\npublic String error(Exception e, Model model) {\n    model.addAttribute(\"error\", e.toString());\n    model.addAttribute(\"trace\", Arrays.toString(e.getStackTrace()));\n    return \"error\";\n}",
+     12,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Vis en generel fejlbesked, og log detaljerne på serveren",
+   "Vis kun de første fem linjer, så tabelnavnene ryger ud",
+   "Vis kun stacktracen for dem, der er logget ind i systemet"
+  ],
+  "explanation": "Tekniske detaljer hjælper hackeren, også en hacker, der er logget ind. Brugeren skal have en venlig besked, og udviklerne finder detaljerne i serverens log."
+ },
+ {
+  "id": "hack-16",
+  "difficultyId": 2,
+  "title": "Upload overskriver login-siden",
+  "attack": "Hackeren uploader et skadesbillede med filnavnet ../../templates/login.html og overskriver login-siden.",
+  "code": [
+   "DamageController.java",
+   [
+    [
+     "java",
+     "Path target = Paths.get(\"uploads/\" + file.getOriginalFilename());\nFiles.copy(file.getInputStream(), target);",
+     88,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Giv filen et nyt navn på serveren, fx et UUID",
+   "Tjek, at filnavnet slutter på `.jpg` eller `.png`",
+   "Gem filerne i en mappe med et hemmeligt navn"
+  ],
+  "explanation": "Brugerens filnavn kan indeholde ../ (path traversal). Et filnavn, serveren selv laver, kan ikke pege uden for upload-mappen. `.jpg`-tjekket omgås med `../../login.html.jpg`-tricks og forkerte filtyper."
+ },
+ {
+  "id": "hack-17",
+  "difficultyId": 0,
+  "title": "Login over http",
+  "attack": "Hackerne sidder på kaffebarens wifi og opsnapper medarbejdernes passwords.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "server.port=8080\nserver.ssl.enabled=false",
+     4,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Slå HTTPS til, og send al http-trafik videre til https",
+   "Bed medarbejderne om at bruge meget længere passwords",
+   "Base64-kod passwordet i browseren, før det bliver sendt"
+  ],
+  "explanation": "Uden HTTPS sendes passwordet i klartekst over nettet. TLS krypterer forbindelsen. Base64 er ikke kryptering."
+ },
+ {
+  "id": "hack-18",
+  "difficultyId": 2,
+  "title": "Bruger gør sig selv til admin",
+  "attack": "En medarbejder har tilføjet feltet role=ADMIN i profil-formen og er nu admin.",
+  "code": [
+   "ProfileController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/profile\")\npublic String update(@ModelAttribute User user) {\n    userRepository.update(user);\n    return \"redirect:/profile\";\n}",
+     19,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Brug en DTO med kun de felter, brugeren må ændre",
+   "Lav feltet `role` om til `type=\"hidden\"` i formularen",
+   "Tjek med JavaScript, at `role` ikke er sat til ADMIN"
+  ],
+  "explanation": "Det hedder mass assignment: Spring binder alle felter, der kommer i requesten. En DTO bestemmer præcis, hvad der må ændres. Skjulte felter og JavaScript kan ændres af brugeren."
+ }
+]

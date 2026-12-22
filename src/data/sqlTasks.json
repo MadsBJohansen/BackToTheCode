@@ -1,0 +1,3290 @@
+[
+  {
+    "id": "call-1-01",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil gerne leje en Fiat, men jeres hjemmeside viser ingenting. Hvilke Fiat-biler har I? Vis mærke, model og nummerplade.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, license_plate",
+    "solution": "SELECT brand, model, license_plate FROM car WHERE brand = 'Fiat';",
+    "ordered": false,
+    "featureTitle": "Find Fiat-biler",
+    "feature": "en funktion, der viser mærke, model og nummerplade på alle Fiat-biler, så kunderne kan se, hvad vi har",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "license_plate"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-1-02",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil kun køre elbil, men jeres sælger kunne ikke svare mig. Vis mærke og model på alle biler uden CO2-udledning.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT brand, model FROM car WHERE co2_emission = 0;",
+    "ordered": false,
+    "featureTitle": "Elbiler",
+    "feature": "en funktion, der viser mærke og model på alle biler uden CO2-udledning, så sælgerne kan svare på elbil-spørgsmål",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "co2_emission"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-03",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg har fået en parkeringsbøde for nummerpladen GH34567, og jeg ved ikke engang, hvilken bil det er. Vis mærke og model.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT brand, model FROM car WHERE license_plate = 'GH34567';",
+    "ordered": false,
+    "featureTitle": "Slå nummerplade op",
+    "feature": "en funktion, der slår en nummerplade (GH34567) op og viser bilens mærke og model, så vi kan håndtere parkeringsbøder",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "license_plate"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "data"
+    ]
+  },
+  {
+    "id": "call-1-04",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg gider ikke køre i gamle biler. Vis mærke, model og årgang på alle biler fra 2023 eller nyere.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, year",
+    "solution": "SELECT brand, model, year FROM car WHERE year >= 2023;",
+    "ordered": false,
+    "featureTitle": "Nyere biler",
+    "feature": "en funktion, der viser mærke, model og årgang på alle biler fra 2023 eller nyere",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "year"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "flaade",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-05",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg har kørt rundt i en time og kan ikke finde jer. Vis navn og adresse på alle jeres lokationer.",
+    "tables": [
+      "location"
+    ],
+    "columns": "name, street_address",
+    "solution": "SELECT name, street_address FROM location;",
+    "ordered": false,
+    "featureTitle": "Lokationsoversigt",
+    "feature": "en funktion, der viser navn og adresse på alle vores lokationer, så kunderne kan finde os",
+    "use": [
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "street_address"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "marketing"
+    ]
+  },
+  {
+    "id": "call-1-06",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil have den nyeste model, I har. Vis mærke, model og årgang på biler fra 2024 eller nyere.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, year",
+    "solution": "SELECT brand, model, year FROM car WHERE year >= 2024;",
+    "ordered": false,
+    "featureTitle": "Nyeste modeller",
+    "feature": "en funktion, der viser mærke, model og årgang på biler fra 2024 eller nyere",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "year"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-07",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil ikke have en bil, der er kørt tynd. Vis mærke, model og kilometertal på biler, der har kørt under 20.000 km.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, mileage",
+    "solution": "SELECT brand, model, mileage FROM car WHERE mileage < 20000;",
+    "ordered": false,
+    "featureTitle": "Lavt kilometertal",
+    "feature": "en funktion, der viser mærke, model og kilometertal på biler, der har kørt under 20.000 km",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "mileage"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "flaade",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-08",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg har kun råd til en billig bil. Vis mærke, model og pris på biler, der koster under 200.000 kr (base_price).",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT brand, model, base_price FROM car WHERE base_price < 200000;",
+    "ordered": false,
+    "featureTitle": "Billige biler",
+    "feature": "en funktion, der viser mærke, model og grundpris på biler, der koster under 200.000 kr",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-1-09",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Min nabo har en Tesla, og nu vil jeg også have en. Vis model og nummerplade på jeres Tesla-biler.",
+    "tables": [
+      "car"
+    ],
+    "columns": "model, license_plate",
+    "solution": "SELECT model, license_plate FROM car WHERE brand = 'Tesla';",
+    "ordered": false,
+    "featureTitle": "Tesla-oversigt",
+    "feature": "en funktion, der viser model og nummerplade på alle vores Tesla-biler",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "model",
+          "license_plate",
+          "brand"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-10",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg flytter til Aarhus C, men kan ikke huske postnummeret. Vis postnummeret for Aarhus C.",
+    "tables": [
+      "zip_code"
+    ],
+    "columns": "zip_code",
+    "solution": "SELECT zip_code FROM zip_code WHERE city = 'Aarhus C';",
+    "ordered": false,
+    "featureTitle": "Postnummer-opslag",
+    "feature": "en funktion, der finder postnummeret for Aarhus C, så kunderne kan sende papirer til den rigtige adresse",
+    "use": [
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city"
+        ]
+      }
+    ],
+    "depts": [
+      "data",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-1-11",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil have det flotteste udstyr. Vis mærke, model og udstyrsniveau på biler med trim_level Sportline.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, trim_level",
+    "solution": "SELECT brand, model, trim_level FROM car WHERE trim_level = 'Sportline';",
+    "ordered": false,
+    "featureTitle": "Sportline-udstyr",
+    "feature": "en funktion, der viser mærke, model og udstyrsniveau på alle biler med Sportline-udstyr",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "trim_level"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-12",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg samler på gamle biler. Vis mærke, model og årgang på biler, der er ældre end 2020.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, year",
+    "solution": "SELECT brand, model, year FROM car WHERE year < 2020;",
+    "ordered": false,
+    "featureTitle": "Ældre biler",
+    "feature": "en funktion, der viser mærke, model og årgang på biler, der er ældre end 2020",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "year"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-13",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej min skat. Min skærm er helt sort, og jeg kan ikke se jeres biler. Kan du vise mig mærke og model på alle bilerne? Knus mormor",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT brand, model FROM car;",
+    "ordered": false,
+    "subject": "Skærmen er helt sort!",
+    "featureTitle": "Bilkatalog",
+    "feature": "en funktion, der viser mærke og model på alle biler i flåden",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-14",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej min skat. Jeg har trykket på noget, og nu er alle bogstaverne forsvundet. Hvad er adressen på jeres afdeling i Aarhus? Vis navn og adresse på lokationen DS Salon Aarhus.",
+    "tables": [
+      "location"
+    ],
+    "columns": "name, street_address",
+    "solution": "SELECT name, street_address FROM location WHERE name = 'DS Salon Aarhus';",
+    "ordered": false,
+    "subject": "Hvor ligger I i Aarhus?",
+    "featureTitle": "Afdelingen i Aarhus",
+    "feature": "en funktion, der viser navn og adresse på lokationen DS Salon Aarhus",
+    "use": [
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "street_address"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-1-15",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej min skat. Morfar havde altid en Toyota. Computeren driller, så kan du vise mig model og årgang på jeres Toyota-biler?",
+    "tables": [
+      "car"
+    ],
+    "columns": "model, year",
+    "solution": "SELECT model, year FROM car WHERE brand = 'Toyota';",
+    "ordered": false,
+    "subject": "En bil som morfars",
+    "featureTitle": "Toyota-oversigt",
+    "feature": "en funktion, der viser model og årgang på alle Toyota-biler",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "model",
+          "year",
+          "brand"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-1-16",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej min skat. Min nye telefon vil have et postnummer, før den vil sende brevet. Hvad er postnummeret for Brøndby?",
+    "tables": [
+      "zip_code"
+    ],
+    "columns": "zip_code",
+    "solution": "SELECT zip_code FROM zip_code WHERE city = 'Brøndby';",
+    "ordered": false,
+    "subject": "Postnummer til Brøndby",
+    "featureTitle": "Postnummer Brøndby",
+    "feature": "en funktion, der finder postnummeret for Brøndby",
+    "use": [
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city"
+        ]
+      }
+    ],
+    "depts": [
+      "data",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-1-17",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej min skat. Computeren er så langsom, at jeg ikke orker at kigge alt igennem. Vis mærke, model og pris på biler, der koster under 150.000 kr.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT brand, model, base_price FROM car WHERE base_price < 150000;",
+    "ordered": false,
+    "subject": "Billige biler, tak",
+    "featureTitle": "Biler under 150.000",
+    "feature": "en funktion, der viser mærke, model og grundpris på biler, der koster under 150.000 kr",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-2-01",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil have den bil, der har kørt mindst. Vis mærke, model og kilometertal for den ene bil.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, mileage",
+    "solution": "SELECT brand, model, mileage FROM car ORDER BY mileage LIMIT 1;",
+    "ordered": true,
+    "featureTitle": "Mindst kørt",
+    "feature": "en funktion, der finder den ene bil med lavest kilometertal og viser mærke, model og kilometertal",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "mileage"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-02",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeres annonce siger \"mange biler\", men hvor mange har I egentlig? Vis antallet af biler.",
+    "tables": [
+      "car"
+    ],
+    "columns": "total_count",
+    "solution": "SELECT COUNT(*) FROM car;",
+    "ordered": false,
+    "featureTitle": "Antal biler",
+    "feature": "en funktion, der viser, hvor mange biler vi har i alt",
+    "use": [
+      {
+        "table": "car",
+        "columns": []
+      }
+    ],
+    "depts": [
+      "ledelse",
+      "flaade",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-2-03",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg har et stramt budget. Vis de tre billigste biler med mærke, model og pris, billigste først.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT brand, model, base_price FROM car ORDER BY base_price LIMIT 3;",
+    "ordered": true,
+    "featureTitle": "Tre billigste",
+    "feature": "en funktion, der viser de tre billigste biler med mærke, model og pris, billigste først",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-04",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg kan ikke overskue jeres udvalg. Vis hvert bilmærke én gang, i alfabetisk rækkefølge.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand",
+    "solution": "SELECT DISTINCT brand FROM car ORDER BY brand;",
+    "ordered": true,
+    "featureTitle": "Bilmærker",
+    "feature": "en funktion, der viser hvert bilmærke én gang i alfabetisk rækkefølge",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-05",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg vil vide, om I har nok af mit yndlingsmærke. Vis hvor mange biler I har af hvert mærke.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, total_count",
+    "solution": "SELECT brand, COUNT(*) FROM car GROUP BY brand;",
+    "ordered": false,
+    "featureTitle": "Biler pr. mærke",
+    "feature": "en funktion, der viser, hvor mange biler vi har af hvert mærke",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-06",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeres priser virker vilde. Hvad koster en bil i gennemsnit hos jer (base_price)?",
+    "tables": [
+      "car"
+    ],
+    "columns": "gennemsnit",
+    "solution": "SELECT AVG(base_price) FROM car;",
+    "ordered": false,
+    "featureTitle": "Gennemsnitspris",
+    "feature": "en funktion, der viser, hvad en bil i gennemsnit koster i grundpris",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "ledelse",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-2-07",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg går op i miljøet. Vis mærke og CO2-udledning på alle biler, der udleder noget, laveste først.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, co2_emission",
+    "solution": "SELECT brand, co2_emission FROM car WHERE co2_emission > 0 ORDER BY co2_emission;",
+    "ordered": true,
+    "featureTitle": "CO2-overblik",
+    "feature": "en funktion, der viser mærke og CO2-udledning på alle biler, der udleder noget, laveste først",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "co2_emission"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-08",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil have den dyreste bil, I har. Vis mærke, model og pris for den ene bil.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT brand, model, base_price FROM car ORDER BY base_price DESC LIMIT 1;",
+    "ordered": true,
+    "featureTitle": "Dyreste bil",
+    "feature": "en funktion, der finder den dyreste bil og viser mærke, model og pris",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-09",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hvor mange elbiler har I? Vis antallet af biler uden CO2-udledning.",
+    "tables": [
+      "car"
+    ],
+    "columns": "total_count",
+    "solution": "SELECT COUNT(*) FROM car WHERE co2_emission = 0;",
+    "ordered": false,
+    "featureTitle": "Antal elbiler",
+    "feature": "en funktion, der viser antallet af biler uden CO2-udledning",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "co2_emission"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "ledelse",
+      "flaade"
+    ]
+  },
+  {
+    "id": "call-2-10",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg vil se, hvilke biler der er kørt mest. Vis mærke og kilometertal på alle biler, højeste kilometertal først.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, mileage",
+    "solution": "SELECT brand, mileage FROM car ORDER BY mileage DESC;",
+    "ordered": true,
+    "featureTitle": "Mest kørte biler",
+    "feature": "en funktion, der viser mærke og kilometertal på alle biler, højeste kilometertal først",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "mileage"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "vaerksted"
+    ]
+  },
+  {
+    "id": "call-2-11",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg overvejer at købe aktier i jer. Hvad er hele bilparken værd? Vis summen af base_price.",
+    "tables": [
+      "car"
+    ],
+    "columns": "total",
+    "solution": "SELECT SUM(base_price) FROM car;",
+    "ordered": false,
+    "featureTitle": "Bilparkens værdi",
+    "feature": "en funktion, der viser, hvad hele bilparken er værd, når man lægger alle grundpriserne sammen",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "base_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-12",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg vil vide, hvilken lokation der har flest biler. Vis current_location_id og antal biler for hver lokation.",
+    "tables": [
+      "car"
+    ],
+    "columns": "current_location_id, total_count",
+    "solution": "SELECT current_location_id, COUNT(*) FROM car GROUP BY current_location_id;",
+    "ordered": false,
+    "featureTitle": "Biler pr. lokation",
+    "feature": "en funktion, der viser, hvor mange biler der står på hver lokation (lokationens id og antal)",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "current_location_id"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-13",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hej! Jeg skal lave et salgsoplæg i morgen. Hvor mange kontrakter har vi i alt? /Gustav",
+    "tables": [
+      "contract"
+    ],
+    "columns": "total_count",
+    "solution": "SELECT COUNT(*) FROM contract;",
+    "ordered": false,
+    "subject": "Tal til salgsoplæg",
+    "featureTitle": "Antal kontrakter",
+    "feature": "en funktion, der viser, hvor mange kontrakter vi har i alt, til salgsoplæg",
+    "use": [
+      {
+        "table": "contract",
+        "columns": []
+      }
+    ],
+    "depts": [
+      "salg",
+      "ledelse",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-2-14",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Chefen spørger, hvad skaderne koster os. Kan du vise summen af repair_cost for alle skader? /Rasmus",
+    "tables": [
+      "damage"
+    ],
+    "columns": "total",
+    "solution": "SELECT SUM(repair_cost) FROM damage;",
+    "ordered": false,
+    "subject": "Hvad koster skaderne?",
+    "featureTitle": "Skadernes pris",
+    "feature": "en funktion, der viser, hvad alle skaderne har kostet at reparere tilsammen",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "repair_cost"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-2-15",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Jeg skal tjekke, at alle postnumre er rigtige. Vis alle postnumre og byer, sorteret efter postnummer. /Ida",
+    "tables": [
+      "zip_code"
+    ],
+    "columns": "zip_code, city",
+    "solution": "SELECT zip_code, city FROM zip_code ORDER BY zip_code;",
+    "ordered": true,
+    "subject": "Tjek af postnumre",
+    "featureTitle": "Postnummerliste",
+    "feature": "en funktion, der viser alle postnumre og byer sorteret efter postnummer, så vi kan kontrollere dem",
+    "use": [
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city"
+        ]
+      }
+    ],
+    "depts": [
+      "data",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-2-16",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Hvad er den højeste månedspris, vi har på en kontrakt? Jeg skal bruge den i en præsentation. /Gustav",
+    "tables": [
+      "contract"
+    ],
+    "columns": "max",
+    "solution": "SELECT MAX(monthly_price) FROM contract;",
+    "ordered": false,
+    "subject": "Vores dyreste kontrakt",
+    "featureTitle": "Højeste månedspris",
+    "feature": "en funktion, der viser den højeste månedspris på en kontrakt",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-2-17",
+    "difficultyId": 0,
+    "source": "call",
+    "prompt": "Vis beskrivelse og pris på skader, der koster over 1.000 kr, dyreste først. Så ved jeg, hvad jeg skal tage først. /Rasmus",
+    "tables": [
+      "damage"
+    ],
+    "columns": "description, repair_cost",
+    "solution": "SELECT description, repair_cost FROM damage WHERE repair_cost > 1000 ORDER BY repair_cost DESC;",
+    "ordered": true,
+    "subject": "De dyre skader",
+    "featureTitle": "Dyre skader",
+    "feature": "en funktion, der viser beskrivelse og pris på skader over 1.000 kr, dyreste først",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "description",
+          "repair_cost"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-3-01",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg hedder Laura Pedersen, laura@example.com. Hvilke kontrakter har jeg hos jer? Vis startdato, periode og månedspris, de ældste først.",
+    "tables": [
+      "contract",
+      "customer"
+    ],
+    "columns": "start_date, period, monthly_price",
+    "solution": "SELECT contract.start_date, contract.period, contract.monthly_price FROM contract JOIN customer ON contract.customer_id = customer.id WHERE customer.email = 'laura@example.com' ORDER BY contract.start_date;",
+    "ordered": true,
+    "featureTitle": "Kundens kontrakter",
+    "feature": "en funktion, der viser en kundes kontrakter (laura@example.com) med startdato, periode og månedspris, de ældste først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "start_date",
+          "period",
+          "monthly_price",
+          "customer_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-3-02",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er Emil Nielsen, emil@example.com, og jeg kan ikke huske, hvilke biler jeg har lejet. Vis mærke og model.",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT car.brand, car.model FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id WHERE customer.email = 'emil@example.com';",
+    "ordered": false,
+    "featureTitle": "Kundens lejede biler",
+    "feature": "en funktion, der viser mærke og model på de biler, en kunde (emil@example.com) har lejet",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "customer_id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-3-03",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Mine papirer er sendt til den forkerte by. Jeg er sofie@example.com. Vis mit postnummer og min by, som I har dem i systemet.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "columns": "zip_code, city",
+    "solution": "SELECT zip_code.zip_code, zip_code.city FROM customer JOIN zip_code ON customer.zip_code_id = zip_code.id WHERE customer.email = 'sofie@example.com';",
+    "ordered": false,
+    "featureTitle": "Kundens adresse",
+    "feature": "en funktion, der viser en kundes (sofie@example.com) postnummer og by, som de står i systemet",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "zip_code_id",
+          "email"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "data"
+    ]
+  },
+  {
+    "id": "call-3-04",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg har annulleret en kontrakt, men I bliver ved med at ringe. Vis fornavn og efternavn på alle kunder med en annulleret kontrakt.",
+    "tables": [
+      "contract",
+      "customer"
+    ],
+    "columns": "first_name, last_name",
+    "solution": "SELECT customer.first_name, customer.last_name FROM contract JOIN customer ON contract.customer_id = customer.id WHERE contract.canceled_at IS NOT NULL;",
+    "ordered": false,
+    "featureTitle": "Annullerede kunder",
+    "feature": "en funktion, der viser fornavn og efternavn på alle kunder med en annulleret kontrakt, så de ikke bliver ringet op ved en fejl",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "customer_id",
+          "canceled_at"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "marketing",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-3-05",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg synes, jeres priser er for høje. Hvad koster en kontrakt i gennemsnit pr. måned?",
+    "tables": [
+      "contract"
+    ],
+    "columns": "gennemsnit",
+    "solution": "SELECT AVG(monthly_price) FROM contract;",
+    "ordered": false,
+    "featureTitle": "Gennemsnitlig leje",
+    "feature": "en funktion, der viser, hvad en kontrakt i gennemsnit koster pr. måned",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-3-06",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er Bjørn, bjoern@example.com. Hvilke af jeres lokationer har jeg lejet fra? Vis hvert navn én gang.",
+    "tables": [
+      "contract",
+      "customer",
+      "location"
+    ],
+    "columns": "name",
+    "solution": "SELECT DISTINCT location.name FROM contract JOIN customer ON contract.customer_id = customer.id JOIN location ON contract.location_id = location.id WHERE customer.email = 'bjoern@example.com';",
+    "ordered": false,
+    "featureTitle": "Kundens lokationer",
+    "feature": "en funktion, der viser navnet på de lokationer, en kunde (bjoern@example.com) har lejet fra, hver kun én gang",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "customer_id",
+          "location_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      },
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "marketing"
+    ]
+  },
+  {
+    "id": "call-3-07",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er Emil, emil@example.com. Hvad betaler jeg i alt pr. måned for alle mine kontrakter?",
+    "tables": [
+      "contract",
+      "customer"
+    ],
+    "columns": "total",
+    "solution": "SELECT SUM(contract.monthly_price) FROM contract JOIN customer ON contract.customer_id = customer.id WHERE customer.email = 'emil@example.com';",
+    "ordered": false,
+    "featureTitle": "Kundens månedlige udgift",
+    "feature": "en funktion, der viser, hvad en kunde (emil@example.com) betaler i alt pr. måned for alle sine kontrakter",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price",
+          "customer_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-3-08",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er mathias.andersen@example.com. Har I mig overhovedet i systemet? Vis mit fornavn, efternavn og min by.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "columns": "first_name, last_name, city",
+    "solution": "SELECT customer.first_name, customer.last_name, zip_code.city FROM customer JOIN zip_code ON customer.zip_code_id = zip_code.id WHERE customer.email = 'mathias.andersen@example.com';",
+    "ordered": false,
+    "featureTitle": "Find kunde",
+    "feature": "en funktion, der slår en kunde (mathias.andersen@example.com) op og viser fornavn, efternavn og by",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "zip_code_id",
+          "email"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "data"
+    ]
+  },
+  {
+    "id": "call-3-09",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg vil hente Teslaen med nummerpladen OP78901. Hvor står den? Vis navn og adresse på lokationen.",
+    "tables": [
+      "car",
+      "location"
+    ],
+    "columns": "name, street_address",
+    "solution": "SELECT location.name, location.street_address FROM car JOIN location ON car.current_location_id = location.id WHERE car.license_plate = 'OP78901';",
+    "ordered": false,
+    "featureTitle": "Hvor står bilen?",
+    "feature": "en funktion, der viser navn og adresse på den lokation, hvor bilen med nummerpladen OP78901 står",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "current_location_id",
+          "license_plate"
+        ]
+      },
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "street_address",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "kundeservice",
+      "vaerksted"
+    ]
+  },
+  {
+    "id": "call-3-10",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er oskar@example.com. Vis mærke, model og startdato for bilerne i mine kontrakter.",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "columns": "brand, model, start_date",
+    "solution": "SELECT car.brand, car.model, contract.start_date FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id WHERE customer.email = 'oskar@example.com';",
+    "ordered": false,
+    "featureTitle": "Kundens biler og startdato",
+    "feature": "en funktion, der viser mærke, model og startdato for bilerne i en kundes (oskar@example.com) kontrakter",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "start_date",
+          "customer_id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-3-11",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg skal aflevere en bil i Aarhus. Hvilket postnummer og hvilken by ligger DS Salon Aarhus i?",
+    "tables": [
+      "location",
+      "zip_code"
+    ],
+    "columns": "zip_code, city",
+    "solution": "SELECT zip_code.zip_code, zip_code.city FROM location JOIN zip_code ON location.zip_code_id = zip_code.id WHERE location.name = 'DS Salon Aarhus';",
+    "ordered": false,
+    "featureTitle": "Afdelingen i Aarhus",
+    "feature": "en funktion, der viser postnummer og by for DS Salon Aarhus, så kunder ved, hvor de skal aflevere",
+    "use": [
+      {
+        "table": "location",
+        "columns": [
+          "zip_code_id",
+          "name"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "data"
+    ]
+  },
+  {
+    "id": "call-3-12",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg er laura@example.com. Vis mærke og månedspris for bilerne i mine kontrakter, dyreste først.",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "columns": "brand, monthly_price",
+    "solution": "SELECT car.brand, contract.monthly_price FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id WHERE customer.email = 'laura@example.com' ORDER BY contract.monthly_price DESC;",
+    "ordered": true,
+    "featureTitle": "Kundens biler og pris",
+    "feature": "en funktion, der viser mærke og månedspris for bilerne i en kundes (laura@example.com) kontrakter, dyreste først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price",
+          "customer_id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "email"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "kundeservice",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-3-13",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Jeg skal bruge datoen for hver skade. Vis skadens beskrivelse og datoen på skaderapporten for alle skader. /Rasmus",
+    "tables": [
+      "damage",
+      "damage_report"
+    ],
+    "columns": "description, date",
+    "solution": "SELECT damage.description, damage_report.date FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id;",
+    "ordered": false,
+    "subject": "Hvornår skete skaderne?",
+    "featureTitle": "Skadesdatoer",
+    "feature": "en funktion, der viser beskrivelse og dato på skaderapporten for alle skader",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "description",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "date",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted"
+    ]
+  },
+  {
+    "id": "call-3-14",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Vis brugernavn og rolle på de medarbejdere, der har oprettet kontrakter. Hver medarbejder kun én gang. /Ida",
+    "tables": [
+      "user",
+      "contract"
+    ],
+    "columns": "username, role",
+    "solution": "SELECT DISTINCT user.username, user.role FROM user JOIN contract ON contract.user_id = user.id;",
+    "ordered": false,
+    "subject": "Hvem opretter kontrakter?",
+    "featureTitle": "Medarbejdere med kontrakter",
+    "feature": "en funktion, der viser brugernavn og rolle på de medarbejdere, der har oprettet kontrakter, hver kun én gang",
+    "use": [
+      {
+        "table": "user",
+        "columns": [
+          "username",
+          "role",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "depts": [
+      "hr",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-3-15",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Vis navnet på hver lokation og hvor mange biler, der står der. /Gustav",
+    "tables": [
+      "location",
+      "car"
+    ],
+    "columns": "name, total_count",
+    "solution": "SELECT location.name, COUNT(car.id) FROM location JOIN car ON car.current_location_id = location.id GROUP BY location.id, location.name;",
+    "ordered": false,
+    "subject": "Biler pr. lokation",
+    "featureTitle": "Biler pr. lokation",
+    "feature": "en funktion, der viser navnet på hver lokation og hvor mange biler, der står der",
+    "use": [
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "id"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "id",
+          "current_location_id"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-3-16",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Værkstedet skal bruge nummerpladerne. Vis nummerplade og skadesbeskrivelse for alle skader. /Rasmus",
+    "tables": [
+      "damage",
+      "damage_report",
+      "contract",
+      "car"
+    ],
+    "columns": "license_plate, description",
+    "solution": "SELECT car.license_plate, damage.description FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id JOIN contract ON damage_report.contract_id = contract.id JOIN car ON contract.car_id = car.id;",
+    "ordered": false,
+    "subject": "Hvilke biler er skadet?",
+    "featureTitle": "Skader pr. nummerplade",
+    "feature": "en funktion, der viser nummerplade og skadesbeskrivelse for alle skader, så værkstedet kan planlægge",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "description",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "contract_id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "license_plate",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted"
+    ]
+  },
+  {
+    "id": "call-3-17",
+    "difficultyId": 1,
+    "source": "call",
+    "prompt": "Vis kundens fornavn, efternavn og bilens mærke for alle kontrakter, der starter i 2027. /Ida",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "columns": "first_name, last_name, brand",
+    "solution": "SELECT customer.first_name, customer.last_name, car.brand FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id WHERE contract.start_date >= '2027-01-01';",
+    "ordered": false,
+    "subject": "Kontrakter i 2027",
+    "featureTitle": "Kontrakter fra 2027",
+    "feature": "en funktion, der viser kundens fornavn og efternavn samt bilens mærke for alle kontrakter, der starter i 2027",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "customer_id",
+          "car_id",
+          "start_date"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "id"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-4-01",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi har hørt, at du har været utro, og at kvinden er en kinesisk agent. Hun skulle have kørt i vores biler og ødelagt dem. Vis de samlede reparationer pr. bilmærke, de dyreste først. Bevis, at det er løgn.",
+    "tables": [
+      "damage",
+      "damage_report",
+      "contract",
+      "car"
+    ],
+    "columns": "brand, reparationer",
+    "solution": "SELECT car.brand, SUM(damage.repair_cost) AS reparationer FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id JOIN contract ON damage_report.contract_id = contract.id JOIN car ON contract.car_id = car.id GROUP BY car.brand ORDER BY reparationer DESC;",
+    "ordered": true,
+    "subject": "Rygter om utroskab",
+    "featureTitle": "Reparationer pr. mærke",
+    "feature": "en funktion, der viser de samlede reparationer pr. bilmærke, de dyreste først, så vi kan se hvilke mærker der koster mest",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "repair_cost",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "contract_id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-4-02",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil vide, hvem der arbejder. Vis brugernavn og antal oprettede kontrakter for hver medarbejder, der har oprettet mindst én, flest først.",
+    "tables": [
+      "user",
+      "contract"
+    ],
+    "columns": "username, total_count",
+    "solution": "SELECT user.username, COUNT(contract.id) AS total_count FROM user JOIN contract ON contract.user_id = user.id GROUP BY user.id, user.username ORDER BY total_count DESC;",
+    "ordered": true,
+    "subject": "Hvem laver kontrakterne?",
+    "featureTitle": "Medarbejdernes kontrakter",
+    "feature": "en funktion, der viser brugernavn og antal oprettede kontrakter for hver medarbejder, der har oprettet mindst én, flest først",
+    "use": [
+      {
+        "table": "user",
+        "columns": [
+          "username",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "user_id"
+        ]
+      }
+    ],
+    "depts": [
+      "hr",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-03",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi forstår ikke, hvor pengene kommer fra. Vis den samlede månedspris for kontrakterne fordelt på periode (3, 6 og 12 måneder), korteste periode først.",
+    "tables": [
+      "contract"
+    ],
+    "columns": "period, total",
+    "solution": "SELECT period, SUM(monthly_price) AS total FROM contract GROUP BY period ORDER BY period;",
+    "ordered": true,
+    "subject": "Hvor kommer pengene fra?",
+    "featureTitle": "Omsætning pr. periode",
+    "feature": "en funktion, der viser den samlede månedspris for kontrakterne fordelt på periode (3, 6 og 12 måneder), korteste periode først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "period",
+          "monthly_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-04",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi betaler for biler, der bare står stille. Vis mærke og model på alle biler, der aldrig har været med i en kontrakt.",
+    "tables": [
+      "car",
+      "contract"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT car.brand, car.model FROM car LEFT JOIN contract ON contract.car_id = car.id WHERE contract.id IS NULL;",
+    "ordered": false,
+    "subject": "Biler, der står stille",
+    "featureTitle": "Biler uden kontrakt",
+    "feature": "en funktion, der viser mærke og model på alle biler, der aldrig har været med i en kontrakt",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "model",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "car_id",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-05",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Skaderne koster os en formue. Vis kontrakt-id og den samlede reparationspris for hver kontrakt med skader, dyreste først.",
+    "tables": [
+      "damage",
+      "damage_report"
+    ],
+    "columns": "contract_id, total",
+    "solution": "SELECT damage_report.contract_id, SUM(damage.repair_cost) AS total FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id GROUP BY damage_report.contract_id ORDER BY total DESC;",
+    "ordered": true,
+    "subject": "Skaderne koster en formue",
+    "featureTitle": "Skader pr. kontrakt",
+    "feature": "en funktion, der viser kontrakt-id og den samlede reparationspris for hver kontrakt med skader, dyreste først",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "repair_cost",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "contract_id",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-4-06",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil vide, hvor der sker noget. Vis navn og antal kontrakter for hver lokation, også hvis det er 0.",
+    "tables": [
+      "location",
+      "contract"
+    ],
+    "columns": "name, total_count",
+    "solution": "SELECT location.name, COUNT(contract.id) FROM location LEFT JOIN contract ON contract.location_id = location.id GROUP BY location.id, location.name;",
+    "ordered": false,
+    "subject": "Travle lokationer",
+    "featureTitle": "Kontrakter pr. lokation",
+    "feature": "en funktion, der viser navn og antal kontrakter for hver lokation, også hvis det er 0",
+    "use": [
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "location_id"
+        ]
+      }
+    ],
+    "depts": [
+      "ledelse",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-4-07",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi overvejer at droppe et bilmærke. Vis brand og antal skader for hvert mærke, der har haft skader.",
+    "tables": [
+      "damage",
+      "damage_report",
+      "contract",
+      "car"
+    ],
+    "columns": "brand, total_count",
+    "solution": "SELECT car.brand, COUNT(damage.id) FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id JOIN contract ON damage_report.contract_id = contract.id JOIN car ON contract.car_id = car.id GROUP BY car.brand;",
+    "ordered": false,
+    "subject": "Skader pr. mærke",
+    "featureTitle": "Skader pr. mærke",
+    "feature": "en funktion, der viser mærke og antal skader for hvert bilmærke, der har haft skader",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "id",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "contract_id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "car_id"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "flaade"
+    ]
+  },
+  {
+    "id": "call-4-08",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil lave en kampagne i København. Vis fornavn, efternavn og by for kunder, hvis by starter med København.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "columns": "first_name, last_name, city",
+    "solution": "SELECT customer.first_name, customer.last_name, zip_code.city FROM customer JOIN zip_code ON customer.zip_code_id = zip_code.id WHERE zip_code.city LIKE 'København%';",
+    "ordered": false,
+    "subject": "Kunderne i København",
+    "featureTitle": "Kunder i København",
+    "feature": "en funktion, der viser fornavn, efternavn og by for kunder, hvis by starter med København, til en kampagne",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "zip_code_id"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-09",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil se, hvad medarbejderen mads har lavet. Vis id og startdato for de kontrakter, han har oprettet, ældste først.",
+    "tables": [
+      "contract",
+      "user"
+    ],
+    "columns": "id, start_date",
+    "solution": "SELECT contract.id, contract.start_date FROM contract JOIN user ON contract.user_id = user.id WHERE user.username = 'mads' ORDER BY contract.start_date;",
+    "ordered": true,
+    "subject": "Hvad laver mads?",
+    "featureTitle": "Medarbejderens kontrakter",
+    "feature": "en funktion, der viser id og startdato for de kontrakter, medarbejderen mads har oprettet, ældste først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "start_date",
+          "user_id"
+        ]
+      },
+      {
+        "table": "user",
+        "columns": [
+          "id",
+          "username"
+        ]
+      }
+    ],
+    "depts": [
+      "hr",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-10",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Betaler kunderne mere for korte kontrakter? Vis periode og gennemsnitlig månedspris for hver periode, korteste først.",
+    "tables": [
+      "contract"
+    ],
+    "columns": "period, gennemsnit",
+    "solution": "SELECT period, AVG(monthly_price) FROM contract GROUP BY period ORDER BY period;",
+    "ordered": true,
+    "subject": "Pris pr. periode",
+    "featureTitle": "Pris pr. periode",
+    "feature": "en funktion, der viser periode og gennemsnitlig månedspris for hver periode, korteste først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "period",
+          "monthly_price"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-4-11",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil ringe til de kunder, der betaler mest. Vis fornavn, efternavn og samlet månedspris for kunder, der betaler over 5.000 kr i alt pr. måned.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "columns": "first_name, last_name, total",
+    "solution": "SELECT customer.first_name, customer.last_name, SUM(contract.monthly_price) FROM customer JOIN contract ON contract.customer_id = customer.id GROUP BY customer.id, customer.first_name, customer.last_name HAVING SUM(contract.monthly_price) > 5000;",
+    "ordered": false,
+    "subject": "De store kunder",
+    "featureTitle": "Bedste kunder",
+    "feature": "en funktion, der viser fornavn, efternavn og samlet månedspris for kunder, der betaler over 5.000 kr i alt pr. måned",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price",
+          "customer_id"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "marketing",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-4-12",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi skal tjekke kilometertallet på de biler, der er kommet tilbage. Vis kontrakt-id, returdato og return_mileage for returnerede kontrakter.",
+    "tables": [
+      "contract"
+    ],
+    "columns": "id, car_return_date, return_mileage",
+    "solution": "SELECT id, car_return_date, return_mileage FROM contract WHERE car_return_date IS NOT NULL;",
+    "ordered": false,
+    "subject": "Returnerede biler",
+    "featureTitle": "Returnerede biler",
+    "feature": "en funktion, der viser kontrakt-id, afleveringsdato og kilometertal ved aflevering for de biler, der er kommet tilbage",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "car_return_date",
+          "return_mileage"
+        ]
+      }
+    ],
+    "depts": [
+      "data",
+      "flaade",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-01",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Rygtet siger, at du mødtes med den kinesiske agent på en af vores lokationer. Vis den månedlige omsætning pr. lokation på aktive kontrakter, største først.",
+    "tables": [
+      "contract",
+      "location"
+    ],
+    "columns": "name, omsætning",
+    "solution": "SELECT location.name, SUM(contract.monthly_price) AS revenue FROM contract JOIN location ON contract.location_id = location.id WHERE contract.canceled_at IS NULL AND contract.car_return_date IS NULL GROUP BY location.id, location.name ORDER BY revenue DESC;",
+    "ordered": true,
+    "subject": "Mødet på lokationen",
+    "featureTitle": "Omsætning pr. lokation",
+    "feature": "en funktion, der viser den månedlige omsætning pr. lokation på aktive kontrakter, største først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "monthly_price",
+          "location_id",
+          "canceled_at",
+          "car_return_date"
+        ]
+      },
+      {
+        "table": "location",
+        "columns": [
+          "name",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "oekonomi",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-02",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Agenten skulle stå i vores system under falsk navn. Find alle kunder, der aldrig har haft en kontrakt. Vis id, fornavn og efternavn.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "columns": "id, first_name, last_name",
+    "solution": "SELECT customer.id, customer.first_name, customer.last_name FROM customer LEFT JOIN contract ON contract.customer_id = customer.id GROUP BY customer.id, customer.first_name, customer.last_name HAVING COUNT(contract.id) = 0;",
+    "ordered": false,
+    "subject": "Kunde under falsk navn",
+    "featureTitle": "Kunder uden kontrakt",
+    "feature": "en funktion, der viser id, fornavn og efternavn på alle kunder, der aldrig har haft en kontrakt",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "first_name",
+          "last_name"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "customer_id"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-03",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil se vores bedste kunder. Vis fornavn, efternavn og antal kontrakter for kunder med mere end én kontrakt.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "columns": "first_name, last_name, total_count",
+    "solution": "SELECT customer.first_name, customer.last_name, COUNT(contract.id) FROM customer JOIN contract ON contract.customer_id = customer.id GROUP BY customer.id, customer.first_name, customer.last_name HAVING COUNT(contract.id) > 1;",
+    "ordered": false,
+    "subject": "Vores bedste kunder",
+    "featureTitle": "Stamkunder",
+    "feature": "en funktion, der viser fornavn, efternavn og antal kontrakter for kunder med mere end én kontrakt",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "first_name",
+          "last_name",
+          "id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "customer_id"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-04",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi er i tvivl om, om du har brugt for meget AI gennem hele din karriere. Bevis, at du selv kan: vis id og dato for alle skaderapporter, der ikke er færdige, de ældste først. Du får ingen hjælp.",
+    "tables": [
+      "damage_report"
+    ],
+    "columns": "id, date",
+    "solution": "SELECT id, date FROM damage_report WHERE finished = FALSE ORDER BY date;",
+    "ordered": true,
+    "subject": "Har du brugt for meget AI?",
+    "noErd": true,
+    "featureTitle": "Åbne skaderapporter",
+    "feature": "en funktion, der viser id og dato for alle skaderapporter, der ikke er færdige, de ældste først",
+    "use": [
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "date",
+          "finished"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted"
+    ]
+  },
+  {
+    "id": "call-5-05",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi betaler løn til folk, der ikke laver noget. Vis username på brugere, der hverken har oprettet en kontrakt eller en skaderapport.",
+    "tables": [
+      "user",
+      "contract",
+      "damage_report"
+    ],
+    "columns": "username",
+    "solution": "SELECT username FROM user WHERE id NOT IN (SELECT user_id FROM contract) AND id NOT IN (SELECT user_id FROM damage_report);",
+    "ordered": false,
+    "subject": "Medarbejdere uden aktivitet",
+    "featureTitle": "Inaktive brugere",
+    "feature": "en funktion, der viser brugernavnet på de medarbejdere, der hverken har oprettet en kontrakt eller en skaderapport",
+    "use": [
+      {
+        "table": "user",
+        "columns": [
+          "username"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": []
+      },
+      {
+        "table": "damage_report",
+        "columns": []
+      }
+    ],
+    "depts": [
+      "hr",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-06",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil vide, hvor skaderne sker. Vis city og den samlede reparationspris for skader på kontrakter, fordelt på kundens by, dyreste først.",
+    "tables": [
+      "damage",
+      "damage_report",
+      "contract",
+      "customer",
+      "zip_code"
+    ],
+    "columns": "city, total",
+    "solution": "SELECT zip_code.city, SUM(damage.repair_cost) AS total FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id JOIN contract ON damage_report.contract_id = contract.id JOIN customer ON contract.customer_id = customer.id JOIN zip_code ON customer.zip_code_id = zip_code.id GROUP BY zip_code.id, zip_code.city ORDER BY total DESC;",
+    "ordered": true,
+    "subject": "Skader pr. by",
+    "featureTitle": "Skader pr. by",
+    "feature": "en funktion, der viser, hvad skaderne har kostet pr. by (kundens by), dyreste først",
+    "use": [
+      {
+        "table": "damage",
+        "columns": [
+          "repair_cost",
+          "damage_report_id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "contract_id"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "customer_id"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "zip_code_id"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-5-07",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Hvad har vi i ordrebogen? Vis kontrakt-id, kundens efternavn og bilens brand for kontrakter, der starter i 2027, tidligste først.",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "columns": "id, last_name, brand",
+    "solution": "SELECT contract.id, customer.last_name, car.brand FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id WHERE contract.start_date >= '2027-01-01' ORDER BY contract.start_date;",
+    "ordered": true,
+    "subject": "Kontrakter i 2027",
+    "featureTitle": "Ordrebog",
+    "feature": "en funktion, der viser kontrakt-id, kundens efternavn og bilens mærke for kontrakter, der starter i 2027, tidligste først",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "customer_id",
+          "car_id",
+          "start_date"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "last_name"
+        ]
+      },
+      {
+        "table": "car",
+        "columns": [
+          "id",
+          "brand"
+        ]
+      }
+    ],
+    "depts": [
+      "salg",
+      "oekonomi"
+    ]
+  },
+  {
+    "id": "call-5-08",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil se, om deaktiverede medarbejdere har kontrakter. Vis username og antal kontrakter for alle deaktiverede brugere, også hvis det er 0.",
+    "tables": [
+      "user",
+      "contract"
+    ],
+    "columns": "username, total_count",
+    "solution": "SELECT user.username, COUNT(contract.id) FROM user LEFT JOIN contract ON contract.user_id = user.id WHERE user.active = FALSE GROUP BY user.id, user.username;",
+    "ordered": false,
+    "subject": "Deaktiverede brugere",
+    "featureTitle": "Deaktiverede brugere",
+    "feature": "en funktion, der viser brugernavn og antal kontrakter for alle deaktiverede medarbejdere, også hvis de har 0",
+    "use": [
+      {
+        "table": "user",
+        "columns": [
+          "username",
+          "id",
+          "active"
+        ]
+      },
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "user_id"
+        ]
+      }
+    ],
+    "depts": [
+      "hr",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-09",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi skal afstemme salget med regnskabet. Vis brand og tidspunkt for biler, hvis nyeste status er SOLD.",
+    "tables": [
+      "car",
+      "car_status_log"
+    ],
+    "columns": "brand, changed_at",
+    "solution": "SELECT car.brand, car_status_log.changed_at FROM car JOIN car_status_log ON car_status_log.car_id = car.id WHERE car_status_log.id = (SELECT s.id FROM car_status_log s WHERE s.car_id = car.id ORDER BY s.changed_at DESC, s.id DESC LIMIT 1) AND car_status_log.status = 'SOLD';",
+    "ordered": false,
+    "subject": "Solgte biler",
+    "featureTitle": "Solgte biler",
+    "feature": "en funktion, der viser mærke og tidspunkt for de biler, der senest er blevet solgt, så salget kan afstemmes med regnskabet",
+    "use": [
+      {
+        "table": "car",
+        "columns": [
+          "brand",
+          "id"
+        ]
+      },
+      {
+        "table": "car_status_log",
+        "columns": [
+          "changed_at",
+          "car_id",
+          "id",
+          "status"
+        ]
+      }
+    ],
+    "depts": [
+      "flaade",
+      "oekonomi",
+      "salg"
+    ]
+  },
+  {
+    "id": "call-5-10",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Vi vil se, hvem der behandler skaderne. Vis username og antal skaderapporter for hver medarbejder, der har lavet mindst én.",
+    "tables": [
+      "user",
+      "damage_report"
+    ],
+    "columns": "username, total_count",
+    "solution": "SELECT user.username, COUNT(damage_report.id) FROM user JOIN damage_report ON damage_report.user_id = user.id GROUP BY user.id, user.username;",
+    "ordered": false,
+    "subject": "Hvem tager skaderne?",
+    "featureTitle": "Skadesbehandlere",
+    "feature": "en funktion, der viser brugernavn og antal skaderapporter for hver medarbejder, der har lavet mindst én",
+    "use": [
+      {
+        "table": "user",
+        "columns": [
+          "username",
+          "id"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "user_id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "hr"
+    ]
+  },
+  {
+    "id": "call-5-11",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Agenten skulle bo i en bestemt by. Vis by og antal kunder i hver by.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "columns": "city, total_count",
+    "solution": "SELECT zip_code.city, COUNT(customer.id) FROM customer JOIN zip_code ON customer.zip_code_id = zip_code.id GROUP BY zip_code.id, zip_code.city;",
+    "ordered": false,
+    "subject": "Kunder pr. by",
+    "featureTitle": "Kunder pr. by",
+    "feature": "en funktion, der viser by og antal kunder i hver by",
+    "use": [
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "zip_code_id"
+        ]
+      },
+      {
+        "table": "zip_code",
+        "columns": [
+          "zip_code",
+          "city",
+          "id"
+        ]
+      }
+    ],
+    "depts": [
+      "marketing",
+      "salg",
+      "ledelse"
+    ]
+  },
+  {
+    "id": "call-5-12",
+    "difficultyId": 2,
+    "source": "call",
+    "prompt": "Nogle biler er kommet tilbage uden at blive tjekket. Vis kontrakt-id og kundens efternavn for returnerede kontrakter uden skaderapport.",
+    "tables": [
+      "contract",
+      "customer",
+      "damage_report"
+    ],
+    "columns": "id, last_name",
+    "solution": "SELECT contract.id, customer.last_name FROM contract JOIN customer ON contract.customer_id = customer.id LEFT JOIN damage_report ON damage_report.contract_id = contract.id WHERE contract.car_return_date IS NOT NULL AND damage_report.id IS NULL;",
+    "ordered": false,
+    "subject": "Biler uden skaderapport",
+    "featureTitle": "Uden skadestjek",
+    "feature": "en funktion, der viser kontrakt-id og kundens efternavn for returnerede kontrakter uden skaderapport",
+    "use": [
+      {
+        "table": "contract",
+        "columns": [
+          "id",
+          "customer_id",
+          "car_return_date"
+        ]
+      },
+      {
+        "table": "customer",
+        "columns": [
+          "id",
+          "last_name"
+        ]
+      },
+      {
+        "table": "damage_report",
+        "columns": [
+          "id",
+          "contract_id"
+        ]
+      }
+    ],
+    "depts": [
+      "vaerksted",
+      "kundeservice"
+    ]
+  },
+  {
+    "id": "call-5-13",
+    "difficultyId": 2,
+    "source": "rescue",
+    "prompt": "Bestyrelsen har fyret dig, allerede inden du er kommet rigtigt i gang. Jeg kan skaffe dig jobbet tilbage, du skal bare lige hjælpe mig med et problem. Jeg vil købe jeres tre dyreste biler, som er ledige lige nu. Vis mærke, model og pris, dyreste først. Løser du det, er du genansat, og du kan spille videre.",
+    "tables": [
+      "car",
+      "car_status_log"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT car.brand, car.model, car.base_price FROM car JOIN car_status_log ON car_status_log.car_id = car.id WHERE car_status_log.id = (SELECT csl.id FROM car_status_log csl WHERE csl.car_id = car.id ORDER BY csl.changed_at DESC, csl.id DESC LIMIT 1) AND car_status_log.status = 'AVAILABLE' ORDER BY car.base_price DESC LIMIT 3;",
+    "ordered": true
+  },
+  {
+    "id": "rescue-01",
+    "difficultyId": 0,
+    "source": "rescue",
+    "prompt": "Jeg kan se, at firmaet er ved at gå fallit. Jeg har en investor, der vil hjælpe, men han vil vide, hvor mange kontrakter vi har i alt. Vis antallet.",
+    "tables": [
+      "contract"
+    ],
+    "columns": "total_count",
+    "solution": "SELECT COUNT(*) FROM contract;",
+    "ordered": false
+  },
+  {
+    "id": "rescue-02",
+    "difficultyId": 0,
+    "source": "rescue",
+    "prompt": "Firmaet er tæt på fallit, men jeg kender en investor. Han vil se, hvem der arbejder hos os. Vis username på alle aktive brugere.",
+    "tables": [
+      "user"
+    ],
+    "columns": "username",
+    "solution": "SELECT username FROM user WHERE active = TRUE;",
+    "ordered": false
+  },
+  {
+    "id": "rescue-03",
+    "difficultyId": 0,
+    "source": "rescue",
+    "prompt": "Rolig, jeg prøver at redde firmaet. Investoren vil se vores elbiler. Vis mærke og model på alle biler uden CO2-udledning.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model",
+    "solution": "SELECT brand, model FROM car WHERE co2_emission = 0;",
+    "ordered": false
+  },
+  {
+    "id": "rescue-04",
+    "difficultyId": 2,
+    "source": "rescue",
+    "prompt": "Bestyrelsen har fyret dig, fordi firmaet har tabt for mange penge. Jeg kan få dig genansat, hvis du hjælper mig. Jeg vil købe nye biler, der kun er lidt brugt. Vis mærke, model og kilometertal for biler fra 2023 eller nyere, der har kørt under 30.000 km, laveste kilometertal først.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, mileage",
+    "solution": "SELECT brand, model, mileage FROM car WHERE year >= 2023 AND mileage < 30000 ORDER BY mileage;",
+    "ordered": true
+  },
+  {
+    "id": "trainer-01",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Alle kunder",
+    "prompt": "Vis alle kolonner for alle kunder.",
+    "tables": [
+      "customer"
+    ],
+    "solution": "SELECT * FROM customer;",
+    "ordered": false,
+    "hint": "SELECT * henter alle kolonner."
+  },
+  {
+    "id": "trainer-02",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Navn og email",
+    "prompt": "Vis first_name, last_name og email for alle kunder.",
+    "tables": [
+      "customer"
+    ],
+    "solution": "SELECT first_name, last_name, email FROM customer;",
+    "ordered": false,
+    "hint": "List kolonnerne efter SELECT, adskilt med komma."
+  },
+  {
+    "id": "trainer-03",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Elbiler",
+    "prompt": "Vis brand, model og license_plate for biler uden CO₂-udledning.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT brand, model, license_plate FROM car WHERE co2_emission = 0;",
+    "ordered": false,
+    "hint": "Elbiler har co2_emission = 0."
+  },
+  {
+    "id": "trainer-04",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Dyre biler",
+    "prompt": "Vis brand, model og base_price for biler med en grundpris over 300.000 kr. Dyreste først.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT brand, model, base_price FROM car WHERE base_price > 300000 ORDER BY base_price DESC;",
+    "ordered": true,
+    "hint": "WHERE base_price > 300000 og ORDER BY … DESC."
+  },
+  {
+    "id": "trainer-05",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "København",
+    "prompt": "Vis zip_code og city for alle postnumre, hvor byen starter med \"København\".",
+    "tables": [
+      "zip_code"
+    ],
+    "solution": "SELECT zip_code, city FROM zip_code WHERE city LIKE 'København%';",
+    "ordered": false,
+    "hint": "LIKE 'København%' – % betyder hvad som helst."
+  },
+  {
+    "id": "trainer-06",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Bestemte roller",
+    "prompt": "Vis username og role for brugere med rollen ADMIN eller DATA_REGISTRATION.",
+    "tables": [
+      "user"
+    ],
+    "solution": "SELECT username, role FROM user WHERE role IN ('ADMIN', 'DATA_REGISTRATION');",
+    "ordered": false,
+    "hint": "IN (…, …) er kortere end to OR."
+  },
+  {
+    "id": "trainer-07",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Lange kontrakter",
+    "prompt": "Vis id, period og monthly_price for kontrakter på 6 eller 12 måneder med en månedspris mellem 2.000 og 4.000 kr.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT id, period, monthly_price FROM contract WHERE period IN (6, 12) AND monthly_price BETWEEN 2000 AND 4000;",
+    "ordered": false,
+    "hint": "Kombinér IN og BETWEEN … AND … med AND."
+  },
+  {
+    "id": "trainer-08",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Aktive kontrakter",
+    "prompt": "Vis id, car_id og start_date for kontrakter, der hverken er returneret eller annulleret.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT id, car_id, start_date FROM contract WHERE car_return_date IS NULL AND canceled_at IS NULL;",
+    "ordered": false,
+    "hint": "Tjek for NULL med IS NULL, ikke = NULL."
+  },
+  {
+    "id": "trainer-09",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Top 3 nyeste",
+    "prompt": "Vis brand, model, year og mileage for de 3 nyeste biler. Ved samme årgang kommer laveste kilometertal først.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT brand, model, year, mileage FROM car ORDER BY year DESC, mileage ASC LIMIT 3;",
+    "ordered": true,
+    "hint": "Sortér på to kolonner og brug LIMIT 3."
+  },
+  {
+    "id": "trainer-10",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Antal biler",
+    "prompt": "Hvor mange biler er der i alt?",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT COUNT(*) FROM car;",
+    "ordered": false,
+    "hint": "COUNT(*) tæller rækker."
+  },
+  {
+    "id": "trainer-11",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Min og max km",
+    "prompt": "Vis det laveste og det højeste kilometertal blandt bilerne.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT MIN(mileage), MAX(mileage) FROM car;",
+    "ordered": false,
+    "hint": "MIN() og MAX() i samme SELECT."
+  },
+  {
+    "id": "trainer-12",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Biler pr. årgang",
+    "prompt": "Vis year og antal biler for hver årgang, sorteret efter årgang.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT year, COUNT(*) FROM car GROUP BY year ORDER BY year;",
+    "ordered": true,
+    "hint": "GROUP BY year laver én række pr. årgang."
+  },
+  {
+    "id": "trainer-13",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Samlet månedspris",
+    "prompt": "Hvad er summen af monthly_price for alle kontrakter, der ikke er annulleret?",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT SUM(monthly_price) FROM contract WHERE canceled_at IS NULL;",
+    "ordered": false,
+    "hint": "SUM() med en WHERE på canceled_at."
+  },
+  {
+    "id": "trainer-14",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Kontrakter pr. periode",
+    "prompt": "Vis for hver period: antal kontrakter og gennemsnitlig månedspris afrundet til 2 decimaler. Sortér efter periode.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT period, COUNT(*), ROUND(AVG(monthly_price), 2) FROM contract GROUP BY period ORDER BY period;",
+    "ordered": true,
+    "hint": "ROUND(AVG(monthly_price), 2)."
+  },
+  {
+    "id": "trainer-15",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Kunder med flere kontrakter",
+    "prompt": "Vis customer_id og antal kontrakter for kunder med mere end én kontrakt.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT customer_id, COUNT(*) FROM contract GROUP BY customer_id HAVING COUNT(*) > 1;",
+    "ordered": false,
+    "hint": "Filtrér grupper med HAVING – WHERE virker før grupperingen."
+  },
+  {
+    "id": "trainer-16",
+    "difficultyId": 0,
+    "source": "trainer",
+    "title": "Aktive brugere pr. rolle",
+    "prompt": "Vis role og antal aktive brugere for hver rolle, sorteret efter rolle.",
+    "tables": [
+      "user"
+    ],
+    "solution": "SELECT role, COUNT(*) FROM user WHERE active = TRUE GROUP BY role ORDER BY role;",
+    "ordered": true,
+    "hint": "WHERE active = TRUE før GROUP BY."
+  },
+  {
+    "id": "trainer-17",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Kunder med by",
+    "prompt": "Vis first_name, last_name og city for alle kunder.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "solution": "SELECT customer.first_name, customer.last_name, zip_code.city FROM customer JOIN zip_code ON customer.zip_code_id = zip_code.id;",
+    "ordered": false,
+    "hint": "JOIN zip_code ON customer.zip_code_id = zip_code.id."
+  },
+  {
+    "id": "trainer-18",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Lokationer med adresse",
+    "prompt": "Vis lokationens name, street_address, zip_code og city.",
+    "tables": [
+      "location",
+      "zip_code"
+    ],
+    "solution": "SELECT location.name, location.street_address, zip_code.zip_code, zip_code.city FROM location JOIN zip_code ON location.zip_code_id = zip_code.id;",
+    "ordered": false,
+    "hint": "Samme mønster som kunder: FK zip_code_id."
+  },
+  {
+    "id": "trainer-19",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Kontraktoversigt",
+    "prompt": "Vis kontraktens id, kundens fulde navn i én kolonne (fx \"Bjørn Programmering\"), bilens license_plate og start_date. Sortér efter kontrakt-id.",
+    "tables": [
+      "contract",
+      "customer",
+      "car"
+    ],
+    "solution": "SELECT contract.id, CONCAT(customer.first_name, ' ', customer.last_name) AS customer_name, car.license_plate, contract.start_date FROM contract JOIN customer ON contract.customer_id = customer.id JOIN car ON contract.car_id = car.id ORDER BY contract.id;",
+    "ordered": true,
+    "hint": "To JOINs. Navnet: CONCAT(customer.first_name, ' ', customer.last_name)."
+  },
+  {
+    "id": "trainer-20",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Hvem oprettede kontrakten",
+    "prompt": "Vis kontraktens id og username på brugeren, der oprettede den.",
+    "tables": [
+      "contract",
+      "user"
+    ],
+    "solution": "SELECT contract.id, user.username FROM contract JOIN user ON contract.user_id = user.id;",
+    "ordered": false,
+    "hint": "contract.user_id peger på user.id."
+  },
+  {
+    "id": "trainer-21",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Skader og biler",
+    "prompt": "Vis hver skades description, repair_cost og nummerpladen på bilen, den skete på.",
+    "tables": [
+      "damage",
+      "damage_report",
+      "contract",
+      "car"
+    ],
+    "solution": "SELECT damage.description, damage.repair_cost, car.license_plate FROM damage JOIN damage_report ON damage.damage_report_id = damage_report.id JOIN contract ON damage_report.contract_id = contract.id JOIN car ON contract.car_id = car.id;",
+    "ordered": false,
+    "hint": "Følg nøglerne: damage → damage_report → contract → car. Tre JOINs."
+  },
+  {
+    "id": "trainer-22",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Pris pr. skaderapport",
+    "prompt": "Vis skaderapportens id, contract_id og den samlede reparationspris.",
+    "tables": [
+      "damage_report",
+      "damage"
+    ],
+    "solution": "SELECT damage_report.id, damage_report.contract_id, SUM(damage.repair_cost) FROM damage_report JOIN damage ON damage.damage_report_id = damage_report.id GROUP BY damage_report.id, damage_report.contract_id;",
+    "ordered": false,
+    "hint": "JOIN og derefter GROUP BY damage_report.id med SUM()."
+  },
+  {
+    "id": "trainer-23",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Kunder uden kontrakt",
+    "prompt": "Vis first_name og last_name for kunder, der aldrig har haft en kontrakt.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "solution": "SELECT customer.first_name, customer.last_name FROM customer LEFT JOIN contract ON contract.customer_id = customer.id WHERE contract.id IS NULL;",
+    "ordered": false,
+    "hint": "LEFT JOIN beholder alle kunder. Uden match er contract.id NULL."
+  },
+  {
+    "id": "trainer-24",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Kontrakter pr. kunde",
+    "prompt": "Vis first_name, last_name og antal kontrakter for alle kunder – også dem med 0. Sortér efter kunde-id.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "solution": "SELECT customer.first_name, customer.last_name, COUNT(contract.id) FROM customer LEFT JOIN contract ON contract.customer_id = customer.id GROUP BY customer.id, customer.first_name, customer.last_name ORDER BY customer.id;",
+    "ordered": true,
+    "hint": "COUNT(contract.id) tæller ikke NULL – COUNT(*) ville give 1 til kunder uden kontrakt."
+  },
+  {
+    "id": "trainer-25",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Biler uden kontrakt",
+    "prompt": "Vis license_plate, brand og model for biler, der aldrig har været på en kontrakt.",
+    "tables": [
+      "car",
+      "contract"
+    ],
+    "solution": "SELECT car.license_plate, car.brand, car.model FROM car LEFT JOIN contract ON contract.car_id = car.id WHERE contract.id IS NULL;",
+    "ordered": false,
+    "hint": "Samme mønster som kunder uden kontrakt."
+  },
+  {
+    "id": "trainer-26",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Returneret uden skaderapport",
+    "prompt": "Vis id og car_return_date for returnerede kontrakter, der ikke har en skaderapport.",
+    "tables": [
+      "contract",
+      "damage_report"
+    ],
+    "solution": "SELECT contract.id, contract.car_return_date FROM contract LEFT JOIN damage_report ON damage_report.contract_id = contract.id WHERE contract.car_return_date IS NOT NULL AND damage_report.id IS NULL;",
+    "ordered": false,
+    "hint": "LEFT JOIN damage_report og to betingelser i WHERE."
+  },
+  {
+    "id": "trainer-27",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Status for én bil",
+    "prompt": "Hvad er den nuværende status for bil 3? Den nyeste række i car_status_log er den gældende.",
+    "tables": [
+      "car_status_log"
+    ],
+    "solution": "SELECT status FROM car_status_log WHERE car_id = 3 ORDER BY changed_at DESC, id DESC LIMIT 1;",
+    "ordered": false,
+    "hint": "Som CarRepo.findCurrentStatus: ORDER BY changed_at DESC, id DESC LIMIT 1."
+  },
+  {
+    "id": "trainer-28",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Statushistorik",
+    "prompt": "Vis changed_at og status for bil 1 i kronologisk rækkefølge.",
+    "tables": [
+      "car_status_log"
+    ],
+    "solution": "SELECT changed_at, status FROM car_status_log WHERE car_id = 1 ORDER BY changed_at, id;",
+    "ordered": true,
+    "hint": "WHERE car_id = 1, ORDER BY changed_at."
+  },
+  {
+    "id": "trainer-29",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Alle biler med status",
+    "prompt": "Vis id, license_plate og nuværende status for alle biler, sorteret efter id.",
+    "tables": [
+      "car",
+      "car_status_log"
+    ],
+    "solution": "SELECT car.id, car.license_plate, (SELECT status FROM car_status_log WHERE car_status_log.car_id = car.id ORDER BY changed_at DESC, id DESC LIMIT 1) AS status FROM car ORDER BY car.id;",
+    "ordered": true,
+    "hint": "En korreleret subquery i SELECT – som CarRepo.findAllCars. Subqueryen bruger car.id fra den ydre forespørgsel."
+  },
+  {
+    "id": "trainer-30",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Ledige biler",
+    "prompt": "Vis license_plate, brand og model for biler, hvis nuværende status er AVAILABLE.",
+    "tables": [
+      "car",
+      "car_status_log"
+    ],
+    "solution": "SELECT car.license_plate, car.brand, car.model FROM car JOIN car_status_log AS current_status ON current_status.car_id = car.id WHERE current_status.status = 'AVAILABLE' AND current_status.id = (SELECT status_history.id FROM car_status_log AS status_history WHERE status_history.car_id = car.id ORDER BY status_history.changed_at DESC, status_history.id DESC LIMIT 1);",
+    "ordered": false,
+    "hint": "Pas på: en bil har mange log-rækker. Kun den nyeste tæller – se CarRepo.findCarsByStatus."
+  },
+  {
+    "id": "trainer-31",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Biler pr. status",
+    "prompt": "Vis hver nuværende status og hvor mange biler der har den. Sortér efter status.",
+    "tables": [
+      "car",
+      "car_status_log"
+    ],
+    "solution": "SELECT status, COUNT(*) FROM (SELECT (SELECT status FROM car_status_log WHERE car_status_log.car_id = car.id ORDER BY changed_at DESC, id DESC LIMIT 1) AS status FROM car) AS current_status GROUP BY status ORDER BY status;",
+    "ordered": true,
+    "hint": "Brug forespørgslen fra \"Alle biler med status\" som en afledt tabel i FROM og GROUP BY på den."
+  },
+  {
+    "id": "trainer-32",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Over gennemsnittet",
+    "prompt": "Vis brand, model og base_price for biler, der er dyrere end gennemsnittet.",
+    "tables": [
+      "car"
+    ],
+    "solution": "SELECT brand, model, base_price FROM car WHERE base_price > (SELECT AVG(base_price) FROM car);",
+    "ordered": false,
+    "hint": "En subquery i WHERE: (SELECT AVG(base_price) FROM car)."
+  },
+  {
+    "id": "trainer-33",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Dyreste skade",
+    "prompt": "Vis description og repair_cost for den dyreste skade.",
+    "tables": [
+      "damage"
+    ],
+    "solution": "SELECT description, repair_cost FROM damage WHERE repair_cost = (SELECT MAX(repair_cost) FROM damage);",
+    "ordered": false,
+    "hint": "WHERE repair_cost = (SELECT MAX(…) …). ORDER BY + LIMIT 1 virker også."
+  },
+  {
+    "id": "trainer-34",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "KPI: månedlig indtægt",
+    "prompt": "Hvad er den samlede månedlige indtægt fra kontrakter, der er i gang den 2026-12-10? (startet, ikke returneret, ikke annulleret)",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT SUM(monthly_price) FROM contract WHERE start_date <= '2026-12-10' AND car_return_date IS NULL AND canceled_at IS NULL;",
+    "ordered": false,
+    "hint": "Tre betingelser. Datoer kan sammenlignes som tekst: start_date ."
+  },
+  {
+    "id": "trainer-35",
+    "difficultyId": 1,
+    "source": "trainer",
+    "title": "Slutdato",
+    "prompt": "Vis id, start_date og kontraktens slutdato (start + period måneder) for alle kontrakter, sorteret efter id.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "SELECT id, start_date, DATE_ADD(start_date, INTERVAL period MONTH) AS end_date FROM contract ORDER BY id;",
+    "ordered": true,
+    "hint": "MySQL: DATE_ADD(start_date, INTERVAL period MONTH)."
+  },
+  {
+    "id": "trainer-36",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Opret kunde",
+    "prompt": "Opret kunden Freja Holm, freja@example.com, telefon +4588990011, Jagtvej 1, 2200 København N.",
+    "tables": [
+      "customer",
+      "zip_code"
+    ],
+    "solution": "INSERT INTO customer (first_name, last_name, email, phone_number, street_address, zip_code_id) VALUES ('Freja', 'Holm', 'freja@example.com', '+4588990011', 'Jagtvej 1', 1);",
+    "ordered": false,
+    "hint": "Find id for postnummer 2200 i zip_code først – eller brug en subquery: (SELECT id FROM zip_code WHERE zip_code = '2200').",
+    "check": "SELECT first_name, last_name, email, phone_number, street_address, zip_code_id FROM customer WHERE email = 'freja@example.com';"
+  },
+  {
+    "id": "trainer-37",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Log ny status",
+    "prompt": "Bil 10 sendes til reparation. Registrér status UNDER_REPAIR for bilen.",
+    "tables": [
+      "car_status_log"
+    ],
+    "solution": "INSERT INTO car_status_log (car_id, status) VALUES (10, 'UNDER_REPAIR');",
+    "ordered": false,
+    "hint": "INSERT en ny række – opdatér ikke den gamle. changed_at har DEFAULT CURRENT_TIMESTAMP.",
+    "check": "SELECT status FROM car_status_log WHERE car_id = 10 ORDER BY changed_at DESC, id DESC LIMIT 1;"
+  },
+  {
+    "id": "trainer-38",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Returnér bil",
+    "prompt": "Kontrakt 2 returneres 2026-12-10 med 24100 km på bilen. Opdatér kontrakten.",
+    "tables": [
+      "contract"
+    ],
+    "solution": "UPDATE contract SET car_return_date = '2026-12-10', return_mileage = 24100 WHERE id = 2;",
+    "ordered": false,
+    "hint": "UPDATE contract SET a = …, b = … WHERE id = 2. Glem ikke WHERE!",
+    "check": "SELECT id, car_return_date, return_mileage FROM contract ORDER BY id;"
+  },
+  {
+    "id": "trainer-39",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Afslut skaderapport",
+    "prompt": "Markér skaderapport 97 som færdig.",
+    "tables": [
+      "damage_report"
+    ],
+    "solution": "UPDATE damage_report SET finished = TRUE WHERE id = 97;",
+    "ordered": false,
+    "hint": "Som DamageRepo: SET finished = TRUE.",
+    "check": "SELECT id, finished FROM damage_report ORDER BY id;"
+  },
+  {
+    "id": "trainer-40",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Deaktivér bruger",
+    "prompt": "Deaktivér brugeren med username \"gustav\".",
+    "tables": [
+      "user"
+    ],
+    "solution": "UPDATE user SET active = FALSE WHERE username = 'gustav';",
+    "ordered": false,
+    "hint": "Brugere slettes ikke – active sættes til FALSE.",
+    "check": "SELECT username, active FROM user ORDER BY id;"
+  },
+  {
+    "id": "trainer-41",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Slet skade",
+    "prompt": "Skaden \"Plet på bagsæde\" var en fejlregistrering. Slet den.",
+    "tables": [
+      "damage"
+    ],
+    "solution": "DELETE FROM damage WHERE description = 'Plet på bagsæde';",
+    "ordered": false,
+    "hint": "DELETE FROM damage WHERE ….",
+    "check": "SELECT id, description FROM damage ORDER BY id;"
+  },
+  {
+    "id": "trainer-42",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Slet kunde",
+    "prompt": "Slet kunde 23. (Prøv også kunde 1 og se, hvorfor det fejler.)",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "solution": "DELETE FROM customer WHERE id = 23;",
+    "ordered": false,
+    "hint": "Kunde 1 har kontrakter. FK fk_contract_customer_id forhindrer, at kontrakterne mister deres kunde.",
+    "check": "SELECT id FROM customer ORDER BY id;"
+  },
+  {
+    "id": "trainer-43",
+    "difficultyId": 2,
+    "source": "trainer",
+    "title": "Opret kontrakt",
+    "prompt": "Kunde 7 lejer bil 1 fra lokation 1 i 3 måneder fra 2027-01-01 til 2100 kr. om måneden. Bruger 4 opretter den. Opret kontrakten og sæt bilen til RENTED – to sætninger.",
+    "tables": [
+      "contract",
+      "car_status_log"
+    ],
+    "solution": "INSERT INTO contract (customer_id, car_id, location_id, user_id, start_date, period, monthly_price) VALUES (7, 1, 1, 4, '2027-01-01', 3, 2100.00);\nINSERT INTO car_status_log (car_id, status) VALUES (1, 'RENTED');",
+    "ordered": false,
+    "hint": "Samme som ContractRepo + statuslog. Adskil sætningerne med semikolon.",
+    "check": "SELECT (SELECT COUNT(*) FROM contract WHERE customer_id = 7 AND car_id = 1 AND location_id = 1 AND user_id = 4 AND start_date = '2027-01-01' AND period = 3 AND monthly_price = 2100) AS contract_ok, (SELECT status FROM car_status_log WHERE car_id = 1 ORDER BY changed_at DESC, id DESC LIMIT 1) AS status;"
+  },
+  {
+    "id": "investor-01",
+    "difficultyId": 0,
+    "source": "investor",
+    "prompt": "Vi overvejer at skyde penge i jeres firma. Først vil vi se flåden. Vis mærke, model og pris på alle biler, dyreste først.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, model, base_price",
+    "solution": "SELECT brand, model, base_price FROM car ORDER BY base_price DESC;",
+    "ordered": true
+  },
+  {
+    "id": "investor-02",
+    "difficultyId": 0,
+    "source": "investor",
+    "prompt": "Hvor mange kunder har I egentlig? Vis antallet.",
+    "tables": [
+      "customer"
+    ],
+    "columns": "total_count",
+    "solution": "SELECT COUNT(*) FROM customer;",
+    "ordered": false
+  },
+  {
+    "id": "investor-03",
+    "difficultyId": 1,
+    "source": "investor",
+    "prompt": "Hvad tjener I hver måned? Vis summen af månedsprisen for alle kontrakter, der hverken er annulleret eller afleveret.",
+    "tables": [
+      "contract"
+    ],
+    "columns": "sum",
+    "solution": "SELECT SUM(monthly_price) FROM contract WHERE canceled_at IS NULL AND car_return_date IS NULL;",
+    "ordered": false
+  },
+  {
+    "id": "investor-04",
+    "difficultyId": 1,
+    "source": "investor",
+    "prompt": "Vi vil se, hvor mange biler I har af hvert mærke. Vis mærke og antal.",
+    "tables": [
+      "car"
+    ],
+    "columns": "brand, total_count",
+    "solution": "SELECT brand, COUNT(*) FROM car GROUP BY brand;",
+    "ordered": false
+  },
+  {
+    "id": "investor-05",
+    "difficultyId": 1,
+    "source": "investor",
+    "prompt": "Hvem er jeres bedste kunder? Vis fornavn, efternavn og antal kontrakter for hver kunde, der har en kontrakt.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "columns": "first_name, last_name, total_count",
+    "solution": "SELECT c.first_name, c.last_name, COUNT(*) FROM customer c JOIN contract k ON k.customer_id = c.id GROUP BY c.id, c.first_name, c.last_name;",
+    "ordered": false
+  },
+  {
+    "id": "investor-06",
+    "difficultyId": 2,
+    "source": "investor",
+    "prompt": "Vi investerer kun, hvis I har storkunder. Vis fornavn, efternavn og samlet månedspris for kunder, hvis kontrakter tilsammen koster over 6.000 kr om måneden.",
+    "tables": [
+      "customer",
+      "contract"
+    ],
+    "columns": "first_name, last_name, total",
+    "solution": "SELECT c.first_name, c.last_name, SUM(k.monthly_price) FROM customer c JOIN contract k ON k.customer_id = c.id GROUP BY c.id, c.first_name, c.last_name HAVING SUM(k.monthly_price) > 6000;",
+    "ordered": false
+  },
+  {
+    "id": "crash-sql-1",
+    "difficultyId": 2,
+    "source": "crash",
+    "prompt": "AI'ens rapporter er opdigtede, og Wall Street kræver rigtige tal NU: Vis den samlede månedspris pr. lokation (lokationens navn og summen) for alle kontrakter, der ikke er annulleret. Højeste først.",
+    "tables": [
+      "contract",
+      "location"
+    ],
+    "columns": "name, sum",
+    "solution": "SELECT l.name, SUM(k.monthly_price) AS total FROM contract k JOIN location l ON l.id = k.location_id WHERE k.canceled_at IS NULL GROUP BY l.id, l.name ORDER BY total DESC;",
+    "ordered": true
+  },
+  {
+    "id": "crash-sql-2",
+    "difficultyId": 2,
+    "source": "crash",
+    "prompt": "AI'en påstår, at skaderne kostede 0 kr. Aktionærerne vil se de rigtige tal: Vis mærke og model på hver bil, der har haft skader, og den samlede reparationspris. Dyreste først.",
+    "tables": [
+      "car",
+      "contract",
+      "damage_report",
+      "damage"
+    ],
+    "columns": "brand, model, total",
+    "solution": "SELECT car.brand, car.model, SUM(d.repair_cost) AS total FROM car JOIN contract k ON k.car_id = car.id JOIN damage_report r ON r.contract_id = k.id JOIN damage d ON d.damage_report_id = r.id GROUP BY car.id, car.brand, car.model ORDER BY total DESC;",
+    "ordered": true
+  }
+]
