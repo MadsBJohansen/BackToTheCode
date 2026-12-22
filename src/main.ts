@@ -14,7 +14,7 @@ import { Staff } from './model/Staff';
 import type { Role } from './model/Role';
 import { LocalSaveStore, fromSave, toSave, type SaveGame } from './storage/SaveStore';
 import { newSeed, seededRandom } from './core/random';
-import { menuPage, type MenuPage } from './ui/menu';
+import { langButtons, menuPage, type MenuPage } from './ui/menu';
 import level1 from './assets/level1.jpg';
 import level2 from './assets/level2.jpg';
 import level3 from './assets/level3.jpg';
@@ -94,6 +94,7 @@ function title(page: MenuPage = 'main', confirmDelete?: string, loginError = fal
   const st = freshStage(LEVEL_ART[1].glass);
   st.innerHTML = `<img class="bg" src="${LEVEL_ART[1].background}" alt="">
     <section class="glass zoom title" aria-label="${L('Computerskærm', 'Computer screen')}"><div id="screen">${menuPage(page, saves.list(), repo.levels(), trainMode, confirmDelete, loginError)}</div></section>
+    <div class="langs" role="group" aria-label="Sprog / Language">${langButtons('data-lang', true)}</div>
     <div class="ticker"><span class="tag">${L('AVIS', 'NEWS')}</span><span>${esc(LEVEL_ART[1].news)}</span></div>`;
   st.onclick = e => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button');

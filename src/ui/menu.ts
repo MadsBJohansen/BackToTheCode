@@ -15,8 +15,8 @@ const modeButtons = (act: string, chosen?: Mode) => (Object.keys(MODES) as Mode[
   `<button class="big mode ${m === chosen ? 'chosen' : ''}" data-${act}="${m}">${MODES[m].name}</button>`).join('');
 
 /** Dansk / English; det valgte sprog er grønt */
-export const langButtons = (attr: string) => (Object.keys(LANGS) as Lang[]).map(l =>
-  `<button ${attr}="${l}" lang="${l}" class="${l === lang ? 'ok' : ''}" aria-pressed="${l === lang}">${LANGS[l]}</button>`).join(' ');
+export const langButtons = (attr: string, short = false) => (Object.keys(LANGS) as Lang[]).map(l =>
+  `<button ${attr}="${l}" lang="${l}" class="${l === lang ? 'ok' : ''}" aria-pressed="${l === lang}" aria-label="${LANGS[l]}">${short ? l.toUpperCase() : LANGS[l]}</button>`).join(' ');
 
 export function menuPage(page: MenuPage, saves: SaveGame[], levels: LevelConfig[], trainMode: Mode, confirmDelete?: string, loginError = false): string {
   const head = (path: string) => `<div class="dim">C:\\BILABONNEMENT&gt; ${path}<span class="blink">_</span></div>`;
@@ -32,7 +32,6 @@ THE CODE</pre>
           <button class="big" data-menu="new">${L('NYT SPIL', 'NEW GAME')}</button>
           <button class="big" data-menu="load">${L('INDLÆS SPIL', 'LOAD GAME')}<small>${saves.length ? L(`${saves.length} gemte spil`, `${saves.length} saved ${saves.length === 1 ? 'game' : 'games'}`) : L('Ingen gemte spil endnu', 'No saved games yet')}</small></button>
           <div class="menu2"><button data-menu="story">${L('HISTORIEN', 'THE STORY')}</button><button data-menu="login">${L('TRÆNING', 'TRAINING')}</button></div>
-          <div class="menu2" role="group" aria-label="Sprog / Language">${langButtons('data-lang')}</div>
         </div>`;
     }
     case 'new':

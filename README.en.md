@@ -21,7 +21,7 @@ npm run build    # builds the whole game into one file: dist/index.html
 
 `dist/index.html` can be opened directly in a browser without a server.
 
-The game starts in Danish: click **English** in the menu.
+The game starts in Danish: click **EN** in the top right corner of the menu.
 
 Training (start directly in a level or in the AI crash) requires the password `gruppe4`. With `npm run dev` you can also add `?level=3` or `#crash` to the address.
 
@@ -38,7 +38,7 @@ A/B/C or 1/2/3 on the keyboard chooses an answer. Ctrl+Enter (Cmd+Enter on a Mac
 
 ## Language
 
-Choose **Dansk** or **English** in the menu or under SETTINGS. If you switch in the middle of a level, the game is saved, and you continue from the same place in the new language. The choice is remembered in the browser.
+Switch between **DA** and **EN** in the top right corner of the menu, or choose the language under SETTINGS in the game. If you switch in the middle of a level, the game is saved, and you continue from the same place in the new language. The choice is remembered in the browser.
 
 - Text in the code is written as `L('dansk', 'english')` (`src/i18n.ts`).
 - Tasks, mails and newspapers are in `src/data/*.json` in Danish and in `src/data/en/*.json` in English. The files have the same structure, ids and solutions.

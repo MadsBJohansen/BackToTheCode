@@ -248,7 +248,10 @@ table.res { border-collapse: collapse; font-size: .85em; margin: 6px 0; }
 .col.right { transform: scale(var(--ui, 1)); transform-origin: top right; }
 .dialog.settings h2 { font-size: 22px; margin: 14px 0 4px; }
 .dialog.settings p { margin: 8px 0; }
-.dialog.settings button.ok, .menu2 button.ok { background: var(--amber); color: #000; }
+.langs { position: absolute; top: 12px; right: 16px; display: flex; background: #0b140be6; border: 2px solid var(--g); }
+.langs button { border: 0; background: transparent; color: var(--g); font-size: 20px; padding: 2px 12px; }
+.langs button + button { border-left: 2px solid var(--g); }
+.dialog.settings button.ok, .langs button.ok { background: var(--amber); color: #000; }
 
 .topbtns .teambtn { color: var(--g); border-color: var(--g); }
 .topbtns .teambtn:hover { background: var(--g); color: #000; }
