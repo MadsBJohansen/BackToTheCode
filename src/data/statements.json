@@ -12009,7 +12009,7 @@
   "topicId": "web",
   "difficultyId": 1,
   "title": "Fokus med tastatur",
-  "question": "Designeren sletter `outline: none`-kommentaren og fjerner den grimme fokuskant. Hvem bliver sur?",
+  "question": "Designeren skriver `outline: none` og fjerner den grimme fokuskant. Hvem bliver sur?",
   "options": [
    "Dem, der bruger tastatur og nu ikke kan se, hvor de er",
    "Dem, der bruger mus og nu ikke kan se, hvad der kan klikkes på",

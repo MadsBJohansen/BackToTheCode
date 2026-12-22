@@ -1,0 +1,67 @@
+[
+ {
+  "id": 1,
+  "name": "The Garage",
+  "year": 1984,
+  "durationMinutes": 12,
+  "difficultyMix": [
+   1,
+   0,
+   0
+  ],
+  "canHire": false,
+  "sprintTasks": 6
+ },
+ {
+  "id": 2,
+  "name": "The Warehouse",
+  "year": 1987,
+  "durationMinutes": 14,
+  "difficultyMix": [
+   0.5,
+   0.5,
+   0
+  ],
+  "canHire": true,
+  "sprintTasks": 7
+ },
+ {
+  "id": 3,
+  "name": "The Office",
+  "year": 1991,
+  "durationMinutes": 16,
+  "difficultyMix": [
+   0.2,
+   0.6,
+   0.2
+  ],
+  "canHire": true,
+  "sprintTasks": 8
+ },
+ {
+  "id": 4,
+  "name": "Open Office",
+  "year": 1996,
+  "durationMinutes": 18,
+  "difficultyMix": [
+   0,
+   0.5,
+   0.5
+  ],
+  "canHire": true,
+  "sprintTasks": 9
+ },
+ {
+  "id": 5,
+  "name": "CEO · New York",
+  "year": 2000,
+  "durationMinutes": 20,
+  "difficultyMix": [
+   0,
+   0.2,
+   0.8
+  ],
+  "canHire": true,
+  "sprintTasks": 10
+ }
+]

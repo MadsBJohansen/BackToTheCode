@@ -1,6 +1,7 @@
 import { RULES } from '../config/rules';
 import type { GameContext } from '../core/GameContext';
 import type { MailSystem, InvestorMail } from './MailSystem';
+import { L } from '../i18n';
 
 /** Jannick (level 2) og Jaron (level 3) sender et tilbud på mail. Man kan tage imod det eller sige nej. */
 export class ShareholderSystem {
@@ -26,8 +27,8 @@ export class ShareholderSystem {
     m.answered = true; m.accepted = true;
     this.ctx.company.inject(m.amount);
     this.ctx.company.stakes[m.investor] = m.share;
-    this.ctx.bus.emit('result', { correct: true, title: `${m.from} investerer!`, amount: m.amount,
-      text: `${m.from} får ${Math.round(m.share * 100)} % af overskuddet hver måned resten af spillet.` });
+    this.ctx.bus.emit('result', { correct: true, title: L(`${m.from} investerer!`, `${m.from} is investing!`), amount: m.amount,
+      text: L(`${m.from} får ${Math.round(m.share * 100)} % af overskuddet hver måned resten af spillet.`, `${m.from} gets ${Math.round(m.share * 100)}% of the profit every month for the rest of the game.`) });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -35,8 +36,8 @@ export class ShareholderSystem {
     const m = this.find(id);
     if (!m) return;
     m.answered = true; m.accepted = false;
-    this.ctx.bus.emit('result', { correct: false, quiet: true, title: `${m.from} fik et nej`,
-      text: 'Tilbuddet kommer ikke igen. Du beholder hele overskuddet, men også alle udgifterne.' });
+    this.ctx.bus.emit('result', { correct: false, quiet: true, title: L(`${m.from} fik et nej`, `${m.from} got a no`),
+      text: L('Tilbuddet kommer ikke igen. Du beholder hele overskuddet, men også alle udgifterne.', `The offer won't come back. You keep all the profit, but also all the expenses.`) });
     this.ctx.bus.emit('changed', undefined);
   }
 }

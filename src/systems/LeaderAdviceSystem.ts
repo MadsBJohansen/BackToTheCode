@@ -7,6 +7,7 @@ import type { SqlTask } from '../model/tasks/SqlTask';
 import type { TeamSystem } from './TeamSystem';
 import type { ChoiceTask } from '../model/tasks/ChoiceTask';
 import { choiceAdvice, sqlAdvice, statementAdvice } from './advice';
+import { L } from '../i18n';
 
 /**
  * Spørg en leder om en opgave i hans afdeling. Én gang pr. level er gratis; spørger man igen,
@@ -70,7 +71,7 @@ export class LeaderAdviceSystem {
     this.asked.set(leader.id, n);
     if (n > RULES.askLeader.freePerLevel) {
       if (this.extra.has(leader.id)) this.extra.delete(leader.id);
-      else this.team.triggerWeakness(leader.id, RULES.askLeader.weaknessFor, `Du har allerede spurgt ${leader.name} i dette level. `);
+      else this.team.triggerWeakness(leader.id, RULES.askLeader.weaknessFor, L(`Du har allerede spurgt ${leader.name} i dette level. `, `You have already asked ${leader.name} in this level. `));
     }
     return true;
   }

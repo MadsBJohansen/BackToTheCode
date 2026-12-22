@@ -1,18 +1,19 @@
 import { MINUTE, RULES, salaryFor } from '../config/rules';
 import type { GameContext } from '../core/GameContext';
 import { LEADERS, type LeaderId } from '../model/Staff';
+import { L } from '../i18n';
 
 /** Hvad der sker med den enkelte leder, når hans svaghed slår til. `what` bruges i teksterne til spilleren. */
 /** what: hvad svagheden gør · says: lederens replik, når man spørger ham igen · thanks: hans svar på en bonus */
 export const WEAKNESS: Record<LeaderId, { title: string; what: string; says: string; thanks: string }> = {
-  mads: { title: 'Mads er stresset', what: 'Mads bliver stresset, og database-afdelingen står helt stille',
-    says: 'Shit mand, mit pulsur siger jeg er stresset!', thanks: 'Okay okay, jeg skal bare lige have én kop kaffe mere og en tur på Turning Chicken, så er jeg klar igen! Nogen der vil med?' },
-  rasmus: { title: 'Rasmus snakker for meget', what: 'Rasmus snakker for meget, så hele teamet holder snakkepause og leverer 30 % mindre',
-    says: 'Det minder mig om en sjov historie om min hund … har du fem minutter? Eller tyve?', thanks: 'Hyggeligt! Så holder jeg snakken kort … næsten.' },
-  gustav: { title: 'Gustav mister tålmodigheden', what: 'Gustav springer testene over og sender en bug i produktion. Han bliver frustreret og stopper med at arbejde',
-    says: 'Seriøst, igen?! Jeg gider ikke teste mere, jeg shipper det bare!', thanks: 'Fint. Jeg tager lige en løbetur og kommer tilbage helt skarp.' },
-  al: { title: 'aL bruger for meget AI', what: 'aL laver kringlet AI-kode, og teamet shipper halvt så mange linjer, mens den refaktoreres',
-    says: 'Yo, chill bro. Jeg prompter bare AI\'en, den fikser det.', thanks: 'Respekt, bro. Denne gang skriver jeg det selv. No cap.' },
+  mads: { title: L('Mads er stresset', 'Mads is stressed'), what: L('Mads bliver stresset, og database-afdelingen står helt stille', 'Mads gets stressed, and the database department grinds to a halt'),
+    says: L('Shit mand, mit pulsur siger jeg er stresset!', `Shit man, my heart rate monitor says I'm stressed!`), thanks: L('Okay okay, jeg skal bare lige have én kop kaffe mere og en tur på Turning Chicken, så er jeg klar igen! Nogen der vil med?', `Okay okay, I just need one more cup of coffee and a run at Turning Chicken, then I'm good to go again! Anyone want to come?`) },
+  rasmus: { title: L('Rasmus snakker for meget', 'Rasmus talks too much'), what: L('Rasmus snakker for meget, så hele teamet holder snakkepause og leverer 30 % mindre', 'Rasmus talks too much, so the whole team takes a chat break and delivers 30% less'),
+    says: L('Det minder mig om en sjov historie om min hund … har du fem minutter? Eller tyve?', 'That reminds me of a funny story about my dog … do you have five minutes? Or twenty?'), thanks: L('Hyggeligt! Så holder jeg snakken kort … næsten.', `Lovely! Then I'll keep the chat short … almost.`) },
+  gustav: { title: L('Gustav mister tålmodigheden', 'Gustav loses his patience'), what: L('Gustav springer testene over og sender en bug i produktion. Han bliver frustreret og stopper med at arbejde', 'Gustav skips the tests and ships a bug to production. He gets frustrated and stops working'),
+    says: L('Seriøst, igen?! Jeg gider ikke teste mere, jeg shipper det bare!', `Seriously, again?! I'm done testing, I'm just shipping it!`), thanks: L('Fint. Jeg tager lige en løbetur og kommer tilbage helt skarp.', `Fine. I'll go for a run and come back razor sharp.`) },
+  al: { title: L('aL bruger for meget AI', 'aL uses too much AI'), what: L('aL laver kringlet AI-kode, og teamet shipper halvt så mange linjer, mens den refaktoreres', 'aL writes convoluted AI code, and the team ships half as many lines while it is being refactored'),
+    says: L('Yo, chill bro. Jeg prompter bare AI\'en, den fikser det.', 'Yo, chill bro. I\'ll just prompt the AI, it\'ll fix it.'), thanks: L('Respekt, bro. Denne gang skriver jeg det selv. No cap.', `Respect, bro. This time I'll write it myself. No cap.`) },
 };
 
 /** Gustav er altid væk i 2 minutter, når han mister tålmodigheden; de andre så længe som anledningen siger */

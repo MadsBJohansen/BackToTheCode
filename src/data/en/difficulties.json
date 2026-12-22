@@ -1,0 +1,17 @@
+[
+ {
+  "id": 0,
+  "name": "Easy",
+  "answerSeconds": 60
+ },
+ {
+  "id": 1,
+  "name": "Medium",
+  "answerSeconds": 70
+ },
+ {
+  "id": 2,
+  "name": "Complex",
+  "answerSeconds": 80
+ }
+]

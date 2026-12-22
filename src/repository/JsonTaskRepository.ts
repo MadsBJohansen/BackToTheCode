@@ -1,15 +1,5 @@
-import departments from '../data/departments.json';
-import topics from '../data/topics.json';
-import difficulties from '../data/difficulties.json';
-import levels from '../data/levels.json';
-import statementData from '../data/statements.json';
-import sqlTaskData from '../data/sqlTasks.json';
-import hackData from '../data/hackerTasks.json';
-import fixData from '../data/fixTasks.json';
+import { crash, departments, difficulties, fixTasks, hackerTasks, levels, news, requests, sqlTasks, statements, topics } from '../data';
 import { FixTask, type FixData } from '../model/tasks/FixTask';
-import crashData from '../data/crash.json';
-import newsData from '../data/news.json';
-import requestData from '../data/requests.json';
 import type { RequestData } from '../systems/RequestSystem';
 import { ChoiceTask, type ChoiceData } from '../model/tasks/ChoiceTask';
 import { StatementTask, type StatementData } from '../model/tasks/StatementTask';
@@ -26,11 +16,11 @@ export class JsonTaskRepository implements TaskRepository {
   private readonly fixes: FixTask[];
 
   constructor() {
-    this.allStatements = (statementData as StatementData[]).map(
+    this.allStatements = (statements as StatementData[]).map(
       d => new StatementTask(d, this.difficulty(d.difficultyId), this.topic(d.topicId)));
-    this.allSqlTasks = (sqlTaskData as SqlTaskData[]).map(d => new SqlTask(d, this.difficulty(d.difficultyId)));
-    this.fixes = (fixData as FixData[]).map(d => new FixTask(d, this.difficulty(d.difficultyId), this.topic(d.topicId)));
-    this.hacks = (hackData as ChoiceData[]).map(d => new ChoiceTask(d, this.difficulty(d.difficultyId)));
+    this.allSqlTasks = (sqlTasks as SqlTaskData[]).map(d => new SqlTask(d, this.difficulty(d.difficultyId)));
+    this.fixes = (fixTasks as FixData[]).map(d => new FixTask(d, this.difficulty(d.difficultyId), this.topic(d.topicId)));
+    this.hacks = (hackerTasks as ChoiceData[]).map(d => new ChoiceTask(d, this.difficulty(d.difficultyId)));
   }
 
   departments(): Department[] { return departments; }
@@ -56,14 +46,14 @@ export class JsonTaskRepository implements TaskRepository {
   }
 
   crashSteps(): (ChoiceTask | SqlTask)[][] {
-    return (crashData.steps as (ChoiceData | { sql: string })[][]).map(variants => variants.map(v => 'sql' in v
+    return (crash.steps as (ChoiceData | { sql: string })[][]).map(variants => variants.map(v => 'sql' in v
       ? this.allSqlTasks.find(t => t.id === v.sql) ?? (() => { throw new Error(`Ukendt SQL-opgave: ${v.sql}`); })()
       : new ChoiceTask(v, this.difficulty(v.difficultyId))));
   }
 
-  requests(): RequestData { return requestData; }
+  requests(): RequestData { return requests; }
 
-  news(level: number): NewsItem[] { return (newsData as NewsItem[]).filter(n => n.level === level); }
+  news(level: number): NewsItem[] { return (news as NewsItem[]).filter(n => n.level === level); }
 
   private difficulty(id: number): Difficulty {
     const d = this.difficultyById.get(id as DifficultyId);

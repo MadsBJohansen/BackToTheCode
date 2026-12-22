@@ -1,4 +1,5 @@
-import data from '../data/requesters.json';
+import { requesters as data } from '../data';
+import { L } from '../i18n';
 
 export type RequesterKind = 'po' | 'boss' | 'normal' | 'junior';
 export interface Requester {
@@ -28,14 +29,14 @@ export function pickRequester(pool: Requester[], rng: () => number, depts?: stri
 }
 
 /** »Hej, det er Camilla fra Kundeservice. …« */
-const intro = (r: Requester) => r.kind === 'po' ? '' : r.kind === 'boss' ? `${r.name} her. `
-  : r.kind === 'junior' ? `Hej, jeg hedder ${r.name}, og jeg er ${r.title.toLowerCase()}. `
-  : `Hej, det er ${r.name} fra ${deptLabel(r.dept)}. `;
+const intro = (r: Requester) => r.kind === 'po' ? '' : r.kind === 'boss' ? L(`${r.name} her. `, `${r.name} here. `)
+  : r.kind === 'junior' ? L(`Hej, jeg hedder ${r.name}, og jeg er ${r.title.toLowerCase()}. `, `Hi, my name is ${r.name}, and I'm ${/^[aeiou]/i.test(r.title) ? 'an' : 'a'} ${r.title.toLowerCase()}. `)
+  : L(`Hej, det er ${r.name} fra ${deptLabel(r.dept)}. `, `Hi, this is ${r.name} from ${deptLabel(r.dept)}. `);
 
 /** et ønske om en SQL-funktion, som mail */
 export function sqlMailText(r: Requester, feature: string, n = 0): string {
-  if (r.kind === 'po') return `Flere afdelinger har bedt om ${feature}. Kan du tage den med i sprinten?`;
-  const body = r.kind === 'junior' ? `Kan du hjælpe mig med ${feature}? Det ville gøre mit arbejde meget lettere.` : `Kan du lave ${feature}?`;
+  if (r.kind === 'po') return L(`Flere afdelinger har bedt om ${feature}. Kan du tage den med i sprinten?`, `Several departments have asked for ${feature}. Can you include it in the sprint?`);
+  const body = r.kind === 'junior' ? L(`Kan du hjælpe mig med ${feature}? Det ville gøre mit arbejde meget lettere.`, `Can you help me with ${feature}? It would make my job much easier.`) : L(`Kan du lave ${feature}?`, `Can you make ${feature}?`);
   return `${intro(r)}${body} ${r.kind === 'junior' ? '' : closing(r, n)}`.trim();
 }
 
@@ -44,9 +45,9 @@ export const requestMailText = (r: Requester, text: string) => `${intro(r)}${tex
 
 /** en haste-opgave i telefonen */
 export function urgentCallText(r: Requester, feature: string): string {
-  const waiting = r.kind === 'po' ? 'Flere afdelinger venter på det'
-    : depts[r.dept]?.group === 'kunder' ? 'Kunderne venter i telefonen' : 'Vi kan ikke komme videre med arbejdet';
-  return `${r.kind === 'junior' ? 'Undskyld, at jeg ringer, jeg er ny her. ' : ''}Det haster! Vi mangler ${feature}. ${waiting}, så jeg har brug for din hjælp med det samme.`;
+  const waiting = r.kind === 'po' ? L('Flere afdelinger venter på det', 'Several departments are waiting for it')
+    : depts[r.dept]?.group === 'kunder' ? L('Kunderne venter i telefonen', 'The customers are waiting on the line') : L('Vi kan ikke komme videre med arbejdet', `We can't get on with our work`);
+  return `${r.kind === 'junior' ? L('Undskyld, at jeg ringer, jeg er ny her. ', `Sorry for calling, I'm new here. `) : ''}${L(`Det haster! Vi mangler ${feature}. ${waiting}, så jeg har brug for din hjælp med det samme.`, `It's urgent! We need ${feature}. ${waiting}, so I need your help right away.`)}`;
 }
 
 /** hvem der stiller et spørgsmål om systemet pr. mail: afdelinger, som emnet giver mening for */

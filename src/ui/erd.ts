@@ -1,13 +1,14 @@
 // ERD i 80'er-terminal-stil: tabeller som grønne bokse, relationer som crow's foot-streger.
 import type { ErdRelation, ErdTable, Cardinality } from '../sql/SqlRunner';
 import { esc } from './format';
+import { L } from '../i18n';
 
 /** placering i et 4×3-gitter, så relaterede tabeller ligger tæt */
 const POS: Record<string, [col: number, row: number]> = {
   customer: [1, 1], zip_code: [2, 1], location: [3, 1], contract: [2, 2], car: [3, 2], car_status_log: [4, 2],
   damage: [1, 3], damage_report: [2, 3], user: [3, 3],
 };
-const SYM: Record<Cardinality, string> = { one: 'præcis én', zeroOne: 'nul eller én', zeroMany: 'nul eller mange' };
+const SYM: Record<Cardinality, string> = { one: L('præcis én', 'exactly one'), zeroOne: L('nul eller én', 'zero or one'), zeroMany: L('nul eller mange', 'zero or many') };
 
 export function erdHtml(tables: ErdTable[], highlight: string[]): string {
   const cards = tables.map(t => {
@@ -21,8 +22,8 @@ export function erdHtml(tables: ErdTable[], highlight: string[]): string {
   const legend = (['one', 'zeroOne', 'zeroMany'] as Cardinality[]).map(k =>
     `<div><svg width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><g class="rel">${symbol({ x: 4, y: 8 }, { x: 1, y: 0 }, k)}<line x1="4" y1="8" x2="46" y2="8"/></g></svg> ${SYM[k]}</div>`).join('');
   return `<div class="erd" id="erd"><svg class="erdlines" aria-hidden="true"></svg>${cards}
-    <div class="et legend" style="grid-area:1/4"><h4>NOTATION</h4>${legend}<div class="dim">PK primærnøgle · FK fremmednøgle · UQ unik</div>
-    ${highlight.length ? '<div class="amber">Gult = tabeller i opgaven</div>' : ''}</div></div>`;
+    <div class="et legend" style="grid-area:1/4"><h4>NOTATION</h4>${legend}<div class="dim">${L('PK primærnøgle · FK fremmednøgle · UQ unik', 'PK primary key · FK foreign key · UQ unique')}</div>
+    ${highlight.length ? `<div class="amber">${L('Gult = tabeller i opgaven', 'Yellow = tables in the task')}</div>` : ''}</div></div>`;
 }
 
 /** Tegner stregerne, når boksene er lagt ud. Divideres med skalaen, fordi hele scenen er skaleret med CSS. */

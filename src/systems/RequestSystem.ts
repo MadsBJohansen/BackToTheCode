@@ -6,6 +6,7 @@ import { LEADERS } from '../model/Staff';
 import type { MailSystem, RequestMail } from './MailSystem';
 import type { TaskSystem } from './TaskSystem';
 import type { TeamSystem } from './TeamSystem';
+import { L } from '../i18n';
 
 export interface RequestText { title: string; text: string; }
 /** et ønske fra en afdeling: task er den afdeling (database, backend, frontend, analysis), opgaven hører til */
@@ -53,7 +54,7 @@ export class RequestSystem {
     if (!m || !(m.sql ? this.tasks.addSql(m.from, m.sql) : this.tasks.add(m.from, m.title, m.departmentId))) return;
     m.answered = true; m.accepted = true;
     this.stats.accepted++;
-    this.ctx.bus.emit('result', { correct: true, quiet: true, title: 'Ny task på boardet', text: `»${m.title}« fra ${m.from.split(",")[0]} er lagt i TO DO.` });
+    this.ctx.bus.emit('result', { correct: true, quiet: true, title: L('Ny task på boardet', 'New task on the board'), text: L(`»${m.title}« fra ${m.from.split(",")[0]} er lagt i TO DO.`, `"${m.title}" from ${m.from.split(",")[0]} has been added to TO DO.`) });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -67,9 +68,9 @@ export class RequestSystem {
     // en afvist leder bliver sur: hans svaghed kommer helt sikkert frem inden for 10 minutter
     const who = costs ? m.leader : undefined;
     if (who) this.ctx.clock.after(this.rng() * RULES.requests.leaderWeaknessWithin, () => {
-      if (this.ctx.staff.has(who)) this.team.triggerWeakness(who, RULES.weakness.lasts, 'Han er stadig sur over, at du afviste hans ønske. ');
+      if (this.ctx.staff.has(who)) this.team.triggerWeakness(who, RULES.weakness.lasts, L('Han er stadig sur over, at du afviste hans ønske. ', 'He is still upset that you rejected his request. '));
     });
-    this.ctx.bus.emit('result', { correct: false, quiet: true, title: 'Ønske afvist', text: `Du afviste »${m.title}« fra ${m.from}.${costs ? ' Det kostede tilfredshed hos Bilabonnement.' : ' Som projektleder kan du sige nej uden at det koster noget.'}` });
+    this.ctx.bus.emit('result', { correct: false, quiet: true, title: L('Ønske afvist', 'Request rejected'), text: `${L(`Du afviste »${m.title}« fra ${m.from}.`, `You rejected "${m.title}" from ${m.from}.`)}${costs ? L(' Det kostede tilfredshed hos Bilabonnement.', ' It cost satisfaction at Bilabonnement.') : L(' Som projektleder kan du sige nej uden at det koster noget.', ' As project manager you can say no without it costing anything.')}` });
     this.ctx.bus.emit('changed', undefined);
   }
 

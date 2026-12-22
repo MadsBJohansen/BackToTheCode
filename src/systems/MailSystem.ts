@@ -3,6 +3,7 @@ import type { GameContext } from '../core/GameContext';
 import type { StatementTask } from '../model/tasks/StatementTask';
 import type { SqlTask } from '../model/tasks/SqlTask';
 import type { LeaderId } from '../model/Staff';
+import { L } from '../i18n';
 
 interface MailBase { id: number; from: string; receivedAt: number; answered: boolean; }
 /** et spørgsmål med 3 svar (choices er rækkefølgen af task.options) */
@@ -65,7 +66,7 @@ export class MailSystem {
     else c.changeSatisfaction(s.mailWrong);
     if (correct) this.ctx.score.hit(); else this.ctx.score.miss(mail.task.title);
     this.stats[correct ? 'right' : 'wrong']++;
-    this.ctx.bus.emit('result', { correct, title: correct ? 'Svar sendt' : 'Forkert svar sendt', text: mail.task.explanation(option), amount: correct ? pay : undefined,
+    this.ctx.bus.emit('result', { correct, title: correct ? L('Svar sendt', 'Answer sent') : L('Forkert svar sendt', 'Wrong answer sent'), text: mail.task.explanation(option), amount: correct ? pay : undefined,
       answer: { question: mail.task.question, yours: mail.task.claim(option), right: mail.task.claim(0), code: mail.task.optionsAreSql } });
     this.ctx.bus.emit('changed', undefined);
   }

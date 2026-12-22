@@ -1,0 +1,46 @@
+// Spillets indhold på det valgte sprog. Filerne i en/ har samme opbygning og id'er som de danske; kun teksterne er forskellige.
+import { L } from '../i18n';
+import departmentsDa from './departments.json';
+import departmentsEn from './en/departments.json';
+import topicsDa from './topics.json';
+import topicsEn from './en/topics.json';
+import difficultiesDa from './difficulties.json';
+import difficultiesEn from './en/difficulties.json';
+import levelsDa from './levels.json';
+import levelsEn from './en/levels.json';
+import statementsDa from './statements.json';
+import statementsEn from './en/statements.json';
+import sqlTasksDa from './sqlTasks.json';
+import sqlTasksEn from './en/sqlTasks.json';
+import fixTasksDa from './fixTasks.json';
+import fixTasksEn from './en/fixTasks.json';
+import hackerTasksDa from './hackerTasks.json';
+import hackerTasksEn from './en/hackerTasks.json';
+import crashDa from './crash.json';
+import crashEn from './en/crash.json';
+import newsDa from './news.json';
+import newsEn from './en/news.json';
+import requestsDa from './requests.json';
+import requestsEn from './en/requests.json';
+import requestersDa from './requesters.json';
+import requestersEn from './en/requesters.json';
+import investorHintsDa from './investorHints.json';
+import investorHintsEn from './en/investorHints.json';
+import peopleDa from './people.json';
+import peopleEn from './en/people.json';
+
+export const departments = L(departmentsDa, departmentsEn);
+export const topics = L(topicsDa, topicsEn);
+export const difficulties = L(difficultiesDa, difficultiesEn);
+export const levels = L(levelsDa, levelsEn);
+export const statements = L(statementsDa, statementsEn);
+export const sqlTasks = L(sqlTasksDa, sqlTasksEn);
+export const fixTasks = L(fixTasksDa, fixTasksEn);
+export const hackerTasks = L(hackerTasksDa, hackerTasksEn);
+export const crash = L(crashDa, crashEn);
+export const news = L(newsDa, newsEn);
+export const requests = L(requestsDa, requestsEn);
+export const requesters = L(requestersDa, requestersEn);
+/** nøglerne er opgavernes titler, så de er forskellige på de to sprog */
+export const investorHints = L<object>(investorHintsDa, investorHintsEn);
+export const people = L(peopleDa, peopleEn);

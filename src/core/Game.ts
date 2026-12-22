@@ -27,6 +27,7 @@ import { HackerSystem } from '../systems/HackerSystem';
 import { NewsSystem } from '../systems/NewsSystem';
 import { InvestorSystem } from '../systems/InvestorSystem';
 import { CrashSystem } from '../systems/CrashSystem';
+import { L } from '../i18n';
 
 export type GameState = 'playing' | 'won' | 'lost';
 /** det, der følger med til næste level */
@@ -103,7 +104,7 @@ export class Game {
     this.mails = new MailSystem(ctx, people.senders, rng, t => questionSender(requesters, rng, t.topic.id).label);
     this.hiring = new HiringSystem(ctx, this.jakob);
     // teamet arbejder før lønnen udbetales på samme lønningsdag (timere i samme øjeblik kører i oprettelsesrækkefølge)
-    this.team = new TeamSystem(ctx, () => this.mails.receive('Bilabonnement (bug fra Gustav)'), rng);
+    this.team = new TeamSystem(ctx, () => this.mails.receive(L('Bilabonnement (bug fra Gustav)', 'Bilabonnement (bug from Gustav)')), rng);
     this.payroll = new PayrollSystem(ctx);
     this.advisors = new LeaderAdviceSystem(ctx, this.team);
     this.hacker = new HackerSystem(ctx, repo.hackTasks(), rng);
@@ -135,8 +136,8 @@ export class Game {
     else if (!crisis && this.company.satisfaction >= RULES.satisfaction.crisisBelow) this.inCrisis = false;
     if (this.sprintReview) return;   // venter på, at spilleren har været igennem review og retrospective
     if (this.tasks.allDone) { this.sprintReview = this.sprint.review(); this.bus.emit('sprintDone', this.sprintReview); }
-    else if (this.company.hasLostClient) this.end(false, 'Tilfredsheden hos Bilabonnement ramte 0 %. Ledelsen har mistet al tillid til dig, og du er fyret.', true);
-    else if (this.payroll.negativePaydays >= RULES.bankruptAfterNegativePaydays && !this.investors.offer) this.end(false, 'Firmaet gik konkurs. Egen kapital var i minus på to lønningsdage i træk.');
+    else if (this.company.hasLostClient) this.end(false, L('Tilfredsheden hos Bilabonnement ramte 0 %. Ledelsen har mistet al tillid til dig, og du er fyret.', `Satisfaction at Bilabonnement hit 0%. Management has lost all confidence in you, and you're fired.`), true);
+    else if (this.payroll.negativePaydays >= RULES.bankruptAfterNegativePaydays && !this.investors.offer) this.end(false, L('Firmaet gik konkurs. Egen kapital var i minus på to lønningsdage i træk.', 'The company went bankrupt. Your equity was negative on two paydays in a row.'));
   }
 
   /** retrospective er slut: Product Owners bonus udbetales, forbedringen gemmes, og levelet er klaret (eller krakket starter) */
@@ -145,7 +146,7 @@ export class Game {
     this.company.earn(this.sprintReview.bonus);
     this.improvement = improvement;
     if (this.crash && !this.crash.done) this.startCrash();
-    else this.end(true, `Sprinten er i mål: alle ${this.tasks.completed} tasks er løst.`);
+    else this.end(true, L(`Sprinten er i mål: alle ${this.tasks.completed} tasks er løst.`, `The sprint is done: all ${this.tasks.completed} tasks are solved.`));
   }
 
   /** level 5 er nået: alt andet stopper, og AI-krakket begynder */

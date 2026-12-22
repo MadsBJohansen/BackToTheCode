@@ -1,0 +1,114 @@
+{
+ "steps": [
+  [
+   {
+    "id": "crash-er-1",
+    "difficultyId": 2,
+    "title": "New business model",
+    "question": "The AI agents have deleted half the data model. Management wants to save the company with corporate subscriptions: one company can have many employees, and each employee can have several contracts over time. How do you change the ER model?",
+    "options": [
+     "New table `company` and the foreign key `company_id` in `customer`",
+     "The columns `company_name` and `company_cvr` directly in `contract`",
+     "New table `company_contract` with the columns `employee1`, `employee2` …"
+    ],
+    "explanation": "Company–customer is a one-to-many relationship, so the foreign key goes on the many side (`customer`). Company data in `contract` is repeated on every contract (redundancy), and one column per employee violates 1NF."
+   },
+   {
+    "id": "crash-er-2",
+    "difficultyId": 2,
+    "title": "Equipment packages",
+    "question": "The AI has promised customers equipment packages (winter tires, tow bar, child seat) but never created them in the database. A package can be on many cars. How do you model it?",
+    "options": [
+     "The table `equipment` and the junction table `car_equipment`",
+     "A column `equipment` in `car` with the text \"winter tires,tow bar\"",
+     "The table `equipment` with a column `car_id` pointing to the car"
+    ],
+    "explanation": "Many-to-many requires a junction table. Comma-separated values violate 1NF, and `car_id` in `equipment` allows only one car per package."
+   }
+  ],
+  [
+   {
+    "id": "crash-nf-1",
+    "difficultyId": 2,
+    "title": "The spreadsheet from Sales",
+    "question": "The AI has exported all contracts to one huge spreadsheet and deleted the tables. Which design is in 3NF?",
+    "table": "contract(contract_id, customer_name, customer_email, zip_code, city, license_plate, brand, model, monthly_price)",
+    "options": [
+     "`customer`, `zip_code`, `car` and `contract`, with `city` in `zip_code`",
+     "`customer`, `car` and `contract`, with `city` in `customer`",
+     "The same table, but with `customer_email` and `license_plate` as UNIQUE"
+    ],
+    "explanation": "Customer and car data do not depend on the contract, so they get their own tables. `city` depends on `zip_code` and not on the customer (transitive dependency), so zip codes get their own table too. Only then is it 3NF."
+   },
+   {
+    "id": "crash-nf-2",
+    "difficultyId": 2,
+    "title": "The damage sheet",
+    "question": "An AI agent has made this table for the damage team. Which normal form does it violate, and what is the fix?",
+    "table": "damage(report_id, contract_id, date, description1, price1, description2, price2, description3, price3)",
+    "options": [
+     "1NF. The damages must be rows in their own table `damage`",
+     "3NF. The column `date` must be moved to the table `contract`",
+     "None. Add `description4` and `price4` so there is room for more"
+    ],
+    "explanation": "Numbered columns are a repeating group, which violates 1NF. Each damage should be a row in its own table with a foreign key to the report. That is also how Bilabonnement's database is built."
+   }
+  ],
+  [
+   {
+    "sql": "crash-sql-1"
+   },
+   {
+    "sql": "crash-sql-2"
+   }
+  ],
+  [
+   {
+    "id": "crash-sp-1",
+    "difficultyId": 2,
+    "title": "The site goes down",
+    "question": "The AI agents have written a new controller, and now the page /cars goes down under load. What is the best fix?",
+    "code": [
+     "CarController.java",
+     [
+      [
+       "java",
+       "@GetMapping(\"/cars\")\npublic String cars(Model model) {\n    List<Car> available = new ArrayList<>();\n    for (Car car : carRepository.findAll()) {\n        if (carRepository.getStatus(car.getId()).equals(\"AVAILABLE\"))\n            available.add(car);\n    }\n    model.addAttribute(\"cars\", available);\n    return \"cars\";\n}",
+       31,
+       []
+      ]
+     ]
+    ],
+    "options": [
+     "Fetch the available cars with one SQL query with a JOIN",
+     "Buy a bigger server and leave the code as it is",
+     "Move the loop into Thymeleaf and filter with `th:if`"
+    ],
+    "explanation": "The code runs one query for the list and then one per car (the N+1 problem). One query with JOIN and WHERE moves the filtering to the database. In Thymeleaf the same loop just runs somewhere else."
+   },
+   {
+    "id": "crash-sp-2",
+    "difficultyId": 2,
+    "title": "Whitelabel Error Page",
+    "question": "An AI agent has \"tidied up\" and deleted customers. Now /contracts shows a Whitelabel Error Page, and the log says: Property or field 'firstName' cannot be found on null. What is the fix?",
+    "code": [
+     "contracts.html",
+     [
+      [
+       "html",
+       "<tr th:each=\"contract : ${contracts}\">\n    <td th:text=\"${contract.customer.firstName}\"></td>\n    <td th:text=\"${contract.car.licensePlate}\"></td>\n</tr>",
+       12,
+       []
+      ]
+     ]
+    ],
+    "options": [
+     "Use `customer?.firstName`, and stop deleting customers with contracts",
+     "Use `th:utext` instead of `th:text` so empty fields are allowed",
+     "Wrap the table in a `try`/`catch` in the Thymeleaf template"
+    ],
+    "explanation": "`?.` returns null instead of throwing an error. The real fault is that customers were deleted even though contracts point to them. The foreign key in the database should have prevented it. `th:utext` changes nothing, and Thymeleaf has no try/catch."
+   }
+  ]
+ ]
+}

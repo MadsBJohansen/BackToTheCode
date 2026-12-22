@@ -1,5 +1,6 @@
 // Kodeeksempler i terminal-stil med IntelliJ (Darcula)-farver.
 import { esc } from './format';
+import { L } from '../i18n';
 
 export type CodePart = [lang: 'java' | 'sql' | 'html', source: string, firstLine: number, fields: string[]];
 export type CodeExample = [fileName: string, parts: CodePart[]];
@@ -48,6 +49,6 @@ export function fixBlock(file: string, lang: CodePart[0], start: number, before:
   const part = (lines: string[], from: number) => lines.length ? `<div class="src"><pre class="ln" aria-hidden="true">${lines.map((_, k) => from + k).join('\n')}</pre><pre><code>${highlight(lang, lines.join('\n'), [])}</code></pre></div>` : '';
   const at = start + before.length;
   return `<div class="ide"><div class="tab">${esc(file)}</div>${part(before, start)}
-    <div class="src fixrow"><pre class="ln" aria-hidden="true">${at}</pre><input id="fixline" spellcheck="false" autocomplete="off" aria-label="Linje ${at}, ret koden" value="${esc(value)}"></div>
+    <div class="src fixrow"><pre class="ln" aria-hidden="true">${at}</pre><input id="fixline" spellcheck="false" autocomplete="off" aria-label="${L(`Linje ${at}, ret koden`, `Line ${at}, fix the code`)}" value="${esc(value)}"></div>
     ${part(after, at + 1)}</div>`;
 }

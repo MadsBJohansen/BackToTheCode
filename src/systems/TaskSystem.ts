@@ -4,6 +4,7 @@ import type { StatementTask } from '../model/tasks/StatementTask';
 import { FixTask } from '../model/tasks/FixTask';
 import type { SqlTask } from '../model/tasks/SqlTask';
 import { LEADERS, type LeaderId } from '../model/Staff';
+import { L } from '../i18n';
 
 /**
  * En task på SCRUM-boardet. StatementTask: sandt/falsk om påstanden `option`, eller multiple choice,
@@ -88,8 +89,8 @@ export class TaskSystem {
   sqlDone(item: SqlItem, ok: boolean): void {
     const t = item.task;
     this.sqlWorking = null;
-    this.done.push({ title: t.featureTitle, topic: 'Database', correct: ok, question: t.feature, yours: ok ? 'Din SQL virkede' : '(ikke løst)',
-      right: t.solution, explanation: ok ? 'Funktionen er leveret og kører i produktion.' : `Facit: ${t.solution}` });
+    this.done.push({ title: t.featureTitle, topic: 'Database', correct: ok, question: t.feature, yours: ok ? L('Din SQL virkede', 'Your SQL worked') : L('(ikke løst)', '(not solved)'),
+      right: t.solution, explanation: ok ? L('Funktionen er leveret og kører i produktion.', 'The feature has been delivered and is running in production.') : L(`Facit: ${t.solution}`, `Solution: ${t.solution}`) });
     if (ok) this.completed++;
     else { this.redone++; this.sqlBacklog.push({ ...this.newSqlItem(item.from, this.ctx.picker.callTask()), redo: true }); }
     this.ctx.bus.emit('changed', undefined);
@@ -125,7 +126,7 @@ export class TaskSystem {
     const pay = this.payOf(item);
     const right = t instanceof FixTask ? t.solution : t.claim(0);
     this.done.push({ title: t.title, topic: t.topic.name, correct: ok, question: t.question,
-      yours: ok ? `${who.name} løste den` : `${who.name} fik den ikke til at virke`, right,
+      yours: ok ? L(`${who.name} løste den`, `${who.name} solved it`) : L(`${who.name} fik den ikke til at virke`, `${who.name} couldn't get it to work`), right,
       explanation: t instanceof FixTask ? t.data.explanation : t.explanation(0) });
     if (ok) {
       this.completed++;
@@ -135,8 +136,8 @@ export class TaskSystem {
       company.changeSatisfaction(w.failSatisfaction);
       this.redo(item);
     }
-    this.ctx.bus.emit('result', { correct: ok, quiet: true, title: ok ? `${who.name} er færdig med »${t.title}«` : `${who.name} fik ikke »${t.title}« til at virke`,
-      text: ok ? 'Tasken er løst og flyttet til DONE.' : 'Den kommer tilbage i TO DO og skal laves om.', amount: ok ? pay : undefined });
+    this.ctx.bus.emit('result', { correct: ok, quiet: true, title: ok ? L(`${who.name} er færdig med »${t.title}«`, `${who.name} has finished "${t.title}"`) : L(`${who.name} fik ikke »${t.title}« til at virke`, `${who.name} couldn't get "${t.title}" to work`),
+      text: ok ? L('Tasken er løst og flyttet til DONE.', 'The task is solved and moved to DONE.') : L('Den kommer tilbage i TO DO og skal laves om.', 'It goes back to TO DO and must be redone.'), amount: ok ? pay : undefined });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -158,7 +159,7 @@ export class TaskSystem {
     if (!(t instanceof FixTask)) return;
     const correct = t.isCorrect(line);
     this.settle(correct, t.data.explanation,
-      { question: t.question, yours: line.trim() || '(tom)', right: t.solution, code: true });
+      { question: t.question, yours: line.trim() || L('(tom)', '(empty)'), right: t.solution, code: true });
   }
 
   private settle(correct: boolean, explanation: string, log: Pick<DoneTask, 'question' | 'yours' | 'right'> & { code?: boolean }): void {
@@ -178,8 +179,8 @@ export class TaskSystem {
       this.redo(item);
     }
     this.ctx.bus.emit('result', {
-      correct, title: correct ? 'Rigtigt!' : 'Forkert – tasken skal laves om',
-      text: explanation + (!correct && !cost ? ' Mads fangede fejlen, så den kostede ingenting.' : ''),
+      correct, title: correct ? L('Rigtigt!', 'Correct!') : L('Forkert – tasken skal laves om', 'Wrong – the task must be redone'),
+      text: explanation + (!correct && !cost ? L(' Mads fangede fejlen, så den kostede ingenting.', ' Mads caught the bug, so it cost nothing.') : ''),
       amount: correct ? pay : -cost || undefined, answer: log,
     });
     this.ctx.bus.emit('changed', undefined);
@@ -193,10 +194,10 @@ export class TaskSystem {
     this.ctx.score.miss(t.title);
     const right = t instanceof FixTask ? t.solution : t.claim(0);
     this.done.push({ title: t.title, topic: t.topic.name, correct: false, question: t.question,
-      yours: '(tiden løb ud)', right, explanation });
+      yours: L('(tiden løb ud)', '(time ran out)'), right, explanation });
     this.ctx.company.changeSatisfaction(RULES.satisfaction.taskTimeout);
     this.redo(item);
-    this.ctx.bus.emit('result', { correct: false, title: 'Tiden løb ud – tasken skal laves om', text: 'Bilabonnement venter stadig. ' + explanation,
+    this.ctx.bus.emit('result', { correct: false, title: L('Tiden løb ud – tasken skal laves om', 'Time ran out – the task must be redone'), text: L('Bilabonnement venter stadig. ', 'Bilabonnement is still waiting. ') + explanation,
       answer: { question: t.question, right, code: t instanceof FixTask || t.optionsAreSql } });
     this.ctx.bus.emit('changed', undefined);
   }

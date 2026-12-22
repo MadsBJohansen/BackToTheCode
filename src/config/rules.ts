@@ -1,6 +1,7 @@
 import type { LevelConfig } from '../model/types';
 // Alle tal i spillet samlet ét sted, så balancen kan justeres uden at røre logikken.
 import type { DifficultyId } from '../model/types';
+import { L } from '../i18n';
 
 export const SECOND = 1000, MINUTE = 60 * SECOND;
 
@@ -99,12 +100,12 @@ export const RULES = {
   streak: { step: 0.1, max: 0.5 },
   /** censors karakter: [mindste andel rigtige, karakter, kommentar] */
   grades: [
-    [0.95, '12', 'Fremragende. Censor har ikke flere spørgsmål.'],
-    [0.85, '10', 'Fortrinligt. Kun småting at pille ved.'],
-    [0.7, '7', 'Godt. Du har styr på det meste.'],
-    [0.55, '4', 'Jævnt. Du kom igennem, men censor rynkede panden.'],
-    [0.4, '02', 'Tilstrækkeligt. Bestået er bestået.'],
-    [0, '00', 'Ikke bestået. Censor foreslår en kop kaffe og et kig på noterne.'],
+    [0.95, '12', L('Fremragende. Censor har ikke flere spørgsmål.', 'Excellent. The examiner has no further questions.')],
+    [0.85, '10', L('Fortrinligt. Kun småting at pille ved.', 'Very good. Only small things to pick at.')],
+    [0.7, '7', L('Godt. Du har styr på det meste.', 'Good. You have most of it under control.')],
+    [0.55, '4', L('Jævnt. Du kom igennem, men censor rynkede panden.', 'Fair. You got through, but the examiner frowned.')],
+    [0.4, '02', L('Tilstrækkeligt. Bestået er bestået.', 'Adequate. A pass is a pass.')],
+    [0, '00', L('Ikke bestået. Censor foreslår en kop kaffe og et kig på noterne.', 'Failed. The examiner suggests a cup of coffee and a look at your notes.')],
   ] as [number, string, string][],
   /** retrospective: én forbedring til næste sprint */
   retro: { focusSeconds: 10, pairWrongShare: 0.5, fewerMeetings: 1.5, coffeeSatisfaction: 10 },
@@ -146,9 +147,9 @@ export const levelTime = (ms: number, level: LevelConfig) => Math.round(ms * RUL
 
 /** Easy giver 50 % mere tid til alt, Hard 50 % mindre. Medium er spillet, som det er designet. */
 export const MODES = {
-  easy: { name: 'Easy', timeScale: 1.5, month: 4 * MINUTE, text: '50 % mere tid til opgaver, opkald og mails. En måned varer 4 minutter.' },
-  medium: { name: 'Medium', timeScale: 1, month: 3 * MINUTE, text: 'Spillet, som det er tænkt. Godt til eksamenstræning. En måned varer 3 minutter.' },
-  hard: { name: 'Hard', timeScale: 0.5, month: 2 * MINUTE, text: 'Halvt så lang tid til alt. En måned varer 2 minutter. Kun for dem, der kan pensum udenad.' },
+  easy: { name: 'Easy', timeScale: 1.5, month: 4 * MINUTE, text: L('50 % mere tid til opgaver, opkald og mails. En måned varer 4 minutter.', '50% more time for tasks, calls and mails. A month lasts 4 minutes.') },
+  medium: { name: 'Medium', timeScale: 1, month: 3 * MINUTE, text: L('Spillet, som det er tænkt. Godt til eksamenstræning. En måned varer 3 minutter.', 'The game as intended. Good for exam training. A month lasts 3 minutes.') },
+  hard: { name: 'Hard', timeScale: 0.5, month: 2 * MINUTE, text: L('Halvt så lang tid til alt. En måned varer 2 minutter. Kun for dem, der kan pensum udenad.', 'Half the time for everything. A month lasts 2 minutes. Only for those who know the syllabus by heart.') },
 } as const;
 export type Mode = keyof typeof MODES;
 

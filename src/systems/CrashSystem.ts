@@ -4,6 +4,7 @@ import { ChoiceTask } from '../model/tasks/ChoiceTask';
 import type { SqlTask } from '../model/tasks/SqlTask';
 import type { GradeResult } from '../sql/SqlRunner';
 import type { SqlGrader } from './CallSystem';
+import { L } from '../i18n';
 
 export interface CrashStep { task: ChoiceTask | SqlTask; order: number[]; attempts: number; lastResult?: GradeResult; }
 
@@ -41,14 +42,14 @@ export class CrashSystem {
       return { task, order: task instanceof ChoiceTask ? task.shuffled(this.rng) : [], attempts: 0 };
     });
     this.deadline = this.ctx.clock.now + this.duration;
-    this.stopTimer = this.ctx.clock.after(this.duration, () => this.finish('Tiden løb ud, før krakket var overstået.'));
+    this.stopTimer = this.ctx.clock.after(this.duration, () => this.finish(L('Tiden løb ud, før krakket var overstået.', 'Time ran out before the crash was over.')));
     this.ctx.bus.emit('changed', undefined);
   }
 
   answerChoice(option: number): void {
     const s = this.current;
     if (!this.active || this.feedback || !(s?.task instanceof ChoiceTask)) return;
-    this.record(s.task.isCorrect(option), s.task.explanation + (s.task.isCorrect(option) ? '' : ` Det rigtige var: ${s.task.correctOption}`));
+    this.record(s.task.isCorrect(option), s.task.explanation + (s.task.isCorrect(option) ? '' : L(` Det rigtige var: ${s.task.correctOption}`, ` The right answer was: ${s.task.correctOption}`)));
   }
 
   submitSql(sql: string): GradeResult | undefined {
@@ -56,8 +57,8 @@ export class CrashSystem {
     if (!this.active || this.feedback || !s || s.task instanceof ChoiceTask) return;
     const r = this.grade(s.task, sql);
     s.lastResult = r;
-    if (r.correct) this.record(true, 'Tallene er klar, og Wall Street ånder lettet op.');
-    else if (++s.attempts >= RULES.crash.sqlAttempts) this.record(false, `Du brugte alle ${RULES.crash.sqlAttempts} forsøg. Facit: ${s.task.solution}`);
+    if (r.correct) this.record(true, L('Tallene er klar, og Wall Street ånder lettet op.', 'The numbers are ready, and Wall Street breathes a sigh of relief.'));
+    else if (++s.attempts >= RULES.crash.sqlAttempts) this.record(false, L(`Du brugte alle ${RULES.crash.sqlAttempts} forsøg. Facit: ${s.task.solution}`, `You used all ${RULES.crash.sqlAttempts} attempts. Solution: ${s.task.solution}`));
     else this.ctx.bus.emit('changed', undefined);
     return r;
   }
@@ -66,7 +67,7 @@ export class CrashSystem {
   skip(): void {
     const s = this.current;
     if (!this.active || this.feedback || !s) return;
-    this.record(false, s.task instanceof ChoiceTask ? `Det rigtige var: ${s.task.correctOption}` : `Facit: ${s.task.solution}`);
+    this.record(false, s.task instanceof ChoiceTask ? L(`Det rigtige var: ${s.task.correctOption}`, `The right answer was: ${s.task.correctOption}`) : L(`Facit: ${s.task.solution}`, `Solution: ${s.task.solution}`));
   }
 
   /** videre fra feedback til næste trin; efter sidste trin er krakket slut */
@@ -96,7 +97,7 @@ export class CrashSystem {
     this.stopTimer();
     const n = this.correctCount, need = RULES.crash.needCorrect, won = !timeout && n >= need;
     this.onEnd(won, won
-      ? `Du klarede ${n} af ${this.steps.length} trin. Du ryddede op efter AI'en, og Bilabonnement overlevede AI-krakket, mens konkurrenterne gik ned. Aktien sluttede på ${this.price} $.`
-      : `${timeout ?? ''} Du klarede ${n} af ${this.steps.length} trin og skulle have ${need}. Aktien endte på ${this.price} $.`.trim());
+      ? L(`Du klarede ${n} af ${this.steps.length} trin. Du ryddede op efter AI'en, og Bilabonnement overlevede AI-krakket, mens konkurrenterne gik ned. Aktien sluttede på ${this.price} $.`, `You cleared ${n} of ${this.steps.length} steps. You cleaned up after the AI, and Bilabonnement survived the AI crash while the competitors went under. The stock closed at $${this.price}.`)
+      : `${timeout ?? ''} ${L(`Du klarede ${n} af ${this.steps.length} trin og skulle have ${need}. Aktien endte på ${this.price} $.`, `You cleared ${n} of ${this.steps.length} steps and needed ${need}. The stock ended at $${this.price}.`)}`.trim());
   }
 }

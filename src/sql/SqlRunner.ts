@@ -3,6 +3,7 @@ import type { Database, QueryExecResult, SqlJsStatic } from 'sql.js';
 import schema from '../data/sql/schema.sql?raw';
 import seed from '../data/sql/seed.sql?raw';
 import type { SqlTask } from '../model/tasks/SqlTask';
+import { L } from '../i18n';
 
 export interface ResultTable { columns: string[]; values: unknown[][]; }
 
@@ -50,14 +51,14 @@ export function prep(sql: string): string {
 }
 
 export function compare(mine: ResultTable, want: ResultTable, ordered: boolean): string {
-  if (mine.columns.length !== want.columns.length) return `Forventet ${want.columns.length} kolonne(r), du har ${mine.columns.length}.`;
-  if (mine.values.length !== want.values.length) return `Forventet ${want.values.length} række(r), du har ${mine.values.length}.`;
+  if (mine.columns.length !== want.columns.length) return L(`Forventet ${want.columns.length} kolonne(r), du har ${mine.columns.length}.`, `Expected ${want.columns.length} column(s), you have ${mine.columns.length}.`);
+  if (mine.values.length !== want.values.length) return L(`Forventet ${want.values.length} række(r), du har ${mine.values.length}.`, `Expected ${want.values.length} row(s), you have ${mine.values.length}.`);
   const a = mine.values.map(r => r.map(norm).join('\u0001'));
   const b = want.values.map(r => r.map(norm).join('\u0001'));
   if (!ordered) { a.sort(); b.sort(); }
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) {
-    if (ordered && [...a].sort().join() === [...b].sort().join()) return 'Rigtige rækker, men forkert rækkefølge. Tjek ORDER BY.';
-    return 'Rækkerne indeholder andre værdier end forventet.';
+    if (ordered && [...a].sort().join() === [...b].sort().join()) return L('Rigtige rækker, men forkert rækkefølge. Tjek ORDER BY.', 'The right rows, but in the wrong order. Check ORDER BY.');
+    return L('Rækkerne indeholder andre værdier end forventet.', 'The rows contain other values than expected.');
   }
   return '';
 }
@@ -114,7 +115,7 @@ export class SqlRunner {
     try {
       let mineRes: QueryExecResult[];
       try { mineRes = mineDb.exec(prep(playerSql)); }
-      catch (e) { return { correct: false, message: 'SQL-fejl: ' + (e as Error).message, error: (e as Error).message }; }
+      catch (e) { return { correct: false, message: L('SQL-fejl: ', 'SQL error: ') + (e as Error).message, error: (e as Error).message }; }
       const wantRes = wantDb.exec(prep(task.solution));
       let mine = last(mineRes), want = last(wantRes);
       if (task.checkQuery) { mine = last(mineDb.exec(task.checkQuery)); want = last(wantDb.exec(task.checkQuery)); }

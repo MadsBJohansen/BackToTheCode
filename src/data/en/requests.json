@@ -1,0 +1,280 @@
+{
+ "po": [
+  {
+   "dept": "po",
+   "title": "Search for customers",
+   "text": "Customer Service and Data Registration want to be able to look up a customer by name or email. Can you include it in the sprint?",
+   "task": "backend"
+  },
+  {
+   "dept": "po",
+   "title": "Overview of active contracts",
+   "text": "Management wants to see all contracts that are running right now. Can you make an overview?",
+   "task": "database"
+  },
+  {
+   "dept": "po",
+   "title": "Understandable error messages",
+   "text": "Customers don't understand the error messages on the site. Can you rewrite them so they explain what the customer should do?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "Tidy up the front page",
+   "text": "Several departments think the front page is messy. Can you clean up the HTML and give it a simple layout with CSS?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "Consistent buttons",
+   "text": "The user tests show that the buttons look different from page to page, and it is confusing. Can you make one shared CSS class for them?",
+   "task": "frontend"
+  },
+  {
+   "dept": "po",
+   "title": "User stories for the next sprint",
+   "text": "Before the next sprint we need user stories with acceptance criteria for the new requests. Can you help?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Overview of the quarter",
+   "text": "I want an overview of income and expenses per quarter so I can make the right decisions.",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Opening in Aarhus",
+   "text": "We are considering opening a branch in Aarhus. Can you do a feasibility study so we know whether it will pay off?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "SWOT analysis",
+   "text": "We have to present our strengths, weaknesses, opportunities and threats to the investors. Can you do a SWOT analysis?",
+   "task": "analysis"
+  },
+  {
+   "dept": "ledelse",
+   "title": "The website on mobile",
+   "text": "I'm looking at the website on my phone, and it is impossible to read. It has to work on mobile so customers don't go somewhere else.",
+   "task": "frontend"
+  },
+  {
+   "dept": "ledelse",
+   "title": "New logo on the site",
+   "text": "We have a new logo. It should be at the top of every page, so it has to go into the shared header with HTML and CSS.",
+   "task": "frontend"
+  },
+  {
+   "dept": "ledelse",
+   "title": "Risk analysis",
+   "text": "What happens if our server is down for a whole weekend? We need a risk analysis so we know what to do.",
+   "task": "analysis"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Return date",
+   "text": "Customers keep calling to ask when they have to return the car. Can the date be shown clearly on the customer's page?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Bigger order button",
+   "text": "Customers can't find the \"Order\" button on mobile. Can it be bigger and have a color that stands out?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Pictures of the cars",
+   "text": "Customers want to see the car before they rent it. Can we have a picture of each car on the site?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Clear form",
+   "text": "The order form confuses customers. Can each field have a clear label and a bit more space in between?",
+   "task": "frontend"
+  },
+  {
+   "dept": "kundeservice",
+   "title": "Search by customer email",
+   "text": "When a customer calls, I need to find their contract from their email. Can you build that?",
+   "task": "database"
+  },
+  {
+   "dept": "marketing",
+   "title": "Campaign banner",
+   "text": "We launch a campaign next week. The front page needs a banner at the top with our offer.",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Consistent colors and font",
+   "text": "Colors and fonts differ from page to page. Can you collect them in one shared stylesheet?",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Newsletter",
+   "text": "We would like a form on the front page where customers can sign up for our newsletter.",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Car gallery",
+   "text": "Can you make a gallery with pictures of our cars that looks good on both computer and phone?",
+   "task": "frontend"
+  },
+  {
+   "dept": "marketing",
+   "title": "Offer card",
+   "text": "The offer of the month should be in a box that stands out: rounded corners, a shadow and a clear price.",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Compare cars",
+   "text": "Customers would like to compare two cars side by side. Can you make a table that shows the differences?",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Quote form",
+   "text": "Can we have a form on the website where business customers can ask for a quote?",
+   "task": "frontend"
+  },
+  {
+   "dept": "salg",
+   "title": "Weekly report",
+   "text": "For the sales meeting on Mondays I need a report on the week's new contracts.",
+   "task": "database"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Monthly report for the board",
+   "text": "For the board meeting I need a report on the month's income.",
+   "task": "database"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Export to spreadsheet",
+   "text": "Can all contracts be exported to a spreadsheet? Then I can do the accounts without typing everything in again.",
+   "task": "backend"
+  },
+  {
+   "dept": "oekonomi",
+   "title": "Behind on payment",
+   "text": "I need to see which customers are behind on their payments so we can send a reminder.",
+   "task": "database"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Pictures on the damage report",
+   "text": "We would like to attach pictures to a damage report so everyone can see where the damage is.",
+   "task": "backend"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Damage form for tablet",
+   "text": "The damage report is hard to fill in on our tablet out in the hall. Can the fields and buttons be bigger?",
+   "task": "frontend"
+  },
+  {
+   "dept": "vaerksted",
+   "title": "Waiting for repair",
+   "text": "We need an overview of the cars waiting to be repaired so we can take them in order.",
+   "task": "database"
+  },
+  {
+   "dept": "data",
+   "title": "Search by license plate",
+   "text": "I want to find a car by its license plate so I don't have to leaf through papers.",
+   "task": "backend"
+  },
+  {
+   "dept": "data",
+   "title": "Validation of model year",
+   "text": "You can enter the model year 3025 for a car. Can you add validation so that isn't possible?",
+   "task": "backend"
+  },
+  {
+   "dept": "data",
+   "title": "Shorter customer form",
+   "text": "It takes too long to create a customer. Can the form have fewer fields and a nicer layout?",
+   "task": "frontend"
+  },
+  {
+   "dept": "flaade",
+   "title": "Where are the cars?",
+   "text": "I want to see where all the cars are right now so I can plan the fleet.",
+   "task": "database"
+  },
+  {
+   "dept": "flaade",
+   "title": "Warning at high mileage",
+   "text": "Can the system alert us when a car has driven more than 100,000 km? Then it can be serviced in time.",
+   "task": "backend"
+  },
+  {
+   "dept": "hr",
+   "title": "Employees and roles",
+   "text": "Can we have a page that shows all employees and their roles? It should look nice and be easy to read.",
+   "task": "frontend"
+  },
+  {
+   "dept": "hr",
+   "title": "Access for new hires",
+   "text": "New hires need a user with the right permissions from their first day at work.",
+   "task": "backend"
+  },
+  {
+   "dept": "hr",
+   "title": "Who created what",
+   "text": "For the employee reviews I need to see who created which contracts.",
+   "task": "database"
+  }
+ ],
+ "leaders": {
+  "mads": [
+   {
+    "title": "Missing foreign key",
+    "text": "There is no foreign key between contract and car. It has to be fixed before we get contracts on cars that don't exist."
+   },
+   {
+    "title": "Normalize the addresses",
+    "text": "City and zip code are stored in several places in the database. Let's normalize them into the zip_code table before the data becomes inconsistent."
+   }
+  ],
+  "rasmus": [
+   {
+    "title": "Simpler booking",
+    "text": "I've talked to the customers (and my dog). They want a simpler booking process."
+   },
+   {
+    "title": "Stakeholder analysis",
+    "text": "We should do a stakeholder analysis before we build more. It only takes five minutes … or twenty."
+   }
+  ],
+  "gustav": [
+   {
+    "title": "More secure login",
+    "text": "The login isn't secure enough. Passwords must be hashed with BCrypt. Now."
+   },
+   {
+    "title": "More unit tests",
+    "text": "The test coverage is far too low. Let's write unit tests for ContractService in this sprint."
+   }
+  ],
+  "al": [
+   {
+    "title": "Claus on the front page",
+    "text": "Yo, let Claus redo the front page. It'll be sick, bro."
+   },
+   {
+    "title": "Chat with Claus",
+    "text": "Customers should be able to chat with Claus. No cap, it's the future."
+   }
+  ]
+ }
+}

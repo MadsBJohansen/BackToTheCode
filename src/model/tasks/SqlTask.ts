@@ -1,5 +1,6 @@
 import { Task } from './Task';
 import type { Difficulty } from '../types';
+import { L } from '../../i18n';
 
 export type SqlTaskSource = 'call' | 'rescue' | 'trainer' | 'investor' | 'crash';
 
@@ -28,8 +29,8 @@ export class SqlTask extends Task {
     const u = this.data.use ?? this.data.tables.map(table => ({ table, columns: [] as string[] }));
     const cols = (c: string[]) => c.map(x => `\`${x}\``).join(', ');
     return u.length === 1
-      ? `Brug tabellen \`${u[0].table}\`${u[0].columns.length ? ` og kolonnerne ${cols(u[0].columns)}` : ''}.`
-      : `Brug tabellerne ${u.map(x => `\`${x.table}\`${x.columns.length ? ` (${cols(x.columns)})` : ''}`).join(', ')}.`;
+      ? `${L('Brug tabellen', 'Use the table')} \`${u[0].table}\`${u[0].columns.length ? ` ${L('og kolonnerne', 'and the columns')} ${cols(u[0].columns)}` : ''}.`
+      : `${L('Brug tabellerne', 'Use the tables')} ${u.map(x => `\`${x.table}\`${x.columns.length ? ` (${cols(x.columns)})` : ''}`).join(', ')}.`;
   }
   get depts(): string[] { return this.data.depts ?? []; }
   get feature(): string { return this.data.feature ?? this.data.prompt; }

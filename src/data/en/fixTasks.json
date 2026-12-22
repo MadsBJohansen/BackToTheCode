@@ -1,0 +1,4274 @@
+[
+  {
+    "id": "fix-01",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Compare strings",
+    "question": "The boss is an admin, but the system refuses to believe it. `isAdmin` always answers false.",
+    "file": "UserService.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "public boolean isAdmin(User user) {"
+    ],
+    "line": "    return user.getRole() == \"ADMIN\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return user.getRole().equals(\"ADMIN\");",
+      "return \"ADMIN\".equals(user.getRole());",
+      "return user.getRole().equalsIgnoreCase(\"ADMIN\");"
+    ],
+    "explanation": "== compares whether it is the same object. Strings must be compared with .equals()."
+  },
+  {
+    "id": "fix-02",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "The for loop",
+    "question": "The list of prices is read one step too far: `ArrayIndexOutOfBoundsException`.",
+    "file": "PriceCalculator.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "int total = 0;"
+    ],
+    "line": "for (int i = 0; i <= prices.length; i++) {",
+    "after": [
+      "    total += prices[i];",
+      "}"
+    ],
+    "accept": [
+      "for (int i = 0; i < prices.length; i++) {",
+      "for (int i = 0; i <= prices.length - 1; i++) {"
+    ],
+    "explanation": "The last index in an array is length - 1. With <= the loop reads one slot too far."
+  },
+  {
+    "id": "fix-03",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Encapsulation",
+    "question": "Every class can change the monthly price as it pleases. Encapsulate the field.",
+    "file": "Contract.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "public class Contract {"
+    ],
+    "line": "    public double monthlyPrice;",
+    "after": [
+      "",
+      "    public double getMonthlyPrice() { return monthlyPrice; }",
+      "}"
+    ],
+    "accept": [
+      "private double monthlyPrice;"
+    ],
+    "explanation": "Fields should be private and only be changed through methods. That is encapsulation."
+  },
+  {
+    "id": "fix-04",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "405 Method Not Allowed",
+    "question": "The form is sent with method=\"post\" but gives 405 Method Not Allowed.",
+    "file": "ContractController.java",
+    "lang": "java",
+    "startLine": 40,
+    "before": [],
+    "line": "@GetMapping(\"/contracts\")",
+    "after": [
+      "public String create(@ModelAttribute Contract contract) {",
+      "    contractService.create(contract);",
+      "    return \"redirect:/contracts\";",
+      "}"
+    ],
+    "accept": [
+      "@PostMapping(\"/contracts\")",
+      "@PostMapping(value = \"/contracts\")",
+      "@RequestMapping(value = \"/contracts\", method = RequestMethod.POST)"
+    ],
+    "explanation": "A form with method=\"post\" must be received by a @PostMapping."
+  },
+  {
+    "id": "fix-05",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Post/Redirect/Get",
+    "question": "An impatient salesperson presses F5, and the car is created again. Stop it.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 22,
+    "before": [
+      "@PostMapping(\"/cars\")",
+      "public String create(@ModelAttribute Car car) {",
+      "    carService.create(car);"
+    ],
+    "line": "    return \"cars\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "After a POST you should redirect so the browser makes a new GET. Then F5 doesn't send the form again."
+  },
+  {
+    "id": "fix-06",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "SQL injection",
+    "question": "A customer \"searches\" for `' OR '1'='1` and sees the whole fleet. Make brand a parameter.",
+    "file": "CarRepository.java",
+    "lang": "java",
+    "startLine": 31,
+    "before": [
+      "public List<Car> findByBrand(String brand) {"
+    ],
+    "line": "    String sql = \"SELECT * FROM car WHERE brand = '\" + brand + \"'\";",
+    "after": [
+      "    return jdbcTemplate.query(sql, carRowMapper, brand);",
+      "}"
+    ],
+    "accept": [
+      "String sql = \"SELECT * FROM car WHERE brand = ?\";"
+    ],
+    "explanation": "With ? JdbcTemplate sends the value as a parameter, separate from the SQL. Then input can never become code."
+  },
+  {
+    "id": "fix-07",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "NullPointerException",
+    "question": "The car doesn't exist, and the page crashes. Return \"Ukendt\" (unknown) instead.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 18,
+    "before": [
+      "public String brandOf(int id) {",
+      "    Car car = carRepository.findById(id);"
+    ],
+    "line": "    return car.getBrand();",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return car == null ? \"Ukendt\" : car.getBrand();",
+      "return car != null ? car.getBrand() : \"Ukendt\";",
+      "return (car == null) ? \"Ukendt\" : car.getBrand();",
+      "return (car != null) ? car.getBrand() : \"Ukendt\";"
+    ],
+    "explanation": "findById returns null when the car doesn't exist. Check for null before you call a method on the object."
+  },
+  {
+    "id": "fix-08",
+    "topicId": "su",
+    "difficultyId": 0,
+    "title": "The test doesn't run",
+    "question": "The test has been green for a year. Unfortunately because JUnit has never run it.",
+    "file": "ContractServiceTest.java",
+    "lang": "java",
+    "startLine": 25,
+    "before": [],
+    "line": "void returnMileageCannotDecrease() {",
+    "after": [
+      "    assertThrows(ContractException.class, () -> service.registerReturn(1, 100));",
+      "}"
+    ],
+    "accept": [
+      "@Test void returnMileageCannotDecrease() {",
+      "@Test public void returnMileageCannotDecrease() {"
+    ],
+    "explanation": "A test method must have @Test, otherwise JUnit doesn't find it."
+  },
+  {
+    "id": "fix-09",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Every customer got the same phone",
+    "question": "Only customer 7 was supposed to get a new phone number. Now all 50 customers have the same one.",
+    "file": "update.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "UPDATE customer",
+      "SET phone_number = '12345678'"
+    ],
+    "line": "WHERE id > 0;",
+    "after": [],
+    "accept": [
+      "WHERE id = 7;",
+      "WHERE id = 7"
+    ],
+    "explanation": "UPDATE without a precise WHERE hits all rows. WHERE id = 7 hits only one.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-10",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Most expensive first",
+    "question": "The list should show the most expensive cars first.",
+    "file": "cars.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "ORDER BY base_price;",
+    "after": [],
+    "accept": [
+      "ORDER BY base_price DESC;",
+      "ORDER BY base_price DESC"
+    ],
+    "explanation": "ORDER BY sorts ascending (ASC) by default. DESC gives the highest first.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-11",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Number per brand",
+    "question": "The query should show the number of cars per brand but gives an error.",
+    "file": "brands.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, COUNT(*)"
+    ],
+    "line": "FROM car;",
+    "after": [],
+    "accept": [
+      "FROM car GROUP BY brand;",
+      "FROM car GROUP BY brand"
+    ],
+    "explanation": "When you mix an ordinary column and an aggregate function, you have to group by the column with GROUP BY.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-12",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "WHERE or HAVING",
+    "question": "Show customers whose contracts together cost more than 6,000 kr.",
+    "file": "bigcustomers.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer_id, SUM(monthly_price)",
+      "FROM contract",
+      "GROUP BY customer_id"
+    ],
+    "line": "WHERE SUM(monthly_price) > 6000;",
+    "after": [],
+    "accept": [
+      "HAVING SUM(monthly_price) > 6000;",
+      "HAVING SUM(monthly_price) > 6000"
+    ],
+    "explanation": "WHERE filters rows before the grouping. Conditions on aggregates such as SUM must be in HAVING.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-13",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Cars without a contract",
+    "question": "The list should show all cars, including those without a contract.",
+    "file": "fleet.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.id, contract.id",
+      "FROM car"
+    ],
+    "line": "JOIN contract ON contract.car_id = car.id;",
+    "after": [],
+    "accept": [
+      "LEFT JOIN contract ON contract.car_id = car.id;",
+      "LEFT JOIN contract ON car.id = contract.car_id;",
+      "LEFT OUTER JOIN contract ON contract.car_id = car.id;",
+      "LEFT OUTER JOIN contract ON car.id = contract.car_id;",
+      "LEFT JOIN contract ON contract.car_id = car.id",
+      "LEFT JOIN contract ON car.id = contract.car_id"
+    ],
+    "explanation": "JOIN (INNER) only shows cars with a contract. LEFT JOIN keeps all cars and puts NULL where there is no contract.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-14",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "th:text",
+    "question": "The page shows the text ${car.brand} instead of the brand.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 18,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td>${car.brand}</td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td th:text=\"${car.brand}\"></td>"
+    ],
+    "explanation": "Thymeleaf only evaluates expressions in th: attributes. th:text sets the element's text to the value."
+  },
+  {
+    "id": "fix-15",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "th:each",
+    "question": "The table is empty, and Thymeleaf gives an error.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 17,
+    "before": [],
+    "line": "<tr th:each=\"${cars}\">",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "explanation": "th:each needs a variable for each element: \"car : ${cars}\"."
+  },
+  {
+    "id": "fix-16",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "The form field",
+    "question": "The monthly price isn't sent to the controller. Fix the highlighted line with th:field.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/contracts}\" th:object=\"${contract}\" method=\"post\">"
+    ],
+    "line": "    <input type=\"number\" th:value=\"*{monthlyPrice}\">",
+    "after": [
+      "    <button>Save</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"number\" th:field=\"*{monthlyPrice}\">",
+      "<input th:field=\"*{monthlyPrice}\" type=\"number\">"
+    ],
+    "explanation": "th:field sets name, id and value, so the field is submitted and bound to the object."
+  },
+  {
+    "id": "fix-17",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "CSS",
+    "question": "The button doesn't turn red.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      ".knap {"
+    ],
+    "line": "    colour: red;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: red;"
+    ],
+    "explanation": "CSS uses American spelling: color. An unknown property is simply ignored."
+  },
+  {
+    "id": "fix-18",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The image's alt text",
+    "question": "The image has no alt text, so screen readers can't describe it. Add alt=\"Car\".",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [],
+    "line": "<img src=\"car.png\">",
+    "after": [],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Car\">",
+      "<img alt=\"Car\" src=\"car.png\">"
+    ],
+    "explanation": "The alt text describes the image to blind users and is shown if the image can't be loaded. It is part of universal design."
+  },
+  {
+    "id": "fix-19",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Semicolon in CSS",
+    "question": "The font size isn't applied, and the color below it doesn't work either.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      "p {"
+    ],
+    "line": "    font-size: 16px",
+    "after": [
+      "    color: black;",
+      "}"
+    ],
+    "accept": [
+      "font-size: 16px;"
+    ],
+    "explanation": "Every CSS property must end with a semicolon. Without it the next line becomes part of the value, and both fail."
+  },
+  {
+    "id": "fix-20",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The link's href",
+    "question": "The link to the car page doesn't work.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<a hrf=\"/cars\">Cars</a>",
+    "after": [],
+    "accept": [
+      "<a href=\"/cars\">Cars</a>"
+    ],
+    "explanation": "The attribute is called href. The browser ignores attributes it doesn't know."
+  },
+  {
+    "id": "fix-21",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link with Thymeleaf",
+    "question": "The link points to the wrong address when the app is deployed under a context path. Use Thymeleaf's link expression.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<a th:href=\"/cars\">Cars</a>",
+    "after": [],
+    "accept": [
+      "<a th:href=\"@{/cars}\">Cars</a>"
+    ],
+    "explanation": "@{...} is Thymeleaf's link expression. It adds the context path, so the link works wherever the app is deployed."
+  },
+  {
+    "id": "fix-22",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Class selector",
+    "question": "The rule doesn't hit the buttons with class=\"knap\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "knap {",
+    "after": [
+      "    background: navy;",
+      "}"
+    ],
+    "accept": [
+      ".knap {"
+    ],
+    "explanation": "A class is selected with a dot: .knap. Without the dot CSS looks for a <knap> element."
+  },
+  {
+    "id": "fix-23",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Closing the heading",
+    "question": "The page looks wrong because the heading isn't closed properly.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "<h1>Bilabonnement</h2>",
+    "after": [],
+    "accept": [
+      "<h1>Bilabonnement</h1>"
+    ],
+    "explanation": "An opened element must be closed with the same tag. <h1> is closed with </h1>."
+  },
+  {
+    "id": "fix-24",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Units in CSS",
+    "question": "The text doesn't get bigger.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "h1 {"
+    ],
+    "line": "    font-size: 32;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 32px;"
+    ],
+    "explanation": "CSS numbers need a unit (px, em, rem, %). Only 0 can be written without one."
+  },
+  {
+    "id": "fix-25",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The button",
+    "question": "The button isn't shown.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [],
+    "line": "<buton>Save</buton>",
+    "after": [],
+    "accept": [
+      "<button>Save</button>"
+    ],
+    "explanation": "The element is called button. The browser shows unknown tags as plain text."
+  },
+  {
+    "id": "fix-26",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "th:if",
+    "question": "The message \"No cars\" should only be shown when the list is empty.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [],
+    "line": "<p th:if=\"${cars}\">No cars</p>",
+    "after": [],
+    "accept": [
+      "<p th:if=\"${cars.isEmpty()}\">No cars</p>",
+      "<p th:if=\"${#lists.isEmpty(cars)}\">No cars</p>"
+    ],
+    "explanation": "th:if shows the element if the expression is true. Here it must be a condition that is true when the list is empty: ${cars.isEmpty()}."
+  },
+  {
+    "id": "fix-27",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "The form's method",
+    "question": "The form sends data as GET, so the fields appear in the address. It should send POST.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "<form th:action=\"@{/contracts}\" method=\"get\">",
+    "after": [
+      "    <button>Save</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/contracts}\" method=\"post\">"
+    ],
+    "explanation": "Form data that changes something must be sent with POST. GET puts the values in the address."
+  },
+  {
+    "id": "fix-28",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "ID selector",
+    "question": "The rule doesn't hit <div id=\"header\">.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": ".header {",
+    "after": [
+      "    background: navy;",
+      "}"
+    ],
+    "accept": [
+      "#header {"
+    ],
+    "explanation": "An id is selected with #: #header. The dot is for classes."
+  },
+  {
+    "id": "fix-29",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Flexbox",
+    "question": "The menu items are stacked instead of side by side.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {"
+    ],
+    "line": "    display: flexbox;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: flex;"
+    ],
+    "explanation": "The value is called flex. \"flexbox\" is the name of the layout, not of the value."
+  },
+  {
+    "id": "fix-30",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Centering with margin",
+    "question": "The content should be centered horizontally, with 0 margin at top and bottom.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".side {",
+      "    width: 800px;"
+    ],
+    "line": "    margin: auto 0;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 0 auto;"
+    ],
+    "explanation": "margin: 0 auto gives 0 at top/bottom and auto at the sides, so the block is centered. The first value is top/bottom, the second right/left."
+  },
+  {
+    "id": "fix-31",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Link with id",
+    "question": "The link to the individual car doesn't include the car's id.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td><a th:href=\"@{/cars/car.id}\">View car</a></td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">View car</a></td>",
+      "<td><a th:href=\"@{'/cars/'+${car.id}}\">View car</a></td>"
+    ],
+    "explanation": "The path variable is written in {id} and gets its value in the parentheses afterwards: @{/cars/{id}(id=${car.id})}."
+  },
+  {
+    "id": "fix-32",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Mobile view",
+    "question": "The mobile style should apply on screens up to 600 px, but it only works on large screens.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "@media (min-width: 600px) {",
+    "after": [
+      "    nav { display: none; }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {"
+    ],
+    "explanation": "max-width means \"up to\". Mobile styles belong to small screens, so you use max-width."
+  },
+  {
+    "id": "fix-33",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Label and input",
+    "question": "When you click the text \"Email\", the cursor doesn't move into the field.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 6,
+    "before": [],
+    "line": "<label for=\"mail\">Email</label>",
+    "after": [
+      "<input id=\"email\" type=\"email\">"
+    ],
+    "accept": [
+      "<label for=\"email\">Email</label>"
+    ],
+    "explanation": "for must equal the input's id. Then they are linked, and screen readers can read it aloud."
+  },
+  {
+    "id": "fix-34",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Hover",
+    "question": "The button doesn't change color when the mouse is over it.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 7,
+    "before": [],
+    "line": ".knap::hover {",
+    "after": [
+      "    background: darkred;",
+      "}"
+    ],
+    "accept": [
+      ".knap:hover {"
+    ],
+    "explanation": "Pseudo-classes like :hover have one colon. Two colons are for pseudo-elements like ::before."
+  },
+  {
+    "id": "fix-35",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Three columns",
+    "question": "The grid should have three equal columns, but only two are shown.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 5,
+    "before": [
+      ".biler {",
+      "    display: grid;"
+    ],
+    "line": "    grid-template-columns: 1fr 1fr;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: 1fr 1fr 1fr;",
+      "grid-template-columns: repeat(3, 1fr);",
+      "grid-template-columns: repeat(3,1fr);"
+    ],
+    "explanation": "Each value is one column. 1fr 1fr 1fr or repeat(3, 1fr) gives three equal ones."
+  },
+  {
+    "id": "fix-36",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Class by condition",
+    "question": "The row should have the class \"udlejet\" (rented) when the car is rented, without losing its other classes.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "<tr th:class=\"${car.rented} ? 'udlejet'\">",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>"
+    ],
+    "accept": [
+      "<tr th:classappend=\"${car.rented} ? 'udlejet'\">",
+      "<tr th:classappend=\"${car.rented ? 'udlejet' : ''}\">"
+    ],
+    "explanation": "th:classappend adds a class to the existing ones. th:class would replace them."
+  },
+  {
+    "id": "fix-37",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Validation error",
+    "question": "The validation error for the name isn't shown.",
+    "file": "contract-form.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<input th:field=\"*{name}\">"
+    ],
+    "line": "<span th:error=\"*{name}\"></span>",
+    "after": [],
+    "accept": [
+      "<span th:errors=\"*{name}\"></span>"
+    ],
+    "explanation": "In Thymeleaf it is called th:errors (plural). It shows the errors from BindingResult for the field."
+  },
+  {
+    "id": "fix-38",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Descendant selector",
+    "question": "All links in the menu should be white, including those in the sublists. Right now the rule only hits the top ones.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "nav > a {",
+    "after": [
+      "    color: white;",
+      "}"
+    ],
+    "accept": [
+      "nav a {"
+    ],
+    "explanation": "A space selects all descendants. > selects only direct children."
+  },
+  {
+    "id": "fix-39",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Add two numbers",
+    "question": "Write the line so the method returns the sum of a and b.",
+    "file": "Calculator.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "public int sum(int a, int b) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return a + b;",
+      "return b + a;"
+    ],
+    "explanation": "The method has the return type int, so it must return an integer with return.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-40",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "The loop goes too far",
+    "question": "Yet another loop that doesn't know when to stop: `IndexOutOfBoundsException`.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 12,
+    "before": [
+      "public void printAll(List<Car> cars) {"
+    ],
+    "line": "    for (int i = 0; i <= cars.size(); i++) {",
+    "after": [
+      "        System.out.println(cars.get(i));",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "for (int i = 0; i < cars.size(); i++) {",
+      "for (int i = 0; i <= cars.size() - 1; i++) {"
+    ],
+    "explanation": "The index starts at 0, so the last element has index size() - 1. Use < instead of <=."
+  },
+  {
+    "id": "fix-41",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "The length of a text",
+    "question": "Write the line so the method returns the number of characters in text.",
+    "file": "TextUtil.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public int count(String text) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return text.length();"
+    ],
+    "explanation": "String has the method length() (with parentheses). Arrays are the ones that have length without parentheses.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-42",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Of age",
+    "question": "He turns 18 today and wants to rent a car, but the system rejects him. The rule is 18 or older.",
+    "file": "RentalService.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "public boolean canRent(int age) {"
+    ],
+    "line": "    return age > 18;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return age >= 18;",
+      "return 18 <= age;",
+      "return !(age < 18);"
+    ],
+    "explanation": "> excludes 18. Use >= for \"18 or older\"."
+  },
+  {
+    "id": "fix-43",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Create a list",
+    "question": "Write the line that creates an empty ArrayList of Car named cars.",
+    "file": "Garage.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "public class Garage {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "List<Car> cars = new ArrayList<>();",
+      "List<Car> cars = new ArrayList<Car>();",
+      "ArrayList<Car> cars = new ArrayList<>();"
+    ],
+    "explanation": "Use the interface List as the type and new ArrayList<>() to create it.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-44",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Forgot new",
+    "question": "The code doesn't compile. It should create a Car, but something is missing.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public static void main(String[] args) {"
+    ],
+    "line": "    Car car = Car(\"Volvo\", 4000);",
+    "after": [
+      "    System.out.println(car);",
+      "}"
+    ],
+    "accept": [
+      "Car car = new Car(\"Volvo\", 4000);"
+    ],
+    "explanation": "Objects are created with new and the constructor."
+  },
+  {
+    "id": "fix-45",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Getter",
+    "question": "Write the line so getBrand() returns the field brand.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "public String getBrand() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return brand;",
+      "return this.brand;"
+    ],
+    "explanation": "A getter simply returns the value of the field.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-46",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Setter that doesn't work",
+    "question": "You call `setBrand(\"Ford\")`, and brand is still null. Where did the Ford go?",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 18,
+    "before": [
+      "public void setBrand(String brand) {"
+    ],
+    "line": "    brand = brand;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "this.brand = brand;"
+    ],
+    "explanation": "The parameter shadows the field. brand = brand assigns the parameter to itself. Use this.brand."
+  },
+  {
+    "id": "fix-47",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "For-each",
+    "question": "Write the line that loops through the list cars with a for-each loop and calls the variable car.",
+    "file": "Garage.java",
+    "lang": "java",
+    "startLine": 10,
+    "before": [
+      "public void printAll() {"
+    ],
+    "line": "",
+    "after": [
+      "        System.out.println(car.getBrand());",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "for (Car car : cars) {"
+    ],
+    "explanation": "For-each: for (Type name : collection).",
+    "mode": "write"
+  },
+  {
+    "id": "fix-48",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Integer division",
+    "question": "The average of 5 divided by 2 should be 2.5, but Java says 2.0.",
+    "file": "Stats.java",
+    "lang": "java",
+    "startLine": 7,
+    "before": [
+      "public double average(int total, int count) {"
+    ],
+    "line": "    return total / count;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return (double) total / count;",
+      "return total / (double) count;",
+      "return 1.0 * total / count;",
+      "return total * 1.0 / count;"
+    ],
+    "explanation": "Two ints give integer division. Cast one of them to double before dividing."
+  },
+  {
+    "id": "fix-49",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Get all cars",
+    "question": "The method should respond to GET /cars but only responds to POST. Fix the annotation.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 11,
+    "before": [
+      "@Controller",
+      "public class CarController {"
+    ],
+    "line": "    @PostMapping(\"/cars\")",
+    "after": [
+      "    public String list(Model model) {"
+    ],
+    "accept": [
+      "@GetMapping(\"/cars\")",
+      "@RequestMapping(value = \"/cars\", method = RequestMethod.GET)",
+      "@RequestMapping(\"/cars\")"
+    ],
+    "explanation": "@GetMapping is used to fetch data. @PostMapping is used when a form is submitted."
+  },
+  {
+    "id": "fix-50",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Send data to Thymeleaf",
+    "question": "Write the line that makes the list cars available in the template under the name \"cars\".",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 14,
+    "before": [
+      "    public String list(Model model) {",
+      "        List<Car> cars = carService.findAll();"
+    ],
+    "line": "",
+    "after": [
+      "        return \"cars\";",
+      "    }"
+    ],
+    "accept": [
+      "model.addAttribute(\"cars\", cars);"
+    ],
+    "explanation": "Model.addAttribute(name, value) makes data available in Thymeleaf as ${cars}.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-51",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "The template's name",
+    "question": "The page gives an error: Template might not exist. Fix the return value.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 16,
+    "before": [
+      "    public String list(Model model) {",
+      "        model.addAttribute(\"cars\", carService.findAll());"
+    ],
+    "line": "        return \"cars.html\";",
+    "after": [
+      "    }"
+    ],
+    "accept": [
+      "return \"cars\";"
+    ],
+    "explanation": "Spring Boot and Thymeleaf add the prefix templates/ and the suffix .html themselves. Return only the name."
+  },
+  {
+    "id": "fix-52",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Constructor injection",
+    "question": "Write the line that stores carRepository in the field.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "    public CarService(CarRepository carRepository) {"
+    ],
+    "line": "",
+    "after": [
+      "    }"
+    ],
+    "accept": [
+      "this.carRepository = carRepository;"
+    ],
+    "explanation": "Constructor injection: Spring gives the constructor its dependencies, and they are stored in a final field.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-53",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Null check",
+    "question": "The code throws NullPointerException when the name is null.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 21,
+    "before": [
+      "public boolean hasName(Car car) {"
+    ],
+    "line": "    return !car.getName().equals(null);",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return car.getName() != null;",
+      "return null != car.getName();"
+    ],
+    "explanation": "Never call methods on an object that can be null. Compare with == or !=."
+  },
+  {
+    "id": "fix-54",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Compare status",
+    "question": "The car has been sold, but `isSold` claims the opposite.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 30,
+    "before": [
+      "public boolean isSold() {"
+    ],
+    "line": "    return status == \"SOLD\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"SOLD\".equals(status);",
+      "return status.equals(\"SOLD\");",
+      "return status.equalsIgnoreCase(\"SOLD\");"
+    ],
+    "explanation": "Strings are compared with equals(), not ==."
+  },
+  {
+    "id": "fix-55",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Invalid price",
+    "question": "Write the line that throws an IllegalArgumentException with the text \"Price must be positive\".",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 24,
+    "before": [
+      "public void setPrice(double price) {",
+      "    if (price <= 0) {"
+    ],
+    "line": "",
+    "after": [
+      "    }",
+      "    this.price = price;",
+      "}"
+    ],
+    "accept": [
+      "throw new IllegalArgumentException(\"Price must be positive\");"
+    ],
+    "explanation": "Use throw new ... to abort the method with an exception when input is invalid.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-56",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "The main method",
+    "question": "You press the green arrow in IntelliJ, and nothing happens. The program has no proper start.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public class Main {"
+    ],
+    "line": "    public void main(String[] args) {",
+    "after": [
+      "        System.out.println(\"Hello\");",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "public static void main(String[] args) {"
+    ],
+    "explanation": "Java starts in public static void main(String[] args)."
+  },
+  {
+    "id": "fix-57",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Interface",
+    "question": "The class ElectricCar must fulfil the interface Vehicle.",
+    "file": "ElectricCar.java",
+    "lang": "java",
+    "startLine": 1,
+    "before": [],
+    "line": "public class ElectricCar extends Vehicle {",
+    "after": [
+      "    @Override",
+      "    public int getRange() { return 400; }",
+      "}"
+    ],
+    "accept": [
+      "public class ElectricCar implements Vehicle {"
+    ],
+    "explanation": "A class implements an interface with implements. extends is used for inheritance from a class."
+  },
+  {
+    "id": "fix-58",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Call the superclass",
+    "question": "Write the line that passes brand on to the superclass constructor.",
+    "file": "Truck.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "    public Truck(String brand, int load) {"
+    ],
+    "line": "",
+    "after": [
+      "        this.load = load;",
+      "    }"
+    ],
+    "accept": [
+      "super(brand);"
+    ],
+    "explanation": "super(...) calls the superclass constructor and must be the first line in the constructor.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-59",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Override toString",
+    "question": "Write the annotation that shows that the method overrides toString() from Object.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 40,
+    "before": [],
+    "line": "",
+    "after": [
+      "public String toString() {",
+      "    return brand + \" \" + model;",
+      "}"
+    ],
+    "accept": [
+      "@Override"
+    ],
+    "explanation": "@Override makes the compiler check that the method really overrides a method from the superclass.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-60",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Semicolon",
+    "question": "Everything is right except one character, and the compiler is furious.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 41,
+    "before": [
+      "public String toString() {"
+    ],
+    "line": "    return brand + \" \" + model",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return brand + \" \" + model;"
+    ],
+    "explanation": "Every statement in Java ends with a semicolon."
+  },
+  {
+    "id": "fix-61",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Find a car",
+    "question": "Write the line that returns the car with id from repository, or null if it doesn't exist.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 17,
+    "before": [
+      "public Car find(Long id) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return carRepository.findById(id).orElse(null);"
+    ],
+    "explanation": "findById() returns an Optional. orElse(null) gives the car, or null if it doesn't exist.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-62",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Repository",
+    "question": "Write the line that makes CarRepository a Spring Data JPA repository for Car with a key of type Long.",
+    "file": "CarRepository.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "import org.springframework.data.jpa.repository.JpaRepository;",
+      ""
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "public interface CarRepository extends JpaRepository<Car, Long> {"
+    ],
+    "explanation": "A Spring Data repository is an interface that extends JpaRepository<Entity, IdType>.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-63",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Primary key",
+    "question": "Write the annotation that makes id the entity's primary key.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "@Entity",
+      "public class Car {"
+    ],
+    "line": "",
+    "after": [
+      "    private Long id;"
+    ],
+    "accept": [
+      "@Id"
+    ],
+    "explanation": "@Id marks the primary key. It is often combined with @GeneratedValue.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-64",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Path variable",
+    "question": "The address is /cars/7, but Spring looks for id somewhere else. Fix the parameter.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 27,
+    "before": [
+      "    @GetMapping(\"/cars/{id}\")"
+    ],
+    "line": "    public String show(@RequestParam Long id, Model model) {",
+    "after": [
+      "        model.addAttribute(\"car\", carService.find(id));",
+      "        return \"car\";",
+      "    }"
+    ],
+    "accept": [
+      "public String show(@PathVariable Long id, Model model) {"
+    ],
+    "explanation": "{id} in the path is read with @PathVariable. @RequestParam reads ?id=7 in the address."
+  },
+  {
+    "id": "fix-65",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Save form",
+    "question": "Write the annotation so the method receives the form, which is sent with POST to /cars/save.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 33,
+    "before": [],
+    "line": "",
+    "after": [
+      "public String save(@ModelAttribute Car car) {",
+      "    carService.save(car);"
+    ],
+    "accept": [
+      "@PostMapping(\"/cars/save\")"
+    ],
+    "explanation": "Forms are sent with POST, so the method needs @PostMapping.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-66",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Redirect after saving",
+    "question": "Write the line that sends the user on to /cars after the car has been saved.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 35,
+    "before": [
+      "    carService.save(car);"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "After a POST you send the user on with redirect:, so the page isn't submitted again on refresh.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-67",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Redirect without a colon",
+    "question": "After saving, the user gets an error instead of the list. One character is missing.",
+    "file": "CarController.java",
+    "lang": "java",
+    "startLine": 36,
+    "before": [
+      "    carService.save(car);"
+    ],
+    "line": "    return \"redirect/cars\";",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return \"redirect:/cars\";"
+    ],
+    "explanation": "The prefix is redirect: with a colon."
+  },
+  {
+    "id": "fix-68",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Last element",
+    "question": "The code throws ArrayIndexOutOfBoundsException. Fix the line so it gets the last name.",
+    "file": "Names.java",
+    "lang": "java",
+    "startLine": 5,
+    "before": [
+      "String[] names = {\"Anna\", \"Bo\", \"Carl\"};"
+    ],
+    "line": "String last = names[names.length];",
+    "after": [
+      "System.out.println(last);"
+    ],
+    "accept": [
+      "String last = names[names.length - 1];"
+    ],
+    "explanation": "The last index is length - 1."
+  },
+  {
+    "id": "fix-69",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Stock",
+    "question": "Write the line that creates a Map from String to Integer called stock.",
+    "file": "Stock.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public class Stock {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "Map<String, Integer> stock = new HashMap<>();",
+      "private Map<String, Integer> stock = new HashMap<>();",
+      "private final Map<String, Integer> stock = new HashMap<>();",
+      "Map<String, Integer> stock = new HashMap<String, Integer>();"
+    ],
+    "explanation": "Map<Key, Value> with HashMap as the implementation.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-70",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "Count one up",
+    "question": "Write the line that adds 1 to the stock number for \"Volvo\" in stock.",
+    "file": "Stock.java",
+    "lang": "java",
+    "startLine": 11,
+    "before": [
+      "public void addVolvo() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "stock.put(\"Volvo\", stock.get(\"Volvo\") + 1);",
+      "stock.merge(\"Volvo\", 1, Integer::sum);"
+    ],
+    "explanation": "You can't use ++ on stock.get(). Read the value, add 1 and put it back.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-71",
+    "topicId": "prog",
+    "difficultyId": 0,
+    "title": "Infinite loop",
+    "question": "The program hangs, and the fan is roaring. Write the line that is missing in the loop.",
+    "file": "Loop.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "int i = 0;",
+      "while (i < 10) {",
+      "    System.out.println(i);"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "i++;",
+      "i += 1;",
+      "i = i + 1;",
+      "++i;"
+    ],
+    "explanation": "Unless i is incremented, the condition is always true, and the loop never stops.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-72",
+    "topicId": "prog",
+    "difficultyId": 1,
+    "title": "The field is public",
+    "question": "Every class can change brand directly. Fix the line so the field is encapsulated.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 4,
+    "before": [
+      "public class Car {"
+    ],
+    "line": "    public String brand;",
+    "after": [
+      "    public String getBrand() { return brand; }",
+      "}"
+    ],
+    "accept": [
+      "private String brand;"
+    ],
+    "explanation": "Encapsulation: fields are private, and you use getters and setters."
+  },
+  {
+    "id": "fix-73",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Abstract method",
+    "question": "Write the line that declares an abstract method calculatePrice() without a body that returns a double.",
+    "file": "Vehicle.java",
+    "lang": "java",
+    "startLine": 3,
+    "before": [
+      "public abstract class Vehicle {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "public abstract double calculatePrice();",
+      "abstract double calculatePrice();",
+      "protected abstract double calculatePrice();"
+    ],
+    "explanation": "An abstract method has no body. The subclasses must implement it.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-74",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Polymorphism",
+    "question": "The variable should be able to hold any kind of Vehicle, but the code can't take a Truck.",
+    "file": "Main.java",
+    "lang": "java",
+    "startLine": 6,
+    "before": [
+      "public static void main(String[] args) {"
+    ],
+    "line": "    Car vehicle = new Truck(\"Scania\");",
+    "after": [
+      "    System.out.println(vehicle.calculatePrice());",
+      "}"
+    ],
+    "accept": [
+      "Vehicle vehicle = new Truck(\"Scania\");"
+    ],
+    "explanation": "The variable's type must be the superclass (or the interface) so it can point to all subclasses."
+  },
+  {
+    "id": "fix-75",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Stream",
+    "question": "Write the line that returns a list of the cars where getPrice() is below 100000.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 22,
+    "before": [
+      "public List<Car> cheap(List<Car> cars) {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "return cars.stream().filter(c -> c.getPrice() < 100000).toList();",
+      "return cars.stream().filter(c -> c.getPrice() < 100000).collect(Collectors.toList());",
+      "return cars.stream().filter(car -> car.getPrice() < 100000).toList();",
+      "return cars.stream().filter(car -> car.getPrice() < 100000).collect(Collectors.toList());"
+    ],
+    "explanation": "stream().filter(condition) keeps the elements where the condition is true.",
+    "mode": "write",
+    "pattern": "^returncars\\.stream\\(\\)\\.filter\\(\\(?(\\w+)\\)?->\\1\\.getPrice\\(\\)<100_?000\\)\\.(toList\\(\\)|collect\\(Collectors\\.toList\\(\\)\\));$"
+  },
+  {
+    "id": "fix-76",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Copy of a list",
+    "question": "The method was supposed to sort a copy, but the original list is sorted too.",
+    "file": "CarService.java",
+    "lang": "java",
+    "startLine": 29,
+    "before": [
+      "public List<Car> sortedByPrice(List<Car> cars) {"
+    ],
+    "line": "    List<Car> copy = cars;",
+    "after": [
+      "    copy.sort(Comparator.comparingDouble(Car::getPrice));",
+      "    return copy;",
+      "}"
+    ],
+    "accept": [
+      "List<Car> copy = new ArrayList<>(cars);"
+    ],
+    "explanation": "copy = cars only copies the reference. Create a new list with new ArrayList<>(cars)."
+  },
+  {
+    "id": "fix-77",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Try-with-resources",
+    "question": "The file is never closed if an error occurs. Fix the line so reader is closed automatically (change only this line).",
+    "file": "FileLoader.java",
+    "lang": "java",
+    "startLine": 8,
+    "before": [
+      "public String load(Path path) throws IOException {"
+    ],
+    "line": "    BufferedReader reader = Files.newBufferedReader(path);",
+    "after": [
+      "        return reader.readLine();",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "try (BufferedReader reader = Files.newBufferedReader(path)) {"
+    ],
+    "explanation": "try-with-resources closes the resource automatically, even when an error occurs."
+  },
+  {
+    "id": "fix-78",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Unit test",
+    "question": "Write the line that checks that sum(2, 3) gives 5 (JUnit 5, expected value first).",
+    "file": "CalculatorTest.java",
+    "lang": "java",
+    "startLine": 9,
+    "before": [
+      "@Test",
+      "void sumAddsNumbers() {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "assertEquals(5, new Calculator().sum(2, 3));",
+      "assertEquals(5, calculator.sum(2, 3));"
+    ],
+    "explanation": "assertEquals(expected, actual). The test should fail if the method calculates wrong.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-79",
+    "topicId": "prog",
+    "difficultyId": 2,
+    "title": "Equals without hashCode",
+    "question": "A HashSet contains the same car twice, although `equals()` says they are equal. Write the missing line.",
+    "file": "Car.java",
+    "lang": "java",
+    "startLine": 50,
+    "before": [
+      "@Override",
+      "public boolean equals(Object o) {",
+      "    return o instanceof Car c && c.id.equals(id);",
+      "}",
+      "",
+      "@Override"
+    ],
+    "line": "",
+    "after": [
+      "    return Objects.hash(id);",
+      "}"
+    ],
+    "accept": [
+      "public int hashCode() {"
+    ],
+    "explanation": "If you override equals(), you must also override hashCode() with the same fields.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-80",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Cheapest first",
+    "question": "The list should show the cheapest cars first but shows the most expensive ones.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "ORDER BY base_price DESC;",
+    "after": [],
+    "accept": [
+      "ORDER BY base_price ASC;",
+      "ORDER BY base_price ASC",
+      "ORDER BY base_price;",
+      "ORDER BY base_price"
+    ],
+    "explanation": "ORDER BY sorts ascending by default (ASC). DESC reverses the order.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-81",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Tesla only",
+    "question": "Write the line that only fetches cars of the brand Tesla.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "WHERE brand = 'Tesla';",
+      "WHERE brand = 'Tesla'",
+      "WHERE brand = 'tesla';",
+      "WHERE brand = 'tesla'"
+    ],
+    "explanation": "WHERE filters rows. Text goes in single quotes.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-82",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Count the cars",
+    "question": "Write the line that counts all cars in the table car.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car;"
+    ],
+    "accept": [
+      "SELECT COUNT(*)",
+      "SELECT COUNT(id)",
+      "SELECT COUNT(1)",
+      "SELECT COUNT(*) AS total_count",
+      "SELECT COUNT(*) AS total"
+    ],
+    "explanation": "COUNT(*) counts rows.",
+    "ignoreCase": true,
+    "mode": "write",
+    "pattern": "^SELECTCOUNT\\((\\*|\\w+)\\)(AS\\w+)?$"
+  },
+  {
+    "id": "fix-83",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Wrong column",
+    "question": "The query fails with Unknown column.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "SELECT brand, model, price",
+    "after": [
+      "FROM car",
+      "ORDER BY brand;"
+    ],
+    "accept": [
+      "SELECT brand, model, base_price"
+    ],
+    "explanation": "The column is called base_price, not price. Check the ERD for the right names.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-84",
+    "topicId": "sql",
+    "difficultyId": 0,
+    "title": "Add a location",
+    "question": "Write the line with the values that saves the location Aarhus Syd, Sydvej 5, with zip_code_id 3.",
+    "file": "insert.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "INSERT INTO location (name, street_address, zip_code_id)"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "VALUES ('Aarhus Syd', 'Sydvej 5', 3);",
+      "VALUES ('Aarhus Syd', 'Sydvej 5', 3)"
+    ],
+    "explanation": "INSERT INTO ... VALUES (...) must have the values in the same order as the columns.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-85",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Average price",
+    "question": "The query shows all cars instead of one average per brand.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, AVG(base_price) AS avg_price",
+      "FROM car"
+    ],
+    "line": "GROUP BY model;",
+    "after": [],
+    "accept": [
+      "GROUP BY brand;",
+      "GROUP BY brand"
+    ],
+    "explanation": "Group by what is in SELECT without an aggregate: brand.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-86",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Brands with many cars",
+    "question": "Write the line that only shows brands with more than 5 cars.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, COUNT(*) AS total_count",
+      "FROM car",
+      "GROUP BY brand"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "HAVING COUNT(*) > 5;",
+      "HAVING COUNT(*) > 5",
+      "HAVING total_count > 5;",
+      "HAVING total_count > 5"
+    ],
+    "explanation": "HAVING filters groups after aggregation. WHERE works before the grouping.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-87",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "WHERE with an aggregate",
+    "question": "The query fails: Invalid use of group function.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer_id, COUNT(*) AS total_count",
+      "FROM contract",
+      "GROUP BY customer_id"
+    ],
+    "line": "WHERE COUNT(*) > 1;",
+    "after": [],
+    "accept": [
+      "HAVING COUNT(*) > 1;",
+      "HAVING COUNT(*) > 1",
+      "HAVING total_count > 1;",
+      "HAVING total_count > 1"
+    ],
+    "explanation": "Aggregates are filtered with HAVING, not WHERE.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-88",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Cars with a contract",
+    "question": "Write the line that connects contract to car (contract.car_id = car.id), so only cars with a contract are shown.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.brand, car.model, contract.start_date",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "JOIN contract ON contract.car_id = car.id;",
+      "JOIN contract ON contract.car_id = car.id",
+      "INNER JOIN contract ON contract.car_id = car.id;",
+      "INNER JOIN contract ON contract.car_id = car.id",
+      "JOIN contract ON car.id = contract.car_id;",
+      "JOIN contract ON car.id = contract.car_id",
+      "INNER JOIN contract ON car.id = contract.car_id;",
+      "INNER JOIN contract ON car.id = contract.car_id"
+    ],
+    "explanation": "JOIN connects tables through the foreign key. ON describes the connection.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-89",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Cars without a contract",
+    "question": "The query should find cars without a contract but finds none. There ARE some.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT car.id, car.brand, car.model",
+      "FROM car",
+      "LEFT JOIN contract ON contract.car_id = car.id"
+    ],
+    "line": "WHERE contract.car_id = NULL;",
+    "after": [],
+    "accept": [
+      "WHERE contract.car_id IS NULL;",
+      "WHERE contract.car_id IS NULL",
+      "WHERE contract.id IS NULL;",
+      "WHERE contract.id IS NULL"
+    ],
+    "explanation": "Never compare with = NULL. Use IS NULL.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-90",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Delete only one contract",
+    "question": "One contract was supposed to be deleted. Now they are all gone. Fix the line so only contract 12 is deleted.",
+    "file": "delete.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "DELETE FROM contract"
+    ],
+    "line": "WHERE id > 0;",
+    "after": [],
+    "accept": [
+      "WHERE id = 12;",
+      "WHERE id = 12"
+    ],
+    "explanation": "DELETE without a precise WHERE deletes all rows that match.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-91",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Return the car",
+    "question": "Write the line that sets return_mileage to 45000 for contract 8.",
+    "file": "update.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "UPDATE contract"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "SET return_mileage = 45000 WHERE id = 8;",
+      "SET return_mileage = 45000 WHERE id = 8",
+      "SET return_mileage=45000 WHERE id=8;"
+    ],
+    "explanation": "UPDATE ... SET ... WHERE. Without WHERE all rows are changed.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-92",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Monthly income",
+    "question": "Write the line that calculates the total monthly price of all contracts and calls it revenue.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM contract;"
+    ],
+    "accept": [
+      "SELECT SUM(monthly_price) AS revenue",
+      "SELECT SUM(monthly_price) revenue"
+    ],
+    "explanation": "SUM() adds values together. AS gives the column a name.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-93",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Search by name",
+    "question": "The search only finds customers called exactly \"an\". Fix the line so it finds all first names starting with An.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT first_name, last_name",
+      "FROM customer"
+    ],
+    "line": "WHERE first_name = 'An%';",
+    "after": [],
+    "accept": [
+      "WHERE first_name LIKE 'An%';",
+      "WHERE first_name LIKE 'An%'"
+    ],
+    "explanation": "The wildcard % only works with LIKE.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-94",
+    "topicId": "sql",
+    "difficultyId": 1,
+    "title": "Sort by two columns",
+    "question": "Write the line that sorts by brand and then by base_price descending.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "ORDER BY brand, base_price DESC;",
+      "ORDER BY brand, base_price DESC",
+      "ORDER BY brand ASC, base_price DESC;",
+      "ORDER BY brand ASC, base_price DESC"
+    ],
+    "explanation": "Several columns in ORDER BY are separated by commas. DESC only applies to the column before it.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-95",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "No duplicate brands",
+    "question": "Write the line that shows each brand only once.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car;"
+    ],
+    "accept": [
+      "SELECT DISTINCT brand"
+    ],
+    "explanation": "DISTINCT removes duplicates.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-96",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Join on the wrong column",
+    "question": "Contracts are shown under the wrong customers.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer.first_name, contract.start_date",
+      "FROM customer"
+    ],
+    "line": "JOIN contract ON contract.id = customer.id;",
+    "after": [],
+    "accept": [
+      "JOIN contract ON contract.customer_id = customer.id;",
+      "JOIN contract ON contract.customer_id = customer.id",
+      "JOIN contract ON customer.id = contract.customer_id;",
+      "JOIN contract ON customer.id = contract.customer_id",
+      "INNER JOIN contract ON contract.customer_id = customer.id;",
+      "INNER JOIN contract ON contract.customer_id = customer.id",
+      "INNER JOIN contract ON customer.id = contract.customer_id;",
+      "INNER JOIN contract ON customer.id = contract.customer_id"
+    ],
+    "explanation": "Connect through the foreign key contract.customer_id, not through the primary keys.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-97",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Most expensive car per brand",
+    "question": "Write the line that finds the highest base_price per brand and calls it max_price.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM car",
+      "GROUP BY brand;"
+    ],
+    "accept": [
+      "SELECT brand, MAX(base_price) AS max_price",
+      "SELECT brand, MAX(base_price) max_price"
+    ],
+    "explanation": "MAX() together with GROUP BY gives one result per group.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-98",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Cars above average",
+    "question": "Write the line that only shows cars whose base_price is higher than the average of all cars (use a subquery).",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, base_price",
+      "FROM car"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "WHERE base_price > (SELECT AVG(base_price) FROM car);",
+      "WHERE base_price > (SELECT AVG(base_price) FROM car)"
+    ],
+    "explanation": "A subquery in parentheses can return a single value you can compare with.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-99",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Damage reports and price",
+    "question": "Write the line that adds up repair_cost per damage report (damage_report_id).",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "FROM damage",
+      "GROUP BY damage_report_id;"
+    ],
+    "accept": [
+      "SELECT damage_report_id, SUM(repair_cost) AS total_cost",
+      "SELECT damage_report_id, SUM(repair_cost)",
+      "SELECT damage_report_id, SUM(repair_cost) AS total",
+      "SELECT damage_report_id, SUM(repair_cost) total_cost"
+    ],
+    "explanation": "GROUP BY with SUM() gives the total price per group.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-100",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Missing grouping",
+    "question": "The query fails with only_full_group_by.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT brand, model, COUNT(*) AS total_count",
+      "FROM car"
+    ],
+    "line": "GROUP BY brand;",
+    "after": [],
+    "accept": [
+      "GROUP BY brand, model;",
+      "GROUP BY brand, model"
+    ],
+    "explanation": "All columns in SELECT that are not aggregates must be in GROUP BY.",
+    "ignoreCase": true
+  },
+  {
+    "id": "fix-101",
+    "topicId": "sql",
+    "difficultyId": 2,
+    "title": "Three tables",
+    "question": "Write the line that connects contract to customer through customer_id.",
+    "file": "query.sql",
+    "lang": "sql",
+    "startLine": 1,
+    "before": [
+      "SELECT customer.first_name, car.brand, contract.monthly_price",
+      "FROM contract",
+      "JOIN car ON contract.car_id = car.id"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "JOIN customer ON contract.customer_id = customer.id;",
+      "JOIN customer ON contract.customer_id = customer.id",
+      "JOIN customer ON customer.id = contract.customer_id;",
+      "JOIN customer ON customer.id = contract.customer_id",
+      "INNER JOIN customer ON contract.customer_id = customer.id;",
+      "INNER JOIN customer ON contract.customer_id = customer.id",
+      "INNER JOIN customer ON customer.id = contract.customer_id;",
+      "INNER JOIN customer ON customer.id = contract.customer_id"
+    ],
+    "explanation": "You can chain several JOINs after each other.",
+    "ignoreCase": true,
+    "mode": "write"
+  },
+  {
+    "id": "fix-102",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Document type",
+    "question": "The browser uses quirks mode. Write the first line in the file.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 1,
+    "before": [],
+    "line": "",
+    "after": [
+      "<html lang=\"en\">"
+    ],
+    "accept": [
+      "<!DOCTYPE html>",
+      "<!doctype html>"
+    ],
+    "explanation": "<!DOCTYPE html> tells the browser that the page is HTML5.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-103",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The page's language",
+    "question": "Screen readers pronounce the text wrong. Write the line that sets the language to English on the html element.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "<!DOCTYPE html>"
+    ],
+    "line": "",
+    "after": [
+      "<head>"
+    ],
+    "accept": [
+      "<html lang=\"en\">"
+    ],
+    "explanation": "The lang attribute on html tells the browser and screen reader which language the page is in.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-104",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The page's title",
+    "question": "The browser tab shows no title. Write the line that sets the title to Cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "<head>",
+      "    <meta charset=\"UTF-8\">"
+    ],
+    "line": "",
+    "after": [
+      "</head>"
+    ],
+    "accept": [
+      "<title>Cars</title>"
+    ],
+    "explanation": "<title> in head is shown in the browser tab and in search results.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-105",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Character set",
+    "question": "The Danish letters are shown wrong. Write the line that sets the character set to UTF-8.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "<head>"
+    ],
+    "line": "",
+    "after": [
+      "    <title>Cars</title>",
+      "</head>"
+    ],
+    "accept": [
+      "<meta charset=\"UTF-8\">",
+      "<meta charset=\"utf-8\">"
+    ],
+    "explanation": "meta charset tells the browser how the text is encoded.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-106",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Viewport",
+    "question": "The page is tiny and zoomed out on mobile. Write the line that makes the page responsive.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 5,
+    "before": [
+      "<head>",
+      "    <meta charset=\"UTF-8\">"
+    ],
+    "line": "",
+    "after": [
+      "    <title>Cars</title>",
+      "</head>"
+    ],
+    "accept": [
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    ],
+    "explanation": "The viewport meta tag makes the phone use the device's own width.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-107",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Heading",
+    "question": "The page should have an h1 heading with the text Our cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<h1>Our cars</h1>"
+    ],
+    "explanation": "h1 is the page's most important heading. There is normally only one per page.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-108",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "List",
+    "question": "The list isn't shown as bullet points. Fix the line so it uses an unordered list.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<li>Tesla</li>",
+      "<li>Volvo</li>"
+    ],
+    "line": "<list>",
+    "after": [
+      "</ul>"
+    ],
+    "accept": [
+      "<ul>"
+    ],
+    "explanation": "<ul> is an unordered list, and <li> are the items. There is no element called list."
+  },
+  {
+    "id": "fix-109",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Paragraph",
+    "question": "The text should be a paragraph, but HTML doesn't know that tag.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <paragraph>Welcome to our site</paragraph>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p>Welcome to our site</p>"
+    ],
+    "explanation": "A paragraph is called <p>."
+  },
+  {
+    "id": "fix-110",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Image",
+    "question": "Write the line that shows the image car.png with the alt text \"Red car\".",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Red car\">",
+      "<img alt=\"Red car\" src=\"car.png\">",
+      "<img src=\"car.png\" alt=\"Red car\" />"
+    ],
+    "explanation": "img has no closing tag. src points to the file, and alt describes the image for screen readers.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-111",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The image's source",
+    "question": "The image isn't shown.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <img source=\"car.png\" alt=\"Red car\">",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img src=\"car.png\" alt=\"Red car\">",
+      "<img src=\"car.png\" alt=\"Red car\" />"
+    ],
+    "explanation": "The attribute is called src, not source."
+  },
+  {
+    "id": "fix-112",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link",
+    "question": "Write the line that makes a link to /cars with the text See cars.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<nav>"
+    ],
+    "line": "",
+    "after": [
+      "</nav>"
+    ],
+    "accept": [
+      "<a href=\"/cars\">See cars</a>"
+    ],
+    "explanation": "Links are made with <a href=\"...\">.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-113",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Open in a new tab",
+    "question": "The link should open in a new tab.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<nav>"
+    ],
+    "line": "    <a href=\"https://example.com\" blank>Partner</a>",
+    "after": [
+      "</nav>"
+    ],
+    "accept": [
+      "<a href=\"https://example.com\" target=\"_blank\">Partner</a>",
+      "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Partner</a>"
+    ],
+    "explanation": "target=\"_blank\" opens the link in a new tab."
+  },
+  {
+    "id": "fix-114",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Table row",
+    "question": "The row isn't shown as a table row.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<table>"
+    ],
+    "line": "    <row><td>Tesla</td><td>Model 3</td></row>",
+    "after": [
+      "</table>"
+    ],
+    "accept": [
+      "<tr><td>Tesla</td><td>Model 3</td></tr>"
+    ],
+    "explanation": "Rows are called <tr>, and the cells <td>."
+  },
+  {
+    "id": "fix-115",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Table headers",
+    "question": "Write the line that makes three header cells: Brand, Model and Price.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<table>",
+      "    <tr>"
+    ],
+    "line": "",
+    "after": [
+      "    </tr>"
+    ],
+    "accept": [
+      "<th>Brand</th><th>Model</th><th>Price</th>"
+    ],
+    "explanation": "<th> are header cells in a table.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-116",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The button doesn't submit",
+    "question": "You click \"Save\", and nothing happens. Make the button a submit button.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <button type=\"button\">Save</button>",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<button type=\"submit\">Save</button>",
+      "<button>Save</button>"
+    ],
+    "explanation": "type=\"submit\" (the default for button in a form) submits the form. type=\"button\" does nothing."
+  },
+  {
+    "id": "fix-117",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Text field",
+    "question": "Write the line that makes a text field with the name brand.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" name=\"brand\">",
+      "<input name=\"brand\" type=\"text\">",
+      "<input name=\"brand\">"
+    ],
+    "explanation": "An input needs a name, otherwise the value isn't sent with the form.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-118",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "The label belongs to the field",
+    "question": "Clicking the text Brand doesn't select the field. Fix the line so the label belongs to the field with id brand.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <label>Brand</label> <input id=\"brand\" name=\"brand\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<label for=\"brand\">Brand</label> <input id=\"brand\" name=\"brand\">"
+    ],
+    "explanation": "label for must have the same value as the input's id."
+  },
+  {
+    "id": "fix-119",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Required field",
+    "question": "The browser allows the field to be empty. Fix the line so the field is required.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <input type=\"text\" name=\"brand\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" name=\"brand\" required>",
+      "<input required type=\"text\" name=\"brand\">"
+    ],
+    "explanation": "The attribute required prevents the form from being submitted with an empty field."
+  },
+  {
+    "id": "fix-120",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Number field",
+    "question": "Price should only accept a number.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<form method=\"post\" action=\"/cars/save\">"
+    ],
+    "line": "    <input type=\"text\" name=\"price\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"number\" name=\"price\">",
+      "<input name=\"price\" type=\"number\">"
+    ],
+    "explanation": "type=\"number\" gives a number field that only accepts numbers."
+  },
+  {
+    "id": "fix-121",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Select list",
+    "question": "Write the line that makes an option with the text Electric and the value EV.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<select name=\"fuel\">"
+    ],
+    "line": "",
+    "after": [
+      "</select>"
+    ],
+    "accept": [
+      "<option value=\"EV\">Electric</option>"
+    ],
+    "explanation": "An option has a value that is sent and a text that the user sees.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-122",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Semantic navigation",
+    "question": "The menu is a div. Fix the line so it uses the semantic element for navigation.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 7,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <div class=\"menu\">",
+    "after": [
+      "        <a href=\"/\">Home</a>",
+      "    </div>"
+    ],
+    "accept": [
+      "<nav class=\"menu\">"
+    ],
+    "explanation": "<nav> tells the browser and screen reader that this is a navigation menu. (The closing tag must be changed too in the real code, but here only the opening tag is fixed.)"
+  },
+  {
+    "id": "fix-123",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Fix the form's address",
+    "question": "Write the opening form tag with Thymeleaf so the form is sent to /cars/save with POST.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" name=\"brand\">",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/cars/save}\" method=\"post\">",
+      "<form method=\"post\" th:action=\"@{/cars/save}\">"
+    ],
+    "explanation": "th:action with @{...} creates an address that takes the application's context path into account.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-124",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Show the name",
+    "question": "The page shows ${car.brand} as text. Fix the line with Thymeleaf.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <h1>${car.brand}</h1>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<h1 th:text=\"${car.brand}\"></h1>",
+      "<h1 th:text=\"${car.brand}\">Brand</h1>"
+    ],
+    "explanation": "Thymeleaf evaluates expressions in th: attributes. th:text sets the element's text."
+  },
+  {
+    "id": "fix-125",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Loop through the list",
+    "question": "The table shows only one row. Write the line that repeats tr for each car (car) in cars.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<table>"
+    ],
+    "line": "",
+    "after": [
+      "    <td th:text=\"${car.brand}\"></td>",
+      "</tr>",
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "explanation": "th:each repeats the element for each item in the list: th:each=\"car : ${cars}\".",
+    "mode": "write"
+  },
+  {
+    "id": "fix-126",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Link with a parameter",
+    "question": "Write a td with a link with the text See that goes to /cars/{id} for each car. Use Thymeleaf.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">See</a></td>",
+      "<td><a th:href=\"@{/cars/__${car.id}__}\">See</a></td>",
+      "<td><a th:href=\"@{|/cars/${car.id}|}\">See</a></td>"
+    ],
+    "explanation": "@{/cars/{id}(id=${car.id})} inserts id into the address.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-127",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Show only if",
+    "question": "The message \"No cars\" is always shown. Fix the line so it is only shown when the list is empty.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p>No cars</p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:if=\"${#lists.isEmpty(cars)}\">No cars</p>",
+      "<p th:if=\"${cars.isEmpty()}\">No cars</p>",
+      "<p th:if=\"${cars.empty}\">No cars</p>",
+      "<p th:unless=\"${not #lists.isEmpty(cars)}\">No cars</p>"
+    ],
+    "explanation": "th:if only shows the element if the condition is true."
+  },
+  {
+    "id": "fix-128",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Image from static",
+    "question": "The image static/images/car.png isn't shown. Fix the line with Thymeleaf.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <img src=\"images/car.png\" alt=\"Car\">",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<img th:src=\"@{/images/car.png}\" alt=\"Car\">",
+      "<img alt=\"Car\" th:src=\"@{/images/car.png}\">"
+    ],
+    "explanation": "Use th:src with @{...} so the path is right wherever the page is located."
+  },
+  {
+    "id": "fix-129",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Bind the form to the object",
+    "question": "The form should be bound to the object car. Write the rest of the form tag, and remember to close it with >.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" method=\"post\""
+    ],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" th:field=\"*{brand}\">",
+      "</form>"
+    ],
+    "accept": [
+      "th:object=\"${car}\">",
+      "th:object=\"${car}\" >"
+    ],
+    "explanation": "th:object binds the form to an object. Fields can then use *{field}.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-130",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "The field isn't bound",
+    "question": "The value in the field isn't saved in the object.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" th:object=\"${car}\" method=\"post\">"
+    ],
+    "line": "    <input type=\"text\" name=\"brand\" value=\"*{brand}\">",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"text\" th:field=\"*{brand}\">",
+      "<input th:field=\"*{brand}\">"
+    ],
+    "explanation": "th:field sets id, name and value at once and binds the input to the object's field."
+  },
+  {
+    "id": "fix-131",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Class when the car is sold",
+    "question": "The row should have the class sold when the car is sold.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 11,
+    "before": [
+      "<table>"
+    ],
+    "line": "    <tr th:each=\"car : ${cars}\" class=\"sold\" th:text=\"${car.brand}\">",
+    "after": [
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car : ${cars}\" th:classappend=\"${car.sold} ? 'sold'\">",
+      "<tr th:each=\"car : ${cars}\" th:classappend=\"${car.sold} ? 'sold' : ''\">"
+    ],
+    "explanation": "th:classappend adds a class only when the condition is true."
+  },
+  {
+    "id": "fix-132",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Reusing a fragment",
+    "question": "Write the line that inserts the fragment header from the file fragments.html.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      "<body>"
+    ],
+    "line": "",
+    "after": [
+      "    <h1>Welcome</h1>",
+      "</body>"
+    ],
+    "accept": [
+      "<div th:replace=\"~{fragments :: header}\"></div>",
+      "<div th:replace=\"fragments :: header\"></div>",
+      "<header th:replace=\"~{fragments :: header}\"></header>",
+      "<header th:replace=\"fragments :: header\"></header>",
+      "<div th:insert=\"~{fragments :: header}\"></div>",
+      "<div th:insert=\"fragments :: header\"></div>"
+    ],
+    "explanation": "th:replace and th:insert fetch a fragment from another file.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-133",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Price with two decimals",
+    "question": "The price is shown as 4000.5. Fix the line so it is shown with two decimals.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p th:text=\"${car.price}\"></p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:text=\"${#numbers.formatDecimal(car.price, 1, 2)}\"></p>",
+      "<p th:text=\"${#numbers.formatDecimal(car.price, 0, 2)}\"></p>",
+      "<p th:text=\"${#numbers.formatDecimal(car.price,1,'COMMA',2,'POINT')}\"></p>"
+    ],
+    "explanation": "#numbers.formatDecimal(number, integer digits, decimals) formats numbers in Thymeleaf."
+  },
+  {
+    "id": "fix-134",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Validation error below the field",
+    "question": "Write the line that shows the error text for the field brand when validation fails.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<input type=\"text\" th:field=\"*{brand}\">"
+    ],
+    "line": "",
+    "after": [
+      "</form>"
+    ],
+    "accept": [
+      "<span th:if=\"${#fields.hasErrors('brand')}\" th:errors=\"*{brand}\"></span>",
+      "<span th:errors=\"*{brand}\"></span>",
+      "<p th:if=\"${#fields.hasErrors('brand')}\" th:errors=\"*{brand}\"></p>"
+    ],
+    "explanation": "#fields.hasErrors() checks whether the field has errors. th:errors shows the error texts.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-135",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Else branch",
+    "question": "Write a paragraph with the text Welcome back that is only shown when user is not null.",
+    "file": "index.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<p th:if=\"${user == null}\">Please log in</p>"
+    ],
+    "line": "",
+    "after": [],
+    "accept": [
+      "<p th:unless=\"${user == null}\">Welcome back</p>",
+      "<p th:if=\"${user != null}\">Welcome back</p>"
+    ],
+    "explanation": "th:unless is the opposite of th:if.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-136",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Table column",
+    "question": "The table shows brand and model. Write the td that shows the car's price.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">",
+      "    <td th:text=\"${car.brand}\"></td>",
+      "    <td th:text=\"${car.model}\"></td>"
+    ],
+    "line": "",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td th:text=\"${car.price}\"></td>",
+      "<td th:text=\"${car.basePrice}\"></td>",
+      "<td th:text=\"${car.base_price}\"></td>"
+    ],
+    "explanation": "Each column is a td with a th:text.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-137",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "The link without an id",
+    "question": "The link doesn't include the car's id.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 13,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "    <td><a th:href=\"@{/cars/{id}(car.id)}\">See</a></td>",
+    "after": [
+      "</tr>"
+    ],
+    "accept": [
+      "<td><a th:href=\"@{/cars/{id}(id=${car.id})}\">See</a></td>"
+    ],
+    "explanation": "The path variable must have a name and a value: (id=${car.id})."
+  },
+  {
+    "id": "fix-138",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "th:each with a counter",
+    "question": "Write the line that repeats tr for each car (car) in cars and stores the counter in the variable s.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      "<table>"
+    ],
+    "line": "",
+    "after": [
+      "    <td th:text=\"${s.count}\"></td>",
+      "</tr>",
+      "</table>"
+    ],
+    "accept": [
+      "<tr th:each=\"car, s : ${cars}\">",
+      "<tr th:each=\"car,s : ${cars}\">"
+    ],
+    "explanation": "th:each=\"element, status : ${list}\" gives access to index, count, first and last.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-139",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Delete button",
+    "question": "Write the opening form tag that sends POST to /cars/delete/{id} with the car's id.",
+    "file": "cars.html",
+    "lang": "html",
+    "startLine": 15,
+    "before": [
+      "<tr th:each=\"car : ${cars}\">"
+    ],
+    "line": "",
+    "after": [
+      "    <button type=\"submit\">Delete</button>",
+      "</form>"
+    ],
+    "accept": [
+      "<form th:action=\"@{/cars/delete/{id}(id=${car.id})}\" method=\"post\">",
+      "<form method=\"post\" th:action=\"@{/cars/delete/{id}(id=${car.id})}\">"
+    ],
+    "explanation": "You delete with a POST form and not an ordinary link, so data isn't changed by a misclick or by a search engine.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-140",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Hidden field",
+    "question": "Write the line that sends id along as a hidden field.",
+    "file": "form.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<form th:action=\"@{/cars/save}\" th:object=\"${car}\" method=\"post\">"
+    ],
+    "line": "",
+    "after": [
+      "    <input type=\"text\" th:field=\"*{brand}\">",
+      "</form>"
+    ],
+    "accept": [
+      "<input type=\"hidden\" th:field=\"*{id}\">",
+      "<input th:field=\"*{id}\" type=\"hidden\">"
+    ],
+    "explanation": "type=\"hidden\" sends a value along without showing a field.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-141",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Text and expressions",
+    "question": "The page gives an error because the price and the unit aren't put together correctly.",
+    "file": "car.html",
+    "lang": "html",
+    "startLine": 9,
+    "before": [
+      "<body>"
+    ],
+    "line": "    <p th:text=\"${car.price} ' kr'\"></p>",
+    "after": [
+      "</body>"
+    ],
+    "accept": [
+      "<p th:text=\"${car.price} + ' kr'\"></p>",
+      "<p th:text=\"|${car.price} kr|\"></p>",
+      "<p th:text=\"${car.price + ' kr'}\"></p>"
+    ],
+    "explanation": "You join text with + or use literal substitution with |...|."
+  },
+  {
+    "id": "fix-142",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Text color",
+    "question": "The heading should be blue.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: blue;"
+    ],
+    "explanation": "color sets the text color.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-143",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Background color",
+    "question": "The page should have a light gray background (lightgray).",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "body {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "background-color: lightgray;",
+      "background: lightgray;"
+    ],
+    "explanation": "background-color sets the background color.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-144",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Wrong property",
+    "question": "The background doesn't turn gray.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "body {"
+    ],
+    "line": "    background-colour: lightgray;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "background-color: lightgray;",
+      "background: lightgray;"
+    ],
+    "explanation": "CSS uses American spelling: color."
+  },
+  {
+    "id": "fix-145",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Missing colon",
+    "question": "The font size doesn't change.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "p {"
+    ],
+    "line": "    font-size 18px;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 18px;"
+    ],
+    "explanation": "Property and value are separated by a colon."
+  },
+  {
+    "id": "fix-146",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Font size",
+    "question": "Paragraphs should have a font size of 18 pixels.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 4,
+    "before": [
+      "p {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-size: 18px;"
+    ],
+    "explanation": "font-size is given with a unit, e.g. px.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-147",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Bold text",
+    "question": "Write the line that makes the text in .price bold.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".price {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "font-weight: bold;",
+      "font-weight: 700;"
+    ],
+    "explanation": "font-weight controls the thickness.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-148",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Centered text",
+    "question": "Write the line that centers the text in the heading.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "text-align: center;"
+    ],
+    "explanation": "text-align centers text horizontally in its box.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-149",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Class selector",
+    "question": "The rule doesn't hit the element with class=\"card\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 10,
+    "before": [],
+    "line": "card {",
+    "after": [
+      "    border: 1px solid black;",
+      "}"
+    ],
+    "accept": [
+      ".card {"
+    ],
+    "explanation": "Classes are selected with a dot before the name."
+  },
+  {
+    "id": "fix-150",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Id selector",
+    "question": "The rule doesn't hit the element with id=\"header\".",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 14,
+    "before": [],
+    "line": ".header {",
+    "after": [
+      "    height: 80px;",
+      "}"
+    ],
+    "accept": [
+      "#header {"
+    ],
+    "explanation": "Ids are selected with #, classes with a dot."
+  },
+  {
+    "id": "fix-151",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Missing unit",
+    "question": "The margin doesn't work.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "    margin: 20;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 20px;"
+    ],
+    "explanation": "Numbers without a unit are only valid for 0 (and a few properties). Use px, em or rem."
+  },
+  {
+    "id": "fix-152",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Space inside the box",
+    "question": "There should be 16 pixels of space inside the card, between the edge and the text.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "padding: 16px;"
+    ],
+    "explanation": "padding is the space inside the box. margin is the space outside.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-153",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Border",
+    "question": "The card should have a 2 pixel wide, solid, black border.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "border: 2px solid black;",
+      "border: 2px solid #000;"
+    ],
+    "explanation": "border: width style color.",
+    "mode": "write",
+    "pattern": "^border:(?=.*2px)(?=.*solid)(?=.*(black|#000)).+$"
+  },
+  {
+    "id": "fix-154",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Rounded corners",
+    "question": "The button should have rounded corners of 8 pixels.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "border-radius: 8px;"
+    ],
+    "explanation": "border-radius rounds the corners.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-155",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Hover",
+    "question": "The button should turn green when the mouse is over it.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 24,
+    "before": [],
+    "line": ".btn:hovered {",
+    "after": [
+      "    background-color: green;",
+      "}"
+    ],
+    "accept": [
+      ".btn:hover {"
+    ],
+    "explanation": "The pseudo-class is called :hover."
+  },
+  {
+    "id": "fix-156",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Mouse cursor",
+    "question": "Write the line that turns the mouse into a hand over the button.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "cursor: pointer;"
+    ],
+    "explanation": "cursor: pointer shows the hand cursor.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-157",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Link without underline",
+    "question": "Links should not be underlined.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "a {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "text-decoration: none;"
+    ],
+    "explanation": "text-decoration: none removes the underline.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-158",
+    "topicId": "web",
+    "difficultyId": 0,
+    "title": "Hide element",
+    "question": "The element with the class hidden should not be shown and should not take up space.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 30,
+    "before": [
+      ".hidden {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: none;"
+    ],
+    "explanation": "display: none removes the element from the layout. visibility: hidden hides it but keeps the space.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-159",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Flexbox",
+    "question": "The menu items are stacked. Write the line that makes nav a flex container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "display: flex;"
+    ],
+    "explanation": "display: flex places the children in a row.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-160",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Along the line",
+    "question": "The menu items are clumped together on the left. Write the line that spreads them across the width.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "justify-content: space-between;",
+      "justify-content: space-around;",
+      "justify-content: space-evenly;"
+    ],
+    "explanation": "justify-content controls the distribution along the main axis.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-161",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Vertical centering",
+    "question": "The content should be centered vertically in the flex container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".hero {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "    height: 300px;",
+      "}"
+    ],
+    "accept": [
+      "align-items: center;"
+    ],
+    "explanation": "align-items controls the placement on the cross axis.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-162",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Columns",
+    "question": "The children should be stacked in a flex container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".sidebar {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "flex-direction: column;"
+    ],
+    "explanation": "flex-direction: column stacks the children vertically.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-163",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Space between children",
+    "question": "There should be 16 pixels between the children in the flex container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: flex;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "gap: 16px;"
+    ],
+    "explanation": "gap sets the space between the children in flex and grid.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-164",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Grid with three columns",
+    "question": "Write the line that makes a grid with three equal columns.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: grid;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: repeat(3, 1fr);",
+      "grid-template-columns: 1fr 1fr 1fr;"
+    ],
+    "explanation": "fr is a fraction of the available space.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-165",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "A grid that doesn't become a grid",
+    "question": "The cards are still stacked.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {"
+    ],
+    "line": "    display: gridded;",
+    "after": [
+      "    grid-template-columns: 1fr 1fr 1fr;",
+      "}"
+    ],
+    "accept": [
+      "display: grid;"
+    ],
+    "explanation": "The value is called grid."
+  },
+  {
+    "id": "fix-166",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Centering with margin",
+    "question": "The page should be in the middle of the screen with a maximum width of 800px. Write the line that centers .container horizontally.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".container {",
+      "    max-width: 800px;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "margin: 0 auto;",
+      "margin-left: auto; margin-right: auto;",
+      "margin-left: auto;",
+      "margin: auto;"
+    ],
+    "explanation": "margin: 0 auto centers a block with a width horizontally.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-167",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Width in percent",
+    "question": "The image overflows the page. Fix the line so it is never wider than its container.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 12,
+    "before": [
+      "img {"
+    ],
+    "line": "    width: 1200px;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "max-width: 100%;",
+      "width: 100%;"
+    ],
+    "explanation": "max-width: 100% lets the image shrink but never grow larger than the container."
+  },
+  {
+    "id": "fix-168",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Box-sizing",
+    "question": "The elements get wider than 100% when there is padding. Write the line that includes padding and border in the width.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 1,
+    "before": [
+      "* {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "box-sizing: border-box;"
+    ],
+    "explanation": "border-box makes width apply to the whole box, including padding and border.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-169",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Mobile layout",
+    "question": "Write the line that only applies on screens that are at most 600px wide.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 40,
+    "before": [],
+    "line": "",
+    "after": [
+      "    .cards {",
+      "        grid-template-columns: 1fr;",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {",
+      "@media screen and (max-width: 600px) {"
+    ],
+    "explanation": "Media queries give different CSS for different screen sizes.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-170",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Media query with an error",
+    "question": "The rule never works on mobile.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 40,
+    "before": [],
+    "line": "@media (min-width: 600px) {",
+    "after": [
+      "    .cards {",
+      "        grid-template-columns: 1fr;",
+      "    }",
+      "}"
+    ],
+    "accept": [
+      "@media (max-width: 600px) {",
+      "@media screen and (max-width: 600px) {"
+    ],
+    "explanation": "max-width applies up to the width. min-width applies from the width and up."
+  },
+  {
+    "id": "fix-171",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Variable",
+    "question": "Write the line that uses the CSS variable --main-color as the text color.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      "h1 {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: var(--main-color);"
+    ],
+    "explanation": "var(--name) uses a variable, defined for example in :root.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-172",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Define a variable",
+    "question": "Write the line that defines the variable --main-color with the value #0a5.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      ":root {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "--main-color: #0a5;",
+      "--main-color: #00aa55;"
+    ],
+    "explanation": "Variables start with two hyphens and are defined on :root so they are global.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-173",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Specificity",
+    "question": "The rule in .card is overridden by p. Fix the selector so it is more specific.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 14,
+    "before": [
+      "p {",
+      "    color: black;",
+      "}"
+    ],
+    "line": ".card {",
+    "after": [
+      "    color: red;",
+      "}"
+    ],
+    "accept": [
+      "p.card {",
+      ".card p {"
+    ],
+    "explanation": "A more specific selector beats a less specific one. p.card is more specific than p. (You should avoid !important.)"
+  },
+  {
+    "id": "fix-174",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Child selector",
+    "question": "Only p directly inside .card should be bold.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 16,
+    "before": [],
+    "line": ".card p {",
+    "after": [
+      "    font-weight: bold;",
+      "}"
+    ],
+    "accept": [
+      ".card > p {"
+    ],
+    "explanation": "> selects direct children. A space selects all descendants."
+  },
+  {
+    "id": "fix-175",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Every other row",
+    "question": "Every other row in the table should have a yellow background.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "tr:odd {",
+    "after": [
+      "    background-color: yellow;",
+      "}"
+    ],
+    "accept": [
+      "tr:nth-child(odd) {",
+      "tr:nth-child(2n+1) {",
+      "tr:nth-of-type(odd) {"
+    ],
+    "explanation": "The pseudo-class is called :nth-child(odd/even)."
+  },
+  {
+    "id": "fix-176",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Transition",
+    "question": "The color should glide smoothly over 0.3 seconds instead of jumping.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [
+      ".btn {",
+      "    background-color: blue;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "transition: background-color 0.3s;",
+      "transition: background-color .3s;",
+      "transition: all 0.3s;",
+      "transition: 0.3s;",
+      "transition: background-color 300ms;"
+    ],
+    "explanation": "transition animates the change of a property.",
+    "mode": "write",
+    "pattern": "^transition:(all|background|background-color)?0?\\.3s[\\w-]*$|^transition:(all|background|background-color)?300ms[\\w-]*$"
+  },
+  {
+    "id": "fix-177",
+    "topicId": "web",
+    "difficultyId": 1,
+    "title": "Shadow",
+    "question": "The card should float slightly above the page. Give it a soft shadow, and choose the values yourself.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);",
+      "box-shadow: 0 2px 4px rgba(0,0,0,0.2);",
+      "box-shadow: 0 2px 6px rgba(0,0,0,.3);",
+      "box-shadow: 0 2px 5px gray;",
+      "box-shadow: 2px 2px 5px gray;",
+      "box-shadow: 0 0 5px black;",
+      "box-shadow: 2px 2px 4px black;"
+    ],
+    "explanation": "box-shadow: x y blur color.",
+    "mode": "write",
+    "pattern": "^box-shadow:-?\\d.*$"
+  },
+  {
+    "id": "fix-178",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Sticky menu",
+    "question": "The menu should stay at the top when you scroll.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 2,
+    "before": [
+      "nav {",
+      "    top: 0;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "position: fixed;",
+      "position: sticky;"
+    ],
+    "explanation": "position: fixed and sticky keep the element in place when scrolling.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-179",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Position",
+    "question": "The label should be positioned relative to the card. Fix the line on the card.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {"
+    ],
+    "line": "    position: static;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "position: relative;"
+    ],
+    "explanation": "An absolutely positioned child uses the nearest parent with a position (not static) as its reference."
+  },
+  {
+    "id": "fix-180",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Layers",
+    "question": "The pop-up is hiding behind the content. Write the line that puts it on top.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 30,
+    "before": [
+      ".popup {",
+      "    position: fixed;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "z-index: 10;",
+      "z-index: 100;",
+      "z-index: 999;",
+      "z-index: 1000;",
+      "z-index: 9999;",
+      "z-index: 1;"
+    ],
+    "explanation": "z-index decides the layers of positioned elements. Higher numbers are on top.",
+    "mode": "write",
+    "pattern": "^z-index:[1-9]\\d*$"
+  },
+  {
+    "id": "fix-181",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Overflow",
+    "question": "Long texts run out of the card. Write the line that hides what overflows.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".card {",
+      "    width: 200px;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "overflow: hidden;",
+      "overflow: auto;"
+    ],
+    "explanation": "overflow controls what happens to content that doesn't fit in the box.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-182",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Equal columns",
+    "question": "All cards should have the same height in the row.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: flex;"
+    ],
+    "line": "    align-items: center;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "align-items: stretch;"
+    ],
+    "explanation": "stretch (the default) stretches the children so they fill the whole cross axis."
+  },
+  {
+    "id": "fix-183",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Flex grow",
+    "question": "The middle element should fill all available space in the flex row.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 10,
+    "before": [
+      ".main {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "flex: 1;",
+      "flex-grow: 1;",
+      "flex: 1 1 auto;"
+    ],
+    "explanation": "flex: 1 (flex-grow: 1) lets the element grow to fill the rest.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-184",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Auto-fit grid",
+    "question": "Write the line that makes as many columns as possible with a minimum width of 200px.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 3,
+    "before": [
+      ".cards {",
+      "    display: grid;"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));",
+      "grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));"
+    ],
+    "explanation": "repeat(auto-fit, minmax(min, 1fr)) makes a responsive grid without media queries.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-185",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Text that doesn't wrap",
+    "question": "The price wraps onto two lines. Write the line that prevents line breaks.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 8,
+    "before": [
+      ".price {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "white-space: nowrap;"
+    ],
+    "explanation": "white-space: nowrap prevents line breaks in the text.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-186",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Contrast",
+    "question": "Light gray text on a white background. Grandma can't read it. Choose a dark color.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 6,
+    "before": [
+      ".note {",
+      "    background-color: white;"
+    ],
+    "line": "    color: #ddd;",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "color: #333;",
+      "color: black;",
+      "color: #222;",
+      "color: #000;",
+      "color: #444;",
+      "color: #555;",
+      "color: #111;"
+    ],
+    "explanation": "WCAG requires sufficient contrast between text and background, at least 4.5:1 for normal text.",
+    "pattern": "^color:(black|#[0-5]{3}|#([0-5][0-9a-f]){3})$"
+  },
+  {
+    "id": "fix-187",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Placeholder color",
+    "question": "Write the line that makes the placeholder text gray in input fields.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 20,
+    "before": [],
+    "line": "",
+    "after": [
+      "    color: gray;",
+      "}"
+    ],
+    "accept": [
+      "input::placeholder {"
+    ],
+    "explanation": "::placeholder is a pseudo-element that selects the placeholder text.",
+    "mode": "write"
+  },
+  {
+    "id": "fix-188",
+    "topicId": "web",
+    "difficultyId": 2,
+    "title": "Focus",
+    "question": "Keyboard users can't see where they are. Give the active field a visible outline, and choose the color yourself.",
+    "file": "style.css",
+    "lang": "html",
+    "startLine": 24,
+    "before": [
+      "input:focus {"
+    ],
+    "line": "",
+    "after": [
+      "}"
+    ],
+    "accept": [
+      "outline: 2px solid blue;",
+      "outline: 2px solid #00f;",
+      "outline: 3px solid blue;",
+      "outline: 2px solid dodgerblue;"
+    ],
+    "explanation": "Never remove the focus indicator without replacing it. outline makes focus clear to keyboard users.",
+    "mode": "write",
+    "pattern": "^outline:(?=.*\\d+(\\.\\d+)?(px|em|rem))(?=.*(solid|dashed|dotted|double)).+$"
+  }
+]

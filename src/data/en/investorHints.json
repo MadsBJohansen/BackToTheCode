@@ -1,0 +1,167 @@
+{
+  "jannick": {
+    "fallback": [
+      "Read the code line by line and look at what each method actually returns. The answer is often in a single line.",
+      "Ask yourself: which layer is this (controller, service or repository), and what is that layer actually allowed to do?"
+    ],
+    "concepts": {
+      "Controller": [
+        "Think about what the controller receives (request, session, model) and what it returns: a view name or a redirect.",
+        "Look at the annotations and the order of the if statements. What happens if a value is null?"
+      ],
+      "Service": [
+        "The service is where the rules live. Look for what it calls in the repository and what it does with the result.",
+        "Follow a value through the method: what is it at the start, and what is it when the method returns?"
+      ],
+      "Repository": [
+        "The repository talks to the database. Think about JdbcTemplate, RowMapper and what happens to the ? in the SQL.",
+        "Look at what the method returns when there is no matching row in the database."
+      ],
+      "HTML": [
+        "Think about what Thymeleaf does with the attributes th:text, th:each and th:if before the browser sees the page.",
+        "Find out which name in the template has to match a name the controller put in the model."
+      ],
+      "Database": [
+        "Think about the difference between table, column and row, and what a primary key guarantees.",
+        "Look at how the Java type corresponds to the column type in MySQL."
+      ],
+      "Model": [
+        "The model class is just data. Think about private fields, getters and setters and what encapsulation protects against.",
+        "Ask yourself whether this belongs in the model or in the service."
+      ],
+      "Test": [
+        "A test has three parts: set up data, call the method, check the result. Which part is the question about?",
+        "Think about what JUnit needs in order to find and run a test."
+      ],
+      "Security": [
+        "Think about where the user's input ends up, and whether it can ever become code.",
+        "Who may see the page, and where is that checked?"
+      ]
+    },
+    "tasks": {
+      "fix-01": "What does == actually compare on objects? The content or the object itself?",
+      "fix-02": "What is the last valid index in an array with 5 slots? Count along in the loop's condition.",
+      "fix-03": "Which access level should a field have if only the class itself may touch it?",
+      "fix-04": "Match the form's method with the annotation on the controller method.",
+      "fix-05": "What happens in the browser if you press F5 after a POST? What would a redirect change?",
+      "fix-06": "What do you use in a prepared statement instead of gluing the value into the text?",
+      "fix-07": "What is car if findById finds nothing? What must you not call on it?",
+      "fix-08": "How does JUnit know which methods are tests? Look for what is missing right before the method."
+    }
+  },
+  "jaron": {
+    "fallback": [
+      "Think big! What is the whole point of the concept, and who benefits from it? The answer is in the purpose.",
+      "Read the statement again and look for words like always, never and only. They are rarely right!"
+    ],
+    "concepts": {
+      "MVC": [
+        "Three letters, three responsibilities! Ask yourself: is the statement about data, presentation or control?",
+        "Look at who is allowed to know about whom. The view must not contain business logic!"
+      ],
+      "GRASP": [
+        "GRASP is about who should have the responsibility. Which class already has the information?",
+        "Think about low coupling and high cohesion. What makes the class less dependent on others?"
+      ],
+      "Gestalt": [
+        "Gestalt is about how the eye gathers things into wholes. Proximity, similarity, closure or continuity?",
+        "Ask yourself what the eye groups together before the brain even reads the text."
+      ],
+      "Golden Rules": [
+        "Shneiderman's eight rules are about the user: consistency, feedback, undo and control. Which rule fits?",
+        "What would a tired user need here? Feedback, shortcuts or a way to undo?"
+      ],
+      "Normalization": [
+        "Think 1NF, 2NF, 3NF: atomic values first, then partial dependencies, then transitive dependencies.",
+        "What depends on what? If a column depends on anything other than the key, move it to a table of its own!"
+      ],
+      "UML": [
+        "Which diagram is used for what? Structure, flow or states? Then you are already close.",
+        "Look at the arrows and the multiplicities. What do they say about the relationship between the classes?"
+      ],
+      "Scrum": [
+        "Think about the roles, the events and the artifacts. Who owns what, and when does it happen?",
+        "Scrum is iterative: small steps, fast feedback. Does the statement fit that mindset?"
+      ],
+      "Requirements": [
+        "Think about the difference between functional and non-functional requirements, and about FURPS+ and INVEST.",
+        "A good requirement can be tested. Can you tell whether this one has been met?"
+      ],
+      "Test": [
+        "Who tests what, and when? Think about black box, white box and the test levels.",
+        "Ask yourself whether the test checks the code from the inside or the behavior from the outside."
+      ],
+      "UX": [
+        "The user comes first! Think about how you find out what the user actually needs.",
+        "What would you see if you looked over a real user's shoulder?"
+      ],
+      "Quality": [
+        "Quality can be measured. Think about what can be tested, what is a target and what is just an opinion.",
+        "Which quality attribute is this about: maintainability, reliability, usability?"
+      ],
+      "Feasibility": [
+        "Hoffer's six categories: operational, technical, schedule, legal, political and economic. Which one fits?",
+        "A feasibility study ends in a Go/No Go. What does it take to say yes?"
+      ],
+      "Stakeholder": [
+        "Think about power and interest: who should you manage closely, keep informed or just monitor?",
+        "Stakeholders are not only the users. Who is affected by the system, or can affect the project?"
+      ],
+      "Risk": [
+        "A risk has a probability and a consequence. Where is it in the matrix, and what do you do about it?",
+        "Think about the four strategies: avoid, reduce, transfer or accept."
+      ],
+      "SWOT": [
+        "Internal or external? Strengths and weaknesses are inside the company, opportunities and threats are outside!",
+        "Ask yourself whether the company can change it, or whether it comes from outside."
+      ],
+      "Implementation": [
+        "Think about the four strategies for going live: big bang, parallel, pilot and phased. What is the risk of each?",
+        "What happens to the old system while the new one is being introduced?"
+      ],
+      "ERP/CRM": [
+        "ERP manages the company's internal resources, CRM manages the customers. Who is the statement really about?",
+        "Think about which data is gathered in one place, and who benefits from it!"
+      ],
+      "Organization": [
+        "Think about how the company is structured: hierarchy, departments and how an IT system changes the workflows.",
+        "Who is responsible, and who reports to whom? That decides how the system has to fit in."
+      ],
+      "Communication": [
+        "Sender, message, receiver and noise! What can go wrong along the way?",
+        "Adapt the message to the receiver. Who has to understand this?"
+      ],
+      "Storing CPR numbers": [
+        "Think about data minimization and legal basis. Are you allowed to store this at all, and why?"
+      ],
+      "Right of access": [
+        "The customer has the right to see what you hold about them. Ask yourself how long you have to answer."
+      ],
+      "Data minimization": [
+        "Only what you need! Which information is necessary for the purpose?"
+      ],
+      "Security breach": [
+        "Think about the deadline and about who has to be notified when things go wrong."
+      ],
+      "Copies of driver's licenses": [
+        "Copies of ID are sensitive. What is the purpose, and how long may they be kept?"
+      ],
+      "Keeping accounting records": [
+        "The Danish Bookkeeping Act has a fixed retention period. Remember that it runs from the end of the financial year!"
+      ],
+      "The VAT rate": [
+        "There is only one standard rate in Denmark, and it is added on top of the price excluding VAT."
+      ],
+      "VAT on rentals": [
+        "Think about whether car rental is subject to VAT, and what that means for the price."
+      ],
+      "CVR number": [
+        "Think about what the number is used for: it identifies the company to the authorities and on invoices."
+      ],
+      "Revenue and profit": [
+        "Profit is revenue minus expenses. Which of the two numbers is the question about?"
+      ]
+    },
+    "tasks": {}
+  }
+}

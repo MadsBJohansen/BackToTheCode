@@ -1,6 +1,7 @@
 import { MINUTE, RULES } from '../config/rules';
 import type { GameContext } from '../core/GameContext';
 import type { NewsItem } from '../model/types';
+import { L } from '../i18n';
 
 /** Gode avisartikler: 2 pr. level. De giver et boost til indtjeningen, kassen eller tilfredsheden. */
 export class NewsSystem {
@@ -32,8 +33,8 @@ export class NewsSystem {
     let effect: string, gain: string;
     if (item.effect === 'satisfaction') {
       this.ctx.company.changeSatisfaction(r.satisfaction);
-      effect = `Bilabonnement er glade for omtalen: +${r.satisfaction} % tilfredshed.`;
-      gain = `+${r.satisfaction}% tilfredshed`;
+      effect = L(`Bilabonnement er glade for omtalen: +${r.satisfaction} % tilfredshed.`, `Bilabonnement is happy about the coverage: +${r.satisfaction}% satisfaction.`);
+      gain = L(`+${r.satisfaction}% tilfredshed`, `+${r.satisfaction}% satisfaction`);
     } else {
       // et boost i en periode: ekstra indtjening, eller eufori, hvor al tilfredshed tæller ekstra
       this.cancel();
@@ -43,10 +44,10 @@ export class NewsSystem {
       this.boostUntil = this.ctx.clock.now + r.boostFor;
       this.stopBoost = this.ctx.clock.after(r.boostFor, () => { this.cancel(); this.ctx.bus.emit('changed', undefined); });
       const pct = Math.round((factor - 1) * 100);
-      gain = `+${pct}% ${item.effect === 'boost' ? 'indtjening' : 'tilfredshed'} ${min} min.`;
-      effect = item.effect === 'boost' ? `Alle opgaver og teamet tjener ${pct} % mere i ${min} min.`
-        : factor >= 2 ? `Hele Bilabonnement er i ekstase over forsiden! De næste ${min} min giver alt, hvad du løser, ${pct} % mere tilfredshed.`
-        : `Der er euforisk stemning hos Bilabonnement efter artiklen. De næste ${min} min giver alt, hvad du løser, ${pct} % mere tilfredshed.`;
+      gain = `+${pct}% ${item.effect === 'boost' ? L('indtjening', 'earnings') : L('tilfredshed', 'satisfaction')} ${min} min.`;
+      effect = item.effect === 'boost' ? L(`Alle opgaver og teamet tjener ${pct} % mere i ${min} min.`, `All tasks and the team earn ${pct}% more for ${min} min.`)
+        : factor >= 2 ? L(`Hele Bilabonnement er i ekstase over forsiden! De næste ${min} min giver alt, hvad du løser, ${pct} % mere tilfredshed.`, `All of Bilabonnement is ecstatic about the front page! For the next ${min} min everything you solve gives ${pct}% more satisfaction.`)
+        : L(`Der er euforisk stemning hos Bilabonnement efter artiklen. De næste ${min} min giver alt, hvad du løser, ${pct} % mere tilfredshed.`, `The mood at Bilabonnement is euphoric after the article. For the next ${min} min everything you solve gives ${pct}% more satisfaction.`);
     }
     this.ctx.bus.emit('news', { item, effect, gain });
     this.ctx.bus.emit('changed', undefined);

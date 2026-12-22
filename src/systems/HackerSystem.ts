@@ -1,6 +1,7 @@
 import { MINUTE, RULES, levelTime, payFor } from '../config/rules';
 import type { GameContext } from '../core/GameContext';
 import type { ChoiceTask } from '../model/tasks/ChoiceTask';
+import { L, locale } from '../i18n';
 
 export interface Attack {
   task: ChoiceTask;
@@ -39,8 +40,8 @@ export class HackerSystem {
     const duration = Math.round(levelTime(RULES.hacker.fixWithin, this.ctx.level) * this.ctx.bonus.effects.hackerTime) + this.ctx.bonus.extraAnswerMs;
     this.pending = { task, order: task.shuffled(this.rng), deadline: this.ctx.clock.now + duration, duration, open: false };
     this.count++;
-    this.stopTimer = this.ctx.clock.after(duration, () => this.fail('Du nåede ikke at lukke hullet.'));
-    this.ctx.bus.emit('result', { correct: false, quiet: true, title: '⚠ HACKERANGREB!', text: `${task.data.attack} Luk hullet, før tiden løber ud.` });
+    this.stopTimer = this.ctx.clock.after(duration, () => this.fail(L('Du nåede ikke at lukke hullet.', `You didn't close the hole in time.`)));
+    this.ctx.bus.emit('result', { correct: false, quiet: true, title: L('⚠ HACKERANGREB!', '⚠ HACKER ATTACK!'), text: L(`${task.data.attack} Luk hullet, før tiden løber ud.`, `${task.data.attack} Close the hole before time runs out.`) });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -60,12 +61,12 @@ export class HackerSystem {
   answer(option: number): void {
     const a = this.pending;
     if (!a?.open) return;
-    if (!a.task.isCorrect(option)) return this.fail('Det var den forkerte rettelse.', a.task.options[option]);
+    if (!a.task.isCorrect(option)) return this.fail(L('Det var den forkerte rettelse.', 'That was the wrong fix.'), a.task.options[option]);
     const pay = this.pay, c = this.ctx.company;
     this.end();
     c.earn(pay); c.ship(RULES.linesShipped[a.task.difficulty.id]); c.changeSatisfaction(RULES.hacker.satisfactionWin);
     this.ctx.scoreCorrect(); this.ctx.score.hit(); this.stats.stopped++;
-    this.ctx.bus.emit('result', { correct: true, title: 'Angrebet er stoppet', text: a.task.explanation, amount: pay, answer: { right: a.task.correctOption } });
+    this.ctx.bus.emit('result', { correct: true, title: L('Angrebet er stoppet', 'The attack has been stopped'), text: a.task.explanation, amount: pay, answer: { right: a.task.correctOption } });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -77,11 +78,11 @@ export class HackerSystem {
 
   private fail(why: string, yours?: string): void {
     const a = this.pending!, cost = this.cost;
-    this.end(); this.stats.failed++; this.ctx.score.miss('Sikkerhed');
+    this.end(); this.stats.failed++; this.ctx.score.miss(L('Sikkerhed', 'Security'));
     this.ctx.company.spend(cost);
     this.ctx.company.changeSatisfaction(RULES.hacker.satisfactionFail);
-    this.ctx.bus.emit('result', { correct: false, quiet: !a.open, title: 'Hackerne kom ind', amount: -cost,
-      text: `${why} Det koster ${cost.toLocaleString('da-DK')} kr at rydde op. ${a.open ? a.task.explanation : `Det rigtige var: ${a.task.correctOption}`}`,
+    this.ctx.bus.emit('result', { correct: false, quiet: !a.open, title: L('Hackerne kom ind', 'The hackers got in'), amount: -cost,
+      text: `${why} ${L(`Det koster ${cost.toLocaleString(locale)} kr at rydde op.`, `It costs ${cost.toLocaleString(locale)} kr to clean up.`)} ${a.open ? a.task.explanation : L(`Det rigtige var: ${a.task.correctOption}`, `The right answer was: ${a.task.correctOption}`)}`,
       answer: { yours, right: a.task.correctOption } });
     this.ctx.bus.emit('changed', undefined);
   }

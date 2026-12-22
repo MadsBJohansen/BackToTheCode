@@ -1,5 +1,6 @@
 import { MINUTE, RULES } from '../config/rules';
 import type { GameContext } from '../core/GameContext';
+import { L } from '../i18n';
 
 /** Løn hver måned (Easy 4 min, Medium 3 min, Hard 2 min). Er kassen i minus to lønningsdage i træk, går firmaet konkurs. */
 export class PayrollSystem {
@@ -31,8 +32,8 @@ export class PayrollSystem {
     company.cash -= this.lastDividend;
     if (this.ctx.company.cash < 0) {
       this.negativePaydays++;
-      this.ctx.bus.emit('result', { correct: false, quiet: true, title: 'Egen kapital er i minus',
-        text: 'Tjen penge eller skær ned inden næste lønningsdag, ellers går firmaet konkurs.' });
+      this.ctx.bus.emit('result', { correct: false, quiet: true, title: L('Egen kapital er i minus', 'Your equity is negative'),
+        text: L('Tjen penge eller skær ned inden næste lønningsdag, ellers går firmaet konkurs.', 'Earn money or cut costs before the next payday, or the company goes bankrupt.') });
     } else this.negativePaydays = 0;
     this.ctx.bus.emit('changed', undefined);
   }

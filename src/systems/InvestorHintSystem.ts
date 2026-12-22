@@ -1,7 +1,7 @@
 import type { Company } from '../model/Company';
 import { FixTask } from '../model/tasks/FixTask';
 import type { StatementTask } from '../model/tasks/StatementTask';
-import hints from '../data/investorHints.json';
+import { investorHints as hints } from '../data';
 
 export type HintInvestor = 'jannick' | 'jaron';
 type HintBook = { fallback: string[]; concepts: Record<string, string[]>; tasks?: Record<string, string> };

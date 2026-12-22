@@ -1,0 +1,95 @@
+{
+ "leaders": [
+  {
+   "id": "mads",
+   "name": "Mads",
+   "departmentId": "database",
+   "age": 36,
+   "strength": "The big picture and an eye for detail",
+   "weakness": "Gets stressed easily",
+   "portrait": "team_mads",
+   "looks": "Longish hair falling into his eyes, always black clothes and a sports watch. Sees the big picture and the details everyone else misses.",
+   "hello": "Cool. I've already found three bugs in your database."
+  },
+  {
+   "id": "rasmus",
+   "name": "Rasmus",
+   "departmentId": "analysis",
+   "age": 34,
+   "strength": "Sees through scenarios, positive energy",
+   "weakness": "Talks too much",
+   "portrait": "team_rasmus",
+   "looks": "Short hair, glasses and a little thinner on top. Has a dog and is the feel-good guy of the office. Sees through scenarios and gives the team positive energy.",
+   "hello": "Hi there! Can the dog come to the office?"
+  },
+  {
+   "id": "gustav",
+   "name": "Gustav",
+   "departmentId": "backend",
+   "age": 23,
+   "strength": "Extremely fast and reliable",
+   "weakness": "Impatient",
+   "portrait": "team_gustav",
+   "looks": "Short hair, sports watch and running shoes. A sporty runner who codes extremely fast and reliably.",
+   "hello": "Let's get going. I already ran 10 km this morning."
+  },
+  {
+   "id": "al",
+   "name": "aL",
+   "departmentId": "frontend",
+   "strength": "The AI master, totally chill",
+   "weakness": "Uses too much AI, so the code gets convoluted",
+   "portrait": "team_al",
+   "looks": "The gangster rapper type and totally chill. Helped switch Claus on at DTU in 1991 and calls himself the AI master.",
+   "hello": "Yo! Claus and I are best friends. He writes half the system while we drink coffee."
+  }
+ ],
+ "bilabonnement": [
+  {
+   "id": "po",
+   "name": "Product Owner",
+   "portrait": "bilabonnement_product_owner"
+  },
+  {
+   "id": "dataregistrering",
+   "name": "Data Registration",
+   "portrait": "bilabonnement_data_registration"
+  },
+  {
+   "id": "skadeteam",
+   "name": "Damage Team",
+   "portrait": null
+  },
+  {
+   "id": "forretningsudvikler",
+   "name": "Business Developer",
+   "portrait": null
+  },
+  {
+   "id": "ledelsen",
+   "name": "Management",
+   "portrait": null
+  }
+ ],
+ "investors": [
+  {
+   "id": "jaron",
+   "name": "Jaron",
+   "portrait": null
+  },
+  {
+   "id": "jannick",
+   "name": "Jannick",
+   "portrait": null
+  }
+ ],
+ "cto": {
+  "id": "jakob",
+  "name": "Jakob",
+  "title": "CTO",
+  "availableFromLevel": 5,
+  "strength": "Knows a great deal about everything and gives the whole team an extreme boost",
+  "weakness": "The most expensive hire, and if you ask him for help on 3 tasks in a row, he is out with stress for 7 minutes",
+  "portrait": null
+ }
+}

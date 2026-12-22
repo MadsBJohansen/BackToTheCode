@@ -1,0 +1,416 @@
+[
+ {
+  "id": "hack-01",
+  "difficultyId": 1,
+  "title": "SQL injection in login",
+  "attack": "The hacker types ' OR '1'='1 in the login field and is now logged in as admin.",
+  "code": [
+   "UserRepository.java",
+   [
+    [
+     "java",
+     "public User findByUsername(String username) {\n    String sql = \"SELECT * FROM user WHERE username = '\" + username + \"'\";\n    return jdbcTemplate.queryForObject(sql, userRowMapper);\n}",
+     24,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Send `username` as a parameter: `WHERE username = ?`",
+   "Remove all apostrophes with `username.replace(\"'\", \"\")`",
+   "Set `maxlength=\"50\"` on the login field in the HTML form"
+  ],
+  "explanation": "With a parameter (PreparedStatement) the value is sent separately from the SQL, so input never becomes code. Removing characters can be bypassed with other tricks, and the hacker can simply delete `maxlength` in the browser."
+ },
+ {
+  "id": "hack-02",
+  "difficultyId": 0,
+  "title": "Passwords in plain text",
+  "attack": "The hackers have stolen a copy of the database and can read every employee's password.",
+  "code": [
+   "UserRepository.java",
+   [
+    [
+     "java",
+     "public void create(User user) {\n    String sql = \"INSERT INTO user (username, password_hash, role) VALUES (?, ?, ?)\";\n    jdbcTemplate.update(sql, user.getUsername(), user.getPassword(), user.getRole());\n}",
+     41,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Hash the password with BCrypt before it is saved",
+   "Store the password Base64-encoded in the database",
+   "Encrypt the password with a key from `application.properties`"
+  ],
+  "explanation": "Passwords must be hashed with a slow, salted hash like BCrypt so they can't be calculated back. Base64 is just an encoding and can be reversed instantly. Encryption can be decrypted if the key is stolen along with the database."
+ },
+ {
+  "id": "hack-03",
+  "difficultyId": 1,
+  "title": "Missing access control",
+  "attack": "An employee from Data Registration deletes admin users by calling the URL directly.",
+  "code": [
+   "AdminController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/admin/users/{id}/delete\")\npublic String deleteUser(@PathVariable int id) {\n    userService.delete(id);\n    return \"redirect:/admin/users\";\n}",
+     57,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Get the user from the session and reject everyone who isn't ADMIN",
+   "Hide the \"Delete\" button in Thymeleaf for everyone but admins",
+   "Rename the URL to something that is hard to guess"
+  ],
+  "explanation": "Access control must be on the server. Hiding the button or the URL is \"security by obscurity\": the hacker can still send the request himself."
+ },
+ {
+  "id": "hack-04",
+  "difficultyId": 1,
+  "title": "XSS in a damage report",
+  "attack": "A hacker has written a <script> in a damage description. Now his JavaScript runs for everyone who opens the report.",
+  "code": [
+   "damage-report.html",
+   [
+    [
+     "html",
+     "<li th:each=\"damage : ${damages}\">\n    <p th:utext=\"${damage.description}\"></p>\n</li>",
+     18,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Use `th:text` instead of `th:utext`",
+   "Use `th:value` instead of `th:utext`",
+   "Put the description inside a `<textarea>`"
+  ],
+  "explanation": "`th:text` escapes <, > and &, so the script is shown as plain text. `th:utext` inserts raw HTML, and that is why the script runs."
+ },
+ {
+  "id": "hack-05",
+  "difficultyId": 0,
+  "title": "Logout doesn't work",
+  "attack": "An employee logged out at the office, but the next person at the computer is still logged in as him.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "@GetMapping(\"/logout\")\npublic String logout(HttpSession session) {\n    return \"redirect:/\";\n}",
+     48,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Call `session.invalidate()` before the redirect",
+   "Set a cookie called `logged_out=true`",
+   "Redirect to `/login` instead of `/`"
+  ],
+  "explanation": "The session lives on on the server until it is invalidated. `session.invalidate()` deletes it, so the next person doesn't take over the login."
+ },
+ {
+  "id": "hack-06",
+  "difficultyId": 2,
+  "title": "Seeing other people's contracts",
+  "attack": "A customer changes /contracts/12 to /contracts/13 in the address bar and can read other customers' contracts.",
+  "code": [
+   "ContractController.java",
+   [
+    [
+     "java",
+     "@GetMapping(\"/contracts/{id}\")\npublic String showContract(@PathVariable int id, Model model) {\n    model.addAttribute(\"contract\", contractRepository.findById(id));\n    return \"contract\";\n}",
+     33,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Check that the contract belongs to the logged-in user. Otherwise return 403",
+   "Use `@PostMapping` so the id can't be seen in the address bar",
+   "Encode the id in the URL with Base64 so it can't be guessed"
+  ],
+  "explanation": "It is called IDOR (Insecure Direct Object Reference). The server must check that the user owns the object he asks for. POST and Base64 only make it slightly harder to guess."
+ },
+ {
+  "id": "hack-07",
+  "difficultyId": 2,
+  "title": "SQL injection in search",
+  "attack": "The hacker searches for '; DROP TABLE contract; -- and all contracts are gone.",
+  "code": [
+   "CarRepository.java",
+   [
+    [
+     "java",
+     "public List<Car> search(String brand) {\n    String sql = \"SELECT * FROM car WHERE brand LIKE '%\" + brand + \"%'\";\n    return jdbcTemplate.query(sql, carRowMapper);\n}",
+     62,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "`LIKE ?` with `\"%\" + brand + \"%\"` as the parameter",
+   "`LIKE '%?%'` with `brand` as the parameter",
+   "Reject the search if it contains the word DROP"
+  ],
+  "explanation": "The parameter must stand alone as `?`, and % is added in Java. If `?` is inside quotes, it is just a question mark in a text. A blacklist of words like DROP can always be bypassed."
+ },
+ {
+  "id": "hack-08",
+  "difficultyId": 0,
+  "title": "Password in the log file",
+  "attack": "An external consultant with access to the log files has read all the passwords.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "log.info(\"Login: \" + username + \" / \" + password);\nUser user = userService.login(username, password);",
+     27,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Log only the username and whether the login succeeded",
+   "Log the password with `log.debug` instead of `log.info`",
+   "Delete the log file automatically every night at 3 a.m."
+  ],
+  "explanation": "Sensitive data such as passwords must never end up in logs. Debug logs are stored too, and a log that is deleted at night can still be read before then."
+ },
+ {
+  "id": "hack-09",
+  "difficultyId": 0,
+  "title": "Database password on GitHub",
+  "attack": "The repo is public on GitHub, and the hackers have found the database password.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "spring.datasource.url=jdbc:mysql://prod-db:3306/projekt3_gruppe_4_db\nspring.datasource.username=root\nspring.datasource.password=Bilabonnement2000!",
+     1,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Read it from an environment variable, and change the password now",
+   "Make the repo private, and keep the password as it is",
+   "Delete the line, and push a new commit without the password"
+  ],
+  "explanation": "Secrets don't belong in the code. A leaked password must always be changed, because it stays in the Git history forever, even when the line is deleted or the repo is made private."
+ },
+ {
+  "id": "hack-10",
+  "difficultyId": 1,
+  "title": "The app runs as root",
+  "attack": "The hackers have taken over the app and can now delete the whole database server, because the app connects as root.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "spring.datasource.username=root\nspring.datasource.password=${DB_PASSWORD}",
+     2,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Create a user that only has permissions on your own database",
+   "Give root a password of at least 32 characters with symbols",
+   "Rename the root user so the hackers can't guess the name"
+  ],
+  "explanation": "It is called least privilege: the app should only have SELECT, INSERT, UPDATE and DELETE on the project's database. Then a hacker who takes over the app can't drop databases or create users."
+ },
+ {
+  "id": "hack-11",
+  "difficultyId": 1,
+  "title": "Brute force on login",
+  "attack": "A script tries 10,000 passwords a minute on the admin user.",
+  "code": [
+   "LoginController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/login\")\npublic String login(@RequestParam String username, @RequestParam String password,\n                    HttpSession session) {\n    User user = userService.login(username, password);",
+     24,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Add a delay or lock the account after e.g. 5 failed attempts",
+   "Write \"wrong password\" instead of \"wrong login\"",
+   "Move the login page to a new address the script doesn't know"
+  ],
+  "explanation": "Rate limiting and temporary lockout make brute force impossible in practice. A different URL is found in seconds."
+ },
+ {
+  "id": "hack-12",
+  "difficultyId": 2,
+  "title": "The hackers can guess usernames",
+  "attack": "The hackers have found all valid usernames by reading the error messages on the login page.",
+  "code": [
+   "UserService.java",
+   [
+    [
+     "java",
+     "User user = userRepository.findByUsername(username);\nif (user == null) throw new LoginException(\"User not found\");\nif (!encoder.matches(password, user.getPasswordHash()))\n    throw new LoginException(\"Wrong password\");",
+     15,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Always give the same message: \"Wrong username or password\"",
+   "Remove the error messages entirely and show an empty page instead",
+   "Write the error messages in a different language from the rest of the site"
+  ],
+  "explanation": "Different messages reveal which usernames exist (user enumeration). With one shared message the hacker doesn't know what was wrong."
+ },
+ {
+  "id": "hack-13",
+  "difficultyId": 2,
+  "title": "CSRF: contracts are being canceled",
+  "attack": "The admin clicked a link in an email, and his browser has canceled 40 contracts.",
+  "code": [
+   "contract.html",
+   [
+    [
+     "html",
+     "<form action=\"/contracts/5/cancel\" method=\"post\">\n    <button type=\"submit\">Cancel contract</button>\n</form>",
+     44,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Use `th:action` so the form includes a CSRF token",
+   "Use `method=\"get\"` so no form is submitted",
+   "Add a hidden field with `name=\"admin\"` and `value=\"true\"`"
+  ],
+  "explanation": "A CSRF token proves that the request comes from your own site. `th:action` adds it automatically when Spring Security is enabled. GET makes it even easier to attack."
+ },
+ {
+  "id": "hack-14",
+  "difficultyId": 1,
+  "title": "Negative monthly price",
+  "attack": "A hacker has created a contract with a monthly price of −5,000 kr, so Bilabonnement pays him every month.",
+  "code": [
+   "ContractController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/contracts\")\npublic String create(@RequestParam int carId, @RequestParam double monthlyPrice) {\n    contractService.create(carId, monthlyPrice);\n    return \"redirect:/contracts\";\n}",
+     71,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Validate the price on the server and reject negative numbers",
+   "Set `min=\"0\"` on the price field in the HTML form",
+   "Round the price up to the nearest integer with `Math.ceil`"
+  ],
+  "explanation": "All input from the user must be validated on the server. Validation in HTML can be deleted in the browser. A CHECK constraint in the database is the last safety net."
+ },
+ {
+  "id": "hack-15",
+  "difficultyId": 0,
+  "title": "Stack trace on the error page",
+  "attack": "The error page shows the whole stack trace with table names, and the hackers use them to attack the database.",
+  "code": [
+   "ErrorController.java",
+   [
+    [
+     "java",
+     "@ExceptionHandler(Exception.class)\npublic String error(Exception e, Model model) {\n    model.addAttribute(\"error\", e.toString());\n    model.addAttribute(\"trace\", Arrays.toString(e.getStackTrace()));\n    return \"error\";\n}",
+     12,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Show a general error message and log the details on the server",
+   "Show only the first five lines so the table names disappear",
+   "Show the stack trace only to people logged in to the system"
+  ],
+  "explanation": "Technical details help the hacker, including a hacker who is logged in. The user should get a friendly message, and the developers find the details in the server log."
+ },
+ {
+  "id": "hack-16",
+  "difficultyId": 2,
+  "title": "Upload overwrites the login page",
+  "attack": "The hacker uploads a damage photo with the filename ../../templates/login.html and overwrites the login page.",
+  "code": [
+   "DamageController.java",
+   [
+    [
+     "java",
+     "Path target = Paths.get(\"uploads/\" + file.getOriginalFilename());\nFiles.copy(file.getInputStream(), target);",
+     88,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Give the file a new name on the server, e.g. a UUID",
+   "Check that the filename ends in `.jpg` or `.png`",
+   "Save the files in a folder with a secret name"
+  ],
+  "explanation": "The user's filename can contain ../ (path traversal). A filename the server creates itself can't point outside the upload folder. The `.jpg` check is bypassed with `../../login.html.jpg` tricks and wrong file types."
+ },
+ {
+  "id": "hack-17",
+  "difficultyId": 0,
+  "title": "Login over http",
+  "attack": "The hackers are on the café's wifi, picking up the employees' passwords.",
+  "code": [
+   "application.properties",
+   [
+    [
+     "sql",
+     "server.port=8080\nserver.ssl.enabled=false",
+     4,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Enable HTTPS and redirect all http traffic to https",
+   "Ask the employees to use much longer passwords",
+   "Base64-encode the password in the browser before it is sent"
+  ],
+  "explanation": "Without HTTPS the password is sent in plain text over the network. TLS encrypts the connection. Base64 is not encryption."
+ },
+ {
+  "id": "hack-18",
+  "difficultyId": 2,
+  "title": "User makes himself admin",
+  "attack": "An employee has added the field role=ADMIN to the profile form and is now admin.",
+  "code": [
+   "ProfileController.java",
+   [
+    [
+     "java",
+     "@PostMapping(\"/profile\")\npublic String update(@ModelAttribute User user) {\n    userRepository.update(user);\n    return \"redirect:/profile\";\n}",
+     19,
+     []
+    ]
+   ]
+  ],
+  "options": [
+   "Use a DTO with only the fields the user is allowed to change",
+   "Change the field `role` to `type=\"hidden\"` in the form",
+   "Check with JavaScript that `role` is not set to ADMIN"
+  ],
+  "explanation": "It is called mass assignment: Spring binds every field that comes in the request. A DTO decides exactly what may be changed. Hidden fields and JavaScript can be changed by the user."
+ }
+]

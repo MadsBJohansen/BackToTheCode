@@ -7,13 +7,14 @@ import { RULES, salaryFor, type Improvement } from '../config/rules';
 import { HINT_NAMES } from '../systems/InvestorHintSystem';
 import * as S from './screens';
 import type { ScreenView } from './screens';
-import { esc, kr, mmss } from './format';
+import { esc, kr, mmss, pct } from './format';
 import { sound } from './sound';
 import { setUiScale, uiScale } from './uiScale';
 import { BRICK_PHONE, FLIP_PHONE, JAKOB, PORTRAITS, TEAM_PORTRAITS } from './art';
 import { LEADERS, type LeaderId } from '../model/Staff';
 import { drawRelations, erdHtml } from './erd';
 import type { ErdRelation, ErdTable } from '../sql/SqlRunner';
+import { L, lang, locale, type Lang } from '../i18n';
 
 interface Notice { title: string; text: string; until: number; mailId?: number; }
 
@@ -48,16 +49,16 @@ export class GameView {
 
   constructor(private root: HTMLElement, private game: Game, private schema: { tables: ErdTable[]; relations: ErdRelation[] }, private level: { background: string; news: string; glass: [number, number, number, number]; phone: 'brick' | 'flip' },
               /** gem spillet og gå til hovedmenuen; kommer fra main.ts */
-              private menu?: { save(asNew: boolean): string; quit(): void }) {
+              private menu?: { save(asNew: boolean): string; quit(): void; language(next: Lang): void }) {
     const [gx, gy, gw, gh] = level.glass;
     root.style.cssText += `--gx:${gx}px;--gy:${gy}px;--gw:${gw}px;--gh:${gh}px`;
     root.innerHTML = `
       <img class="bg" src="${level.background}" alt="">
       <div class="col left"><details class="card fold hud" id="hudL"><summary id="hudLS"></summary><div class="fbody" id="hudLB"></div></details><div class="card" id="jakobCard"></div></div>
-      <div class="col right"><div class="topbtns"><button class="teambtn coffee" data-act="coffee">☕ KAFFEPAUSE</button><button class="teambtn coffee" data-act="settings">⚙ INDSTILLINGER</button></div><details class="card fold baro" id="satCard"><summary id="satCardS"></summary><div class="fbody" id="satCardB"></div></details><details class="card fold" id="teamCard"><summary id="teamCardS"></summary><div class="fbody" id="teamCardB"></div></details></div>
-      <section class="glass" id="glass" aria-label="Computerskærm"><div id="screen"></div><div id="toast"></div></section>
+      <div class="col right"><div class="topbtns"><button class="teambtn coffee" data-act="coffee">☕ ${L('KAFFEPAUSE', 'COFFEE BREAK')}</button><button class="teambtn coffee" data-act="settings">⚙ ${L('INDSTILLINGER', 'SETTINGS')}</button></div><details class="card fold baro" id="satCard"><summary id="satCardS"></summary><div class="fbody" id="satCardB"></div></details><details class="card fold" id="teamCard"><summary id="teamCardS"></summary><div class="fbody" id="teamCardB"></div></details></div>
+      <section class="glass" id="glass" aria-label="${L('Computerskærm', 'Computer screen')}"><div id="screen"></div><div id="toast"></div></section>
       <div id="phone" aria-live="assertive"></div>
-      <div class="ticker" id="ticker"><span class="tag">AVIS</span><span>${esc(level.news)}</span></div>
+      <div class="ticker" id="ticker"><span class="tag">${L('AVIS', 'NEWS')}</span><span>${esc(level.news)}</span></div>
       <div id="overlay"></div>`;
     for (const id of ['hudL', 'satCard', 'jakobCard', 'teamCard', 'glass', 'screen', 'toast', 'phone', 'overlay', 'ticker']) this.el[id] = root.querySelector('#' + id)!;
     // fold-ud-kortene i siderne: overskriften står altid fremme, detaljerne foldes ud ved klik
@@ -94,7 +95,7 @@ export class GameView {
     game.bus.on('mailReceived', ({ id }) => {
       if (!this.replaying) sound.play('mail');
       const m = game.mails.mails.find(x => x.id === id)!;
-      this.notify(`✉ Ny mail fra ${m.from}`, m.kind === 'request' ? `Ønske: ${m.title}` : m.kind === 'investor' ? `Tilbud: ${Math.round(m.amount / 1000)}.000 kr i investering` : m.task.title, id);
+      this.notify(L(`✉ Ny mail fra ${m.from}`, `✉ New mail from ${m.from}`), m.kind === 'request' ? L(`Ønske: ${m.title}`, `Request: ${m.title}`) : m.kind === 'investor' ? L(`Tilbud: ${Math.round(m.amount / 1000)}.000 kr i investering`, `Offer: ${Math.round(m.amount / 1000)},000 kr investment`) : m.task.title, id);
     });
     this.render();
   }
@@ -104,8 +105,8 @@ export class GameView {
   private streakText(correct: boolean): string | undefined {
     const { streak, bonus } = this.game.score, before = this.lastStreak;
     this.lastStreak = streak;
-    if (correct && streak > 1) { if (!this.replaying) setTimeout(() => sound.streak(streak), 250); return `🔥 ${streak} rigtige i træk! Næste opgave betaler +${Math.round(bonus * 100)} %.`; }
-    return !correct && before > 1 ? `Rækken på ${before} rigtige er brudt. Start en ny!` : undefined;
+    if (correct && streak > 1) { if (!this.replaying) setTimeout(() => sound.streak(streak), 250); return L(`🔥 ${streak} rigtige i træk! Næste opgave betaler +${Math.round(bonus * 100)} %.`, `🔥 ${streak} right in a row! The next task pays +${Math.round(bonus * 100)}%.`); }
+    return !correct && before > 1 ? L(`Rækken på ${before} rigtige er brudt. Start en ny!`, `Your streak of ${before} is broken. Start a new one!`) : undefined;
   }
 
   private lastTick = 0;
@@ -170,7 +171,7 @@ export class GameView {
       : v.kind === 'crash' && g.crash?.current && 'tables' in g.crash.current.task ? g.crash.current.task : undefined;
     const highlight = sqlTask?.tables ?? [];
     const html = S.header(g, v) + `<div class="body">${
-      this.showErd ? erdHtml(this.schema.tables, highlight) + '<button data-act="erd" autofocus>LUK ERD</button>'
+      this.showErd ? erdHtml(this.schema.tables, highlight) + `<button data-act="erd" autofocus>${L('LUK ERD', 'CLOSE ERD')}</button>`
       : v.kind === 'task' ? S.task(g, this.jakobText, this.advisor, this.sql)
       : v.kind === 'call' ? S.call(g, this.sql, this.hint, this.jakobText, this.advisor)
       : v.kind === 'board' ? S.board(g)
@@ -227,45 +228,45 @@ export class GameView {
   private renderHud(): void {
     const g = this.game, c = g.company;
     const sat = Math.round(c.satisfaction), crisis = sat < RULES.satisfaction.crisisBelow;
-    const mood = crisis ? 'KRISE!' : sat < 30 ? 'Sur' : sat < 60 ? 'Utilfreds' : sat < 80 ? 'Tilfreds' : 'Begejstret';
-    this.el.hudLS.innerHTML = `<div><small>EGEN KAPITAL</small><span class="cashslot"></span></div><div class="exp"><small>UDGIFTER/MD</small>${kr(g.payroll.monthly)}</div>`;
-    this.el.hudLB.innerHTML = `<div class="rows"><div class="row"><small>heraf løn · drift</small><small>${kr(g.payroll.salaries)} · ${kr(g.payroll.overhead)}</small></div>
-      <div class="row"><small>Næste regning om</small><small>${mmss(g.payroll.nextPayday - g.clock.now)}</small></div>
-      ${c.investorShare ? `<div class="row"><small>Investorer (${Math.round(c.investorShare * 100)} % af overskud)</small><small>${kr(-g.payroll.lastDividend)}</small></div>` : ''}
-      ${g.staff.isEmpty ? '' : `<div class="row"><small>Teamet fakturerede sidste md.</small><small>${kr(g.team.lastMonth.earned)}</small></div>`}</div>
-      <div><small>ÅR</small>${g.level.year}</div><div><small>LEVEL</small>${g.level.id} · ${esc(g.level.name)}</div>${g.role ? `<div><small>ROLLE</small>${ROLES[g.role].name}</div>` : ''}
-      <div><small>KODELINJER</small>${c.linesShipped.toLocaleString('da-DK')}</div><div><small>TID BRUGT</small>${mmss(g.elapsed)}</div>`;
+    const mood = crisis ? L('KRISE!', 'CRISIS!') : sat < 30 ? L('Sur', 'Angry') : sat < 60 ? L('Utilfreds', 'Unhappy') : sat < 80 ? L('Tilfreds', 'Satisfied') : L('Begejstret', 'Thrilled');
+    this.el.hudLS.innerHTML = `<div><small>${L('EGEN KAPITAL', 'EQUITY')}</small><span class="cashslot"></span></div><div class="exp"><small>${L('UDGIFTER/MD', 'EXPENSES/MO')}</small>${kr(g.payroll.monthly)}</div>`;
+    this.el.hudLB.innerHTML = `<div class="rows"><div class="row"><small>${L('heraf løn · drift', 'salaries · overhead')}</small><small>${kr(g.payroll.salaries)} · ${kr(g.payroll.overhead)}</small></div>
+      <div class="row"><small>${L('Næste regning om', 'Next bill in')}</small><small>${mmss(g.payroll.nextPayday - g.clock.now)}</small></div>
+      ${c.investorShare ? `<div class="row"><small>${L(`Investorer (${Math.round(c.investorShare * 100)} % af overskud)`, `Investors (${Math.round(c.investorShare * 100)}% of profit)`)}</small><small>${kr(-g.payroll.lastDividend)}</small></div>` : ''}
+      ${g.staff.isEmpty ? '' : `<div class="row"><small>${L('Teamet fakturerede sidste md.', 'Team invoiced last month')}</small><small>${kr(g.team.lastMonth.earned)}</small></div>`}</div>
+      <div><small>${L('ÅR', 'YEAR')}</small>${g.level.year}</div><div><small>LEVEL</small>${g.level.id} · ${esc(g.level.name)}</div>${g.role ? `<div><small>${L('ROLLE', 'ROLE')}</small>${ROLES[g.role].name}</div>` : ''}
+      <div><small>${L('KODELINJER', 'LINES OF CODE')}</small>${c.linesShipped.toLocaleString(locale)}</div><div><small>${L('TID BRUGT', 'TIME SPENT')}</small>${mmss(g.elapsed)}</div>`;
     this.el.hudLS.querySelector('.cashslot')!.appendChild(this.cashEl);
     this.countCash(c.cash);
     // tilfredsheden er et barometer for sig: 20 felter, krisezonen under 10 % er rød
     const cells = Array.from({ length: 20 }, (_, i) => `<i class="${i * 5 < sat ? (i < 2 ? 'r' : i < 6 ? 'o' : i < 12 ? 'y' : 'g') : ''}"></i>`).join('');
     this.el.satCard.classList.toggle('crisis', crisis);
-    this.el.satCardS.innerHTML = `<div class="row"><small>TILFREDSHED</small><b class="${crisis ? 'badtxt blink' : ''}">${sat} %</b></div>
-      <div class="cells" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sat}" aria-label="Tilfredshed">${cells}</div>`;
-    this.el.satCardB.innerHTML = `<div class="row"><span>Bilabonnement er</span><b class="${crisis ? 'badtxt' : ''}">${mood}</b></div><div class="dim">0 % = du bliver fyret</div>`;
+    this.el.satCardS.innerHTML = `<div class="row"><small>${L('TILFREDSHED', 'SATISFACTION')}</small><b class="${crisis ? 'badtxt blink' : ''}">${pct(sat)}</b></div>
+      <div class="cells" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sat}" aria-label="${L('Tilfredshed', 'Satisfaction')}">${cells}</div>`;
+    this.el.satCardB.innerHTML = `<div class="row"><span>${L('Bilabonnement er', 'Bilabonnement is')}</span><b class="${crisis ? 'badtxt' : ''}">${mood}</b></div><div class="dim">${L('0 % = du bliver fyret', `0% = you're fired`)}</div>`;
   }
 
   private renderSide(): void {
     const g = this.game, st = g.staff, now = g.clock.now, j = g.jakob, n = g.news.current;
     this.el.ticker.innerHTML = g.crash?.active
-      ? `<span class="tag">AVIS</span><span>WSJ ${g.level.year} · AI-krakket: maskinerne har lavet kludder i alt</span>`
-      : `<span class="tag">AVIS</span><span>${esc(n ? `${n.paper} ${g.level.year} · ${n.headline}` : this.level.news)}</span>${g.news.boosted
-        ? `<span class="boost">+${Math.round((g.news.boostFactor - 1) * 100)} % ${g.news.boostKind === 'euphoria' ? 'TILFREDSHED' : 'INDTJENING'} · <span data-deadline="${g.news.boostUntil}"></span></span>` : ''}`;
-    this.el.jakobCard.innerHTML = `<div class="jk"><span class="av big">${JAKOB}</span><div>${j.isCto ? 'Jakob · CTO' : 'Spørg Jakob'}<br><small>${
-      !j.isCto ? `${j.left} af ${j.max} tilbage i dette level`
-      : j.stressed ? `<span class="badtxt">STRESSET</span> · tilbage om <span data-deadline="${j.stressedUntil}"></span>`
-      : 'Spørg løs, men ikke 3 opgaver i træk'}</small></div></div>`;
+      ? `<span class="tag">${L('AVIS', 'NEWS')}</span><span>WSJ ${g.level.year} · ${L('AI-krakket: maskinerne har lavet kludder i alt', 'The AI crash: the machines have made a mess of everything')}</span>`
+      : `<span class="tag">${L('AVIS', 'NEWS')}</span><span>${esc(n ? `${n.paper} ${g.level.year} · ${n.headline}` : this.level.news)}</span>${g.news.boosted
+        ? `<span class="boost">+${pct(Math.round((g.news.boostFactor - 1) * 100))} ${g.news.boostKind === 'euphoria' ? L('TILFREDSHED', 'SATISFACTION') : L('INDTJENING', 'EARNINGS')} · <span data-deadline="${g.news.boostUntil}"></span></span>` : ''}`;
+    this.el.jakobCard.innerHTML = `<div class="jk"><span class="av big">${JAKOB}</span><div>${j.isCto ? 'Jakob · CTO' : L('Spørg Jakob', 'Ask Jakob')}<br><small>${
+      !j.isCto ? L(`${j.left} af ${j.max} tilbage i dette level`, `${j.left} of ${j.max} left in this level`)
+      : j.stressed ? `<span class="badtxt">${L('STRESSET', 'STRESSED')}</span> · ${L('tilbage om', 'back in')} <span data-deadline="${j.stressedUntil}"></span>`
+      : L('Spørg løs, men ikke 3 opgaver i træk', 'Ask away, but not 3 tasks in a row')}</small></div></div>`;
     const rows = LEADERS.filter(l => st.has(l.id)).map(l => {
       const weak = st.isWeak(l.id, now);
-      return `<div class="member"><img src="${TEAM_PORTRAITS[l.id][weak ? 1 : 0]}" alt=""><span>${esc(l.name)} <small>· ${esc(g.departments.find(d => d.id === l.departmentId)!.name.split(' ')[0])} +${st.employeesIn(l.departmentId)}</small></span>${weak ? '<small class="amber">svaghed!</small>' : ''}</div>`;
+      return `<div class="member"><img src="${TEAM_PORTRAITS[l.id][weak ? 1 : 0]}" alt=""><span>${esc(l.name)} <small>· ${esc(g.departments.find(d => d.id === l.departmentId)!.name.split(' ')[0])} +${st.employeesIn(l.departmentId)}</small></span>${weak ? `<small class="amber">${L('svaghed!', 'weakness!')}</small>` : ''}</div>`;
     }).join('');
     const loose = LEADERS.filter(l => !st.has(l.id) && st.employeesIn(l.departmentId)).map(l => `${st.employeesIn(l.departmentId)} i ${g.departments.find(d => d.id === l.departmentId)!.name.split(' ')[0]}`);
-    this.el.teamCardS.innerHTML = `<div class="row"><span>TEAM (${st.headcount + 1}${st.outsourced ? ` + ${st.outsourced} outsourcet` : ''})</span></div>`;
-    this.el.teamCardB.innerHTML = `${g.level.canHire ? `${rows}${loose.length ? `<small>Uden leder: ${esc(loose.join(', '))}</small>` : ''}
-        ${st.outsourced ? `<div class="member"><img src="${TEAM_PORTRAITS.outsourced[0]}" alt=""><span>Outsourcet (Indien) ×${st.outsourced}</span></div>` : ''}
-        ${st.fullTeam ? '<small class="amber">★ Hele teamet ansat: stort boost</small>' : ''}
-        ${rows || loose.length || st.outsourced ? '' : '<small class="dim">Ingen ansatte endnu. Ansæt på skærmen.</small>'}`
-      : '<small>Du er alene i level 1. Fra level 2 kan du ansætte ledere og medarbejdere.</small>'}`;
+    this.el.teamCardS.innerHTML = `<div class="row"><span>TEAM (${st.headcount + 1}${st.outsourced ? ` + ${st.outsourced} ${L('outsourcet', 'outsourced')}` : ''})</span></div>`;
+    this.el.teamCardB.innerHTML = `${g.level.canHire ? `${rows}${loose.length ? `<small>${L('Uden leder:', 'Without a leader:')} ${esc(loose.join(', '))}</small>` : ''}
+        ${st.outsourced ? `<div class="member"><img src="${TEAM_PORTRAITS.outsourced[0]}" alt=""><span>${L('Outsourcet (Indien)', 'Outsourced (India)')} ×${st.outsourced}</span></div>` : ''}
+        ${st.fullTeam ? `<small class="amber">${L('★ Hele teamet ansat: stort boost', '★ Whole team hired: big boost')}</small>` : ''}
+        ${rows || loose.length || st.outsourced ? '' : `<small class="dim">${L('Ingen ansatte endnu. Ansæt på skærmen.', 'No employees yet. Hire on the screen.')}</small>`}`
+      : `<small>${L('Du er alene i level 1. Fra level 2 kan du ansætte ledere og medarbejdere.', 'You are alone in level 1. From level 2 you can hire leaders and employees.')}</small>`}`;
   }
 
   private ringing = false;
@@ -278,10 +279,10 @@ export class GameView {
     const busy = !!(this.game.tasks.active || this.game.calls.active);
     const pic = PORTRAITS[r.from];
     this.el.phone.innerHTML = `<div class="ring">${this.level.phone === 'flip' ? FLIP_PHONE : BRICK_PHONE}</div><div class="pinfo">
-      <div class="row amber"><b>${r.onHold ? 'VENTER PÅ DIG' : 'RRRING!'}</b>${r.onHold ? '' : `<span data-deadline="${r.ringsUntil}"></span>`}</div>
+      <div class="row amber"><b>${r.onHold ? L('VENTER PÅ DIG', 'WAITING FOR YOU') : 'RRRING!'}</b>${r.onHold ? '' : `<span data-deadline="${r.ringsUntil}"></span>`}</div>
       <div class="caller">${pic ? `<img src="${pic}" alt="">` : ''}<span>${esc(r.from)}<br><small>Bilabonnement</small></span></div>
-      <div class="btns"><button class="ok" data-act="accept" ${busy ? 'disabled title="Afslut opgaven på skærmen først"' : ''}>Tag den</button>
-      <button class="danger" data-act="decline">Afvis</button></div>${busy ? '<small>Gør opgaven færdig. Så længe venter de i røret.</small>' : ''}</div>`;
+      <div class="btns"><button class="ok" data-act="accept" ${busy ? L('disabled title="Afslut opgaven på skærmen først"', 'disabled title="Finish the task on the screen first"') : ''}>${L('Tag den', 'Answer')}</button>
+      <button class="danger" data-act="decline">${L('Afvis', 'Reject')}</button></div>${busy ? `<small>${L('Gør opgaven færdig. Så længe venter de i røret.', 'Finish the task. They will hold until then.')}</small>` : ''}</div>`;
   }
 
   private renderToast(): void {
@@ -328,24 +329,24 @@ export class GameView {
     const g = this.game, lv = g.level.id, name = (k?: string) => LEADERS.find(l => l.id === k)?.name ?? '';
     const dept = (k?: string) => g.departments.find(d => d.id === k)?.name ?? '';
     switch (a) {
-      case 'investorAccept': { const m = g.mails.mails.find(x => x.id === id); return m?.kind === 'investor' ? `Tag imod ${m.from}s investering på ${kr(m.amount)}? Han får ${Math.round(m.share * 100)} % af overskuddet hver måned resten af spillet.` : undefined; }
-      case 'investorDecline': return 'Sig nej tak? Tilbuddet kommer ikke igen.';
-      case 'requestReject': return g.bonus.effects.rejectCosts ? 'Afvis ønsket? Det koster dyrt på tilfredsheden hos Bilabonnement.' : 'Afvis ønsket?';
-      case 'decline': return 'Afvis opkaldet? Det koster tilfredshed hos Bilabonnement.';
-      case 'hangup': return 'Læg på? Opkaldet tæller som ikke løst.';
-      case 'crashSkip': return 'Spring trinet over? Det tæller som forkert og koster penge.';
-      case 'investGiveUp': return `Giv op? Så får du ikke pengene fra Jaron og Jannick.`;
-      case 'hireLeader': return `Ansæt ${name(key)} for ${kr(g.staff.leaderSalary(key as LeaderId, lv))} om måneden? Rekruttering koster ${kr(g.hiring.fee('leader'))} én gang.`;
-      case 'fireLeader': return `Fyr ${name(key)}? Du mister hans fordele.`;
-      case 'hireEmp': return `Ansæt en medarbejder i ${dept(key)} for ${kr(salaryFor('employee', lv))} om måneden? Rekruttering koster ${kr(g.hiring.fee('employee'))} én gang.`;
-      case 'fireEmp': return `Fyr en medarbejder i ${dept(key)}?`;
-      case 'hireOut': return `Outsource til Indien for ${kr(salaryFor('outsourced', lv))} om måneden? Kvaliteten svinger. Aftalen koster ${kr(g.hiring.fee('outsourced'))} at sætte op.`;
-      case 'fireOut': return 'Stop en outsourcing-aftale?';
-      case 'hireCto': return `Ansæt Jakob som CTO for ${kr(RULES.cto.salaryPerMonth)} om måneden? Rekruttering koster ${kr(g.hiring.fee('cto'))} én gang.`;
-      case 'fireCto': return 'Fyr Jakob som CTO?';
-      case 'bonus': return `Giv ${name(key)} en engangsbonus på ${kr(g.advisors.bonusFor(key as LeaderId))}?`;
-      case 'save': return 'Gem spillet? Det overskriver det, du gemte sidst.';
-      case 'quit': return 'Gå til hovedmenuen? Alt, hvad du har lavet, siden du sidst gemte, forsvinder.';
+      case 'investorAccept': { const m = g.mails.mails.find(x => x.id === id); return m?.kind === 'investor' ? L(`Tag imod ${m.from}s investering på ${kr(m.amount)}? Han får ${Math.round(m.share * 100)} % af overskuddet hver måned resten af spillet.`, `Accept ${m.from}'s investment of ${kr(m.amount)}? He gets ${Math.round(m.share * 100)}% of the profit every month for the rest of the game.`) : undefined; }
+      case 'investorDecline': return L('Sig nej tak? Tilbuddet kommer ikke igen.', `Say no thanks? The offer won't come back.`);
+      case 'requestReject': return g.bonus.effects.rejectCosts ? L('Afvis ønsket? Det koster dyrt på tilfredsheden hos Bilabonnement.', 'Reject the request? It takes a heavy toll on satisfaction at Bilabonnement.') : L('Afvis ønsket?', 'Reject the request?');
+      case 'decline': return L('Afvis opkaldet? Det koster tilfredshed hos Bilabonnement.', 'Reject the call? It costs satisfaction at Bilabonnement.');
+      case 'hangup': return L('Læg på? Opkaldet tæller som ikke løst.', 'Hang up? The call counts as unsolved.');
+      case 'crashSkip': return L('Spring trinet over? Det tæller som forkert og koster penge.', 'Skip the step? It counts as wrong and costs money.');
+      case 'investGiveUp': return L('Giv op? Så får du ikke pengene fra Jaron og Jannick.', `Give up? Then you won't get the money from Jaron and Jannick.`);
+      case 'hireLeader': return L(`Ansæt ${name(key)} for ${kr(g.staff.leaderSalary(key as LeaderId, lv))} om måneden? Rekruttering koster ${kr(g.hiring.fee('leader'))} én gang.`, `Hire ${name(key)} for ${kr(g.staff.leaderSalary(key as LeaderId, lv))} a month? Recruiting costs ${kr(g.hiring.fee('leader'))} once.`);
+      case 'fireLeader': return L(`Fyr ${name(key)}? Du mister hans fordele.`, `Fire ${name(key)}? You lose his advantages.`);
+      case 'hireEmp': return L(`Ansæt en medarbejder i ${dept(key)} for ${kr(salaryFor('employee', lv))} om måneden? Rekruttering koster ${kr(g.hiring.fee('employee'))} én gang.`, `Hire an employee in ${dept(key)} for ${kr(salaryFor('employee', lv))} a month? Recruiting costs ${kr(g.hiring.fee('employee'))} once.`);
+      case 'fireEmp': return L(`Fyr en medarbejder i ${dept(key)}?`, `Fire an employee in ${dept(key)}?`);
+      case 'hireOut': return L(`Outsource til Indien for ${kr(salaryFor('outsourced', lv))} om måneden? Kvaliteten svinger. Aftalen koster ${kr(g.hiring.fee('outsourced'))} at sætte op.`, `Outsource to India for ${kr(salaryFor('outsourced', lv))} a month? The quality varies. The deal costs ${kr(g.hiring.fee('outsourced'))} to set up.`);
+      case 'fireOut': return L('Stop en outsourcing-aftale?', 'End an outsourcing deal?');
+      case 'hireCto': return L(`Ansæt Jakob som CTO for ${kr(RULES.cto.salaryPerMonth)} om måneden? Rekruttering koster ${kr(g.hiring.fee('cto'))} én gang.`, `Hire Jakob as CTO for ${kr(RULES.cto.salaryPerMonth)} a month? Recruiting costs ${kr(g.hiring.fee('cto'))} once.`);
+      case 'fireCto': return L('Fyr Jakob som CTO?', 'Fire Jakob as CTO?');
+      case 'bonus': return L(`Giv ${name(key)} en engangsbonus på ${kr(g.advisors.bonusFor(key as LeaderId))}?`, `Give ${name(key)} a one-time bonus of ${kr(g.advisors.bonusFor(key as LeaderId))}?`);
+      case 'save': return L('Gem spillet? Det overskriver det, du gemte sidst.', 'Save the game? It overwrites your last save.');
+      case 'quit': return L('Gå til hovedmenuen? Alt, hvad du har lavet, siden du sidst gemte, forsvinder.', 'Go to the main menu? Everything you have done since you last saved will be lost.');
     }
   }
 
@@ -362,8 +363,8 @@ export class GameView {
     const question = this.replaying ? undefined : this.confirmText(a, id, val, key);
     if (question) {
       this.pendingConfirm = { a, id, val, key, restore: this.el.overlay.classList.contains('on') ? this.el.overlay.innerHTML : '' };
-      this.showOverlay(`<div class="dialog"><h1>Er du sikker?</h1><p>${esc(question)}</p>
-        <button data-act="confirmYes" autofocus>JA</button> <button data-act="confirmNo">NEJ</button></div>`);
+      this.showOverlay(`<div class="dialog"><h1>${L('Er du sikker?', 'Are you sure?')}</h1><p>${esc(question)}</p>
+        <button data-act="confirmYes" autofocus>${L('JA', 'YES')}</button> <button data-act="confirmNo">${L('NEJ', 'NO')}</button></div>`);
       return;
     }
     // gem og hovedmenu ændrer ikke spillet, så de skal ikke med, når et gemt spil genskabes
@@ -372,6 +373,14 @@ export class GameView {
     if (a === 'npOpen') {
       const d = this.el.overlay.querySelector('.dialog.newspaper');
       if (d && !d.classList.contains('open')) { d.classList.add('open'); sound.play('open'); d.querySelector<HTMLElement>('.nptext button')?.focus(); }
+      return;
+    }
+    // nyt sprog: spillet gemmes i en kaffepause og fortsætter der, når siden er genindlæst
+    if (a === 'setLang') {
+      if (val === lang) return;
+      this.settingsOpen = false;
+      this.act('coffee');
+      this.menu?.language(val as Lang);
       return;
     }
     if (['settings', 'settingsClose', 'setSound', 'setBg', 'setMusic', 'setScale'].includes(a)) {

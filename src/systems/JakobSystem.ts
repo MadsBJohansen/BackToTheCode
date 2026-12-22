@@ -4,6 +4,7 @@ import type { StatementTask } from '../model/tasks/StatementTask';
 import type { SqlTask } from '../model/tasks/SqlTask';
 import type { ChoiceTask } from '../model/tasks/ChoiceTask';
 import { choiceAdvice, sqlAdvice, statementAdvice } from './advice';
+import { L } from '../i18n';
 
 /**
  * "Spørg Jakob".
@@ -56,6 +57,6 @@ export class JakobSystem {
   }
 
   private stressNote(): string {
-    return this.isCto && this.stressed ? ' …og nu går jeg ned med stress. Jeg er tilbage om 7 minutter.' : '';
+    return this.isCto && this.stressed ? L(' …og nu går jeg ned med stress. Jeg er tilbage om 7 minutter.', ` …and now I'm going down with stress. I'll be back in 7 minutes.`) : '';
   }
 }

@@ -3,6 +3,7 @@ import type { GameContext } from '../core/GameContext';
 import type { SqlTask } from '../model/tasks/SqlTask';
 import type { GradeResult } from '../sql/SqlRunner';
 import type { SqlGrader } from './CallSystem';
+import { L } from '../i18n';
 
 export interface Offer { task: SqlTask; amount: number; open: boolean; deadline?: number; duration?: number; lastResult?: GradeResult; }
 
@@ -11,7 +12,7 @@ export interface Offer { task: SqlTask; amount: number; open: boolean; deadline?
  * Løser man deres SQL-opgave i tide, får man pengene, og konkurs-tælleren nulstilles.
  */
 export class InvestorSystem {
-  static readonly NAMES = 'Jaron og Jannick';
+  static readonly NAMES = L('Jaron og Jannick', 'Jaron and Jannick');
   offer: Offer | null = null;
   used = false;
   private stopTimer: () => void = () => {};
@@ -42,14 +43,14 @@ export class InvestorSystem {
     if (!o || o.open) return;
     const duration = levelTime(RULES.investors.solveWithin, this.ctx.level);
     Object.assign(o, { open: true, deadline: this.ctx.clock.now + duration, duration });
-    this.stopTimer = this.ctx.clock.after(duration, () => this.fail('Tiden løb ud, og de tog hjem igen.'));
+    this.stopTimer = this.ctx.clock.after(duration, () => this.fail(L('Tiden løb ud, og de tog hjem igen.', 'Time ran out, and they went home again.')));
     this.ctx.bus.emit('changed', undefined);
   }
 
   decline(): void {
     if (!this.offer) return;
     this.offer = null;
-    this.ctx.bus.emit('result', { correct: false, quiet: true, title: `${InvestorSystem.NAMES} tog hjem`, text: 'Du sagde nej tak. Nu må egen kapital klare sig selv.' });
+    this.ctx.bus.emit('result', { correct: false, quiet: true, title: L(`${InvestorSystem.NAMES} tog hjem`, `${InvestorSystem.NAMES} went home`), text: L('Du sagde nej tak. Nu må egen kapital klare sig selv.', 'You said no thanks. Now the equity has to manage on its own.') });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -62,21 +63,21 @@ export class InvestorSystem {
       this.close();
       this.ctx.company.inject(o.amount);
       this.economy.rescued();
-      this.ctx.bus.emit('result', { correct: true, title: `${InvestorSystem.NAMES} investerer!`, amount: o.amount,
-        text: 'De er imponerede. Pengene er sat ind, og firmaet er reddet – for denne gang.' });
+      this.ctx.bus.emit('result', { correct: true, title: L(`${InvestorSystem.NAMES} investerer!`, `${InvestorSystem.NAMES} are investing!`), amount: o.amount,
+        text: L('De er imponerede. Pengene er sat ind, og firmaet er reddet – for denne gang.', 'They are impressed. The money is in the account, and the company is saved – for now.') });
     }
     this.ctx.bus.emit('changed', undefined);
     return r;
   }
 
-  giveUp(): void { if (this.offer?.open) this.fail('Du gav op.'); }
+  giveUp(): void { if (this.offer?.open) this.fail(L('Du gav op.', 'You gave up.')); }
 
   cancel(): void { this.stopTimer(); this.offer = null; }
 
   private fail(why: string): void {
     const o = this.offer!;
     this.close();
-    this.ctx.bus.emit('result', { correct: false, title: 'Ingen investering', text: `${why} Facit: ${o.task.solution}` });
+    this.ctx.bus.emit('result', { correct: false, title: L('Ingen investering', 'No investment'), text: L(`${why} Facit: ${o.task.solution}`, `${why} Solution: ${o.task.solution}`) });
     this.ctx.bus.emit('changed', undefined);
   }
 

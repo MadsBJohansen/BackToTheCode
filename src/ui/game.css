@@ -247,7 +247,8 @@ table.res { border-collapse: collapse; font-size: .85em; margin: 6px 0; }
 .col.left { transform: scale(var(--ui, 1)); transform-origin: top left; }
 .col.right { transform: scale(var(--ui, 1)); transform-origin: top right; }
 .dialog.settings h2 { font-size: 22px; margin: 14px 0 4px; }
-.dialog.settings button.ok { background: var(--amber); color: #000; }
+.dialog.settings p { margin: 8px 0; }
+.dialog.settings button.ok, .menu2 button.ok { background: var(--amber); color: #000; }
 
 .topbtns .teambtn { color: var(--g); border-color: var(--g); }
 .topbtns .teambtn:hover { background: var(--g); color: #000; }

@@ -4,6 +4,7 @@ import type { SqlTask } from '../model/tasks/SqlTask';
 import type { SqlItem } from './TaskSystem';
 import type { GradeResult } from '../sql/SqlRunner';
 import { pickRequester, urgentCallText, type Requester } from '../model/Requester';
+import { L } from '../i18n';
 
 export interface Call { from: string; task: SqlTask; pay: number; ringsUntil: number; deadline?: number; duration?: number; lastResult?: GradeResult;
   /** kunden venter, fordi man er midt i en opgave */ onHold?: boolean;
@@ -60,7 +61,7 @@ export class CallSystem {
     const duration = this.time(RULES.calls.solveWithin);
     this.active = { ...this.ringing, deadline: this.ctx.clock.now + duration, duration };
     this.ringing = null;
-    this.stopTimer = this.ctx.clock.after(duration, () => this.fail('Tiden løb ud, og kunden lagde på.'));
+    this.stopTimer = this.ctx.clock.after(duration, () => this.fail(L('Tiden løb ud, og kunden lagde på.', 'Time ran out, and the customer hung up.')));
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -68,8 +69,8 @@ export class CallSystem {
   startBoard(item: SqlItem): void {
     const duration = this.time(RULES.calls.solveWithin);
     this.active = { from: item.from, task: item.task, pay: item.pay, ringsUntil: 0, deadline: this.ctx.clock.now + duration, duration, board: item,
-      text: `Ny funktion: ${item.task.feature}.` };
-    this.stopTimer = this.ctx.clock.after(duration, () => this.fail('Tiden løb ud, og funktionen blev ikke leveret.'));
+      text: L(`Ny funktion: ${item.task.feature}.`, `New feature: ${item.task.feature}.`) };
+    this.stopTimer = this.ctx.clock.after(duration, () => this.fail(L('Tiden løb ud, og funktionen blev ikke leveret.', `Time ran out, and the feature wasn't delivered.`)));
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -91,23 +92,23 @@ export class CallSystem {
       this.ctx.scoreCorrect(); this.ctx.score.hit();
       if (board) this.onBoard(board, true); else this.stats.solved++;
       this.ctx.bus.emit('result', board
-        ? { correct: true, title: 'Funktionen er leveret', text: `${call.from.split(",")[0]} er glad. »${call.task.featureTitle}« er i produktion og flyttet til DONE.`, amount: pay, answer }
-        : { correct: true, title: 'Opgaven er løst', text: `${call.from.split(",")[0]} er glad. Rettelsen er i produktion, og alle kan arbejde videre.`, amount: pay, answer });
+        ? { correct: true, title: L('Funktionen er leveret', 'The feature has been delivered'), text: L(`${call.from.split(",")[0]} er glad. »${call.task.featureTitle}« er i produktion og flyttet til DONE.`, `${call.from.split(",")[0]} is happy. "${call.task.featureTitle}" is in production and moved to DONE.`), amount: pay, answer }
+        : { correct: true, title: L('Opgaven er løst', 'The task is solved'), text: L(`${call.from.split(",")[0]} er glad. Rettelsen er i produktion, og alle kan arbejde videre.`, `${call.from.split(",")[0]} is happy. The fix is in production, and everyone can get on with their work.`), amount: pay, answer });
     }
     this.ctx.bus.emit('changed', undefined);
     return r;
   }
 
   hangUp(): void {
-    if (this.active?.board) this.fail('Du afbrød opgaven.');
-    else if (this.active) this.fail('Du lagde på midt i samtalen. Det er Bilabonnement ikke glade for.', RULES.satisfaction.callHungUp, 'hungUp');
+    if (this.active?.board) this.fail(L('Du afbrød opgaven.', 'You aborted the task.'));
+    else if (this.active) this.fail(L('Du lagde på midt i samtalen. Det er Bilabonnement ikke glade for.', `You hung up in the middle of the call. Bilabonnement isn't happy about that.`), RULES.satisfaction.callHungUp, 'hungUp');
   }
 
   private missed(): void {
     const from = this.ringing?.from;
     this.ringTimer(); this.ringing = null; this.stats.missed++;
     this.ctx.company.changeSatisfaction(RULES.satisfaction.callMissed);
-    this.ctx.bus.emit('result', { correct: false, title: 'Ubesvaret opkald', text: `${from?.split(",")[0]} kunne ikke få fat i dig.`, quiet: true });
+    this.ctx.bus.emit('result', { correct: false, title: L('Ubesvaret opkald', 'Missed call'), text: L(`${from?.split(",")[0]} kunne ikke få fat i dig.`, `${from?.split(",")[0]} couldn't get hold of you.`), quiet: true });
     this.ctx.bus.emit('changed', undefined);
   }
 
@@ -117,7 +118,7 @@ export class CallSystem {
     if (!board) this.stats[kind]++;
     this.ctx.company.changeSatisfaction(board ? RULES.satisfaction.taskTimeout : satisfaction);
     if (board) this.onBoard(board, false);
-    this.ctx.bus.emit('result', { correct: false, title: board ? 'Funktionen blev ikke leveret – den skal laves om' : 'Opkaldet mislykkedes', text, answer: { right: call.task.solution, code: true, sql: true } });
+    this.ctx.bus.emit('result', { correct: false, title: board ? L('Funktionen blev ikke leveret – den skal laves om', `The feature wasn't delivered – it must be redone`) : L('Opkaldet mislykkedes', 'The call failed'), text, answer: { right: call.task.solution, code: true, sql: true } });
     this.ctx.bus.emit('changed', undefined);
   }
 

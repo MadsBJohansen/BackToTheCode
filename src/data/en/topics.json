@@ -1,0 +1,27 @@
+[
+ {
+  "id": "sql",
+  "name": "SQL",
+  "departmentId": "database"
+ },
+ {
+  "id": "prog",
+  "name": "Programming",
+  "departmentId": "backend"
+ },
+ {
+  "id": "su",
+  "name": "Systems Development",
+  "departmentId": "analysis"
+ },
+ {
+  "id": "ito",
+  "name": "IT and Business",
+  "departmentId": "analysis"
+ },
+ {
+  "id": "web",
+  "name": "Frontend (Thymeleaf, HTML, CSS)",
+  "departmentId": "frontend"
+ }
+]

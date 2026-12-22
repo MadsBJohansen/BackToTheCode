@@ -1,0 +1,128 @@
+[
+ {
+  "id": "news-1-1",
+  "level": 1,
+  "paper": "COMPUTERWORLD",
+  "headline": "Garage company builds Bilabonnement's new system – \"they're faster than IBM\"",
+  "story": "In a cold garage on Amager, a young developer sits writing code late into the night. Bilabonnement has dropped the big consultancies and bet on a one-man army. \"He delivers in weeks what IBM would spend a year on,\" says the owner, pouring another cup of coffee.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-1-2",
+  "level": 1,
+  "paper": "JYLLANDS-POSTEN",
+  "headline": "Bilabonnement customers praise the new booking system",
+  "story": "Customers used to wait on the phone for half an hour. Now they can book a car in minutes. \"It's like magic,\" says a happy customer from Viby. Bilabonnement reports fewer complaints than ever.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-1-3",
+  "level": 1,
+  "paper": "BØRSEN",
+  "headline": "Bilabonnement books record number of cars over the weekend",
+  "story": "Easter weekend was the busiest in the company's history. The system coped with the pressure, and every car was rented out by noon on Friday. Now the owners are considering buying more cars.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-1",
+  "level": 2,
+  "paper": "BØRSEN",
+  "headline": "Bilabonnement opens in Aarhus – the system runs smoothly",
+  "story": "With a new branch in Aarhus, the system now has to keep track of cars in two cities. The transition went smoothly: no cars disappeared, and no customers were double-booked. The developers celebrated with fresh rolls.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-2",
+  "level": 2,
+  "paper": "POLITIKEN",
+  "headline": "New law: Company cars must be registered digitally – Bilabonnement is ready",
+  "story": "From next year, all company cars must be registered digitally with the authorities. Many companies are panicking, but Bilabonnement already has everything in its database. Several businesses are now switching to Bilabonnement to avoid the paperwork.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-2-3",
+  "level": 2,
+  "paper": "COMPUTERWORLD",
+  "headline": "Secret DTU project aims to build a thinking computer",
+  "story": "Behind closed doors at DTU, a small team of researchers is working on a computer that can talk and learn. The project's code name is \"Claus\". Critics call it science fiction, but the researchers just smile.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-3-1",
+  "level": 3,
+  "paper": "BERLINGSKE",
+  "headline": "Claus is switched on: Danish AI talks to the researchers",
+  "story": "For the first time, a Danish computer has held a conversation with its creators. Claus answers questions and even asks some of its own. The researchers are thrilled, but one of them admits that Claus has already corrected his spelling.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-3-2",
+  "level": 3,
+  "paper": "EKSTRA BLADET",
+  "headline": "AI master from DTU helps Bilabonnement – customers cheer",
+  "story": "One of the brains behind Claus has taken on Bilabonnement's system, and it shows. Bookings are faster, and the bugs are almost gone. \"He's a legend,\" says an employee in customer service.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-3-3",
+  "level": 3,
+  "paper": "BØRSEN",
+  "headline": "The state picks Bilabonnement for ministers' cars",
+  "story": "After a long tender, the state has chosen Bilabonnement to supply cars for the ministers. The security and stability of the system were decisive. The contract is the biggest in the company's history.",
+  "effect": "euphoria",
+  "factor": 2
+ },
+ {
+  "id": "news-4-1",
+  "level": 4,
+  "paper": "WIRED",
+  "headline": "Claus assistants now write half of all code in Denmark",
+  "story": "Developers across the country have a new AI colleague. Claus suggests code, finds bugs and writes tests. The union is worried, but most developers are happy to be rid of the boring work.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-4-2",
+  "level": 4,
+  "paper": "COMPUTERWORLD",
+  "headline": "Bilabonnement goes online – the AI books the cars",
+  "story": "Customers can now book a car on the new website, and the AI finds the car that suits them best. They can even see a picture of the car before they rent it. The competitors are still trying to work out what \"the internet\" is.",
+  "effect": "euphoria",
+  "factor": 1.5
+ },
+ {
+  "id": "news-4-3",
+  "level": 4,
+  "paper": "BØRSEN",
+  "headline": "Mercedes wants to supply cars to Bilabonnement",
+  "story": "Mercedes has contacted Bilabonnement about a major deal. The German car giant wants its cars in Denmark's most modern rental system. The negotiations are taking place in great secrecy in a lounge in Hamburg.",
+  "effect": "satisfaction"
+ },
+ {
+  "id": "news-5-1",
+  "level": 5,
+  "paper": "WALL STREET JOURNAL",
+  "headline": "Bilabonnement is the world's most talked-about AI success",
+  "story": "From a garage in 1984 to the front page of the Wall Street Journal. Bilabonnement's AI system is now studied by companies all over the world. The share price has risen more than anyone dared to dream.",
+  "effect": "euphoria",
+  "factor": 2
+ },
+ {
+  "id": "news-5-2",
+  "level": 5,
+  "paper": "NEW YORK TIMES",
+  "headline": "Bilabonnement.ai valued at $4 billion",
+  "story": "Investors are lining up to get in. The company is now worth more than several big carmakers. Some experts warn of a bubble, but for now the party goes on up on the 87th floor.",
+  "effect": "boost"
+ },
+ {
+  "id": "news-5-3",
+  "level": 5,
+  "paper": "FORBES",
+  "headline": "CEO from the garage in 1984: \"The AI handles most of it now\"",
+  "story": "Forbes has met the man who started with a single computer in a garage. Today he overlooks all of Manhattan. \"I hardly write code myself anymore,\" he says. \"But I know exactly how it all works.\"",
+  "effect": "euphoria",
+  "factor": 1.5
+ }
+]
