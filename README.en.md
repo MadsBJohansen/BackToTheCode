@@ -38,7 +38,7 @@ A/B/C or 1/2/3 on the keyboard chooses an answer. Ctrl+Enter (Cmd+Enter on a Mac
 
 ## Language
 
-Switch between **DA** and **EN** in the top right corner of the menu, or choose the language under SETTINGS in the game. If you switch in the middle of a level, the game is saved, and you continue from the same place in the new language. The choice is remembered in the browser.
+Switch between **DA** and **EN** in the top right corner of the menu box, or choose the language under SETTINGS in the game. If you switch in the middle of a level, the game is saved, and you continue from the same place in the new language. The choice is remembered in the browser.
 
 - Text in the code is written as `L('dansk', 'english')` (`src/i18n.ts`).
 - Tasks, mails and newspapers are in `src/data/*.json` in Danish and in `src/data/en/*.json` in English. The files have the same structure, ids and solutions.

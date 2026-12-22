@@ -36,7 +36,7 @@ A/B/C eller 1/2/3 på tastaturet vælger et svar. Ctrl+Enter (Cmd+Enter på Mac)
 
 ## Sprog
 
-Skift mellem **DA** og **EN** øverst til højre i menuen, eller vælg sprog under INDSTILLINGER i spillet. Skifter du midt i et level, bliver spillet gemt, og du fortsætter samme sted på det nye sprog. Valget huskes i browseren.
+Skift mellem **DA** og **EN** i menuboksens øverste højre hjørne, eller vælg sprog under INDSTILLINGER i spillet. Skifter du midt i et level, bliver spillet gemt, og du fortsætter samme sted på det nye sprog. Valget huskes i browseren.
 
 - Tekster i koden står som `L('dansk', 'english')` (`src/i18n.ts`).
 - Opgaver, mails og aviser ligger i `src/data/*.json` på dansk og i `src/data/en/*.json` på engelsk. Filerne har samme opbygning, id'er og facit.
