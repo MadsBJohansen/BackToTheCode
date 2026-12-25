@@ -134,7 +134,7 @@ All numbers are in `config/rules.ts`.
 
 ## Sound (`src/ui/sound.ts`)
 
-All sounds are made with Web Audio (no sound files), and each level sounds like its year. The menu is 1984.
+The sounds are made with Web Audio; only the keyboard is recorded. Each level sounds like its year. The menu is 1984.
 
 | Level | Messages and melodies | When the level starts | Music | Background |
 |---|---|---|---|---|
@@ -143,6 +143,8 @@ All sounds are made with Web Audio (no sound files), and each level sounds like 
 | 3 · 1991 | FM bells | the memory counts up | electric piano, finger snaps | keyboards, hard disks, dot matrix printers, footsteps on carpet |
 | 4 · 1996 | bells | the modem dials up | trip hop with a scratched record | keyboards, mouse clicks, inkjet printer, water cooler |
 | 5 · 2000 | soft glass tones | the laptop wakes up | lounge house | taxis and a siren far below, marble floor |
+
+When you press a key, you hear a recording of the year's keyboard: IBM Model F (1984 and the menu), IBM Model M (1987), an office keyboard with rubber domes (1991 and 1996) and a laptop (2000). The colleagues typing in the background use the same recordings. They are all CC0; the sources are in `src/assets/keys/LICENSE.md`.
 
 The phone in 1984-1991 rings like Motorola's ringer chip MC34017-1 (808/1010 Hz, from the data sheet). From 1996 it is the Nokia 3310's standard ringtone (bars 13-16 of Tárrega's Gran Vals from 1902). The music is in the public domain, but Nokia has it as a registered sound trademark, so replace `GRAN_VALS` if the game is to be released. During a hacker attack the music turns dramatic.
 

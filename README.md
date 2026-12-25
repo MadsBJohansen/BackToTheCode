@@ -130,7 +130,7 @@ Alle tal står i `config/rules.ts`.
 
 ## Lyd (`src/ui/sound.ts`)
 
-Alle lyde laves med Web Audio (ingen lydfiler), og hvert level lyder som sit årstal. Menuen er 1984.
+Lydene laves med Web Audio, og kun tastaturet er optagelser. Hvert level lyder som sit årstal. Menuen er 1984.
 
 | Level | Beskeder og melodier | Når levelet starter | Musik | Baggrund |
 |---|---|---|---|---|
@@ -139,6 +139,8 @@ Alle lyde laves med Web Audio (ingen lydfiler), og hvert level lyder som sit år
 | 3 · 1991 | FM-klokker | hukommelsen tælles op | elklaver, fingerknips | tastaturer, harddiske, matrixprintere, skridt på tæppe |
 | 4 · 1996 | klokker | modemet ringer op | triphop med ridset plade | tastaturer, museklik, inkjetprinter, vandautomat |
 | 5 · 2000 | bløde glastoner | den bærbare vågner | lounge-house | taxaer og en sirene langt nede, marmorgulv |
+
+Når man trykker på tastaturet, hører man en optagelse af årets tastatur: IBM Model F (1984 og menuen), IBM Model M (1987), et kontortastatur med gummitaster (1991 og 1996) og en bærbar (2000). Kollegernes tasteri i baggrunden bruger de samme optagelser. De er alle CC0; kilderne står i `src/assets/keys/LICENSE.md`.
 
 Telefonen i 1984-1991 ringer som Motorolas ringechip MC34017-1 (808/1010 Hz, fra databladet). Fra 1996 er det Nokia 3310's standardringetone (takt 13-16 af Tárregas Gran Vals fra 1902). Musikken er fri, men Nokia har den som registreret lydvaremærke, så byt `GRAN_VALS` ud, hvis spillet skal udgives. Under et hackerangreb bliver musikken dramatisk.
 

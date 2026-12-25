@@ -1,10 +1,10 @@
 /**
- * Lyde i retro-stil, lavet med Web Audio (ingen lydfiler). Hvert level lyder som sit årstal (`era`):
+ * Lyde i retro-stil, lavet med Web Audio; kun tastaturerne er optagelser. Hvert level lyder som sit årstal (`era`):
  * 1984 pc-højttaler, der kun kan én tone ad gangen · 1987 og 1991 FM-lydkort · 1996 klokker og modem · 2000 bløde glastoner.
  * Lounge-musikken er den samme akkordrunde i alle levels, men spilles med årtiets instrumenter, og bliver dramatisk under et hackerangreb.
  * Browseren tillader først lyd efter et klik, så AudioContext laves ved første klik (unlock).
  */
-export type Sfx = 'boot' | 'tick' | 'paper' | 'hover' | 'click' | 'key' | 'mail' | 'correct' | 'wrong' | 'fanfare' | 'lose' | 'hacker' | 'alarm'
+export type Sfx = 'boot' | 'tick' | 'paper' | 'hover' | 'click' | 'mail' | 'correct' | 'wrong' | 'fanfare' | 'lose' | 'hacker' | 'alarm'
   | 'cash' | 'notify' | 'coffee' | 'open' | 'hire' | 'uhoh';
 
 const KEY = 'btc-sound';
@@ -12,7 +12,13 @@ const KEY = 'btc-sound';
  *  Musikken er fri, men Nokia har den som varemærke: byt den ud, hvis spillet skal udgives. */
 const GRAN_VALS = 'E6:2 D6:2 Gb5:4 Ab5:4 Db6:2 B5:2 D5:4 E5:4 B5:2 A5:2 Db5:4 E5:4 A5:8';
 
+/** Optagelser af rigtige tastaturer (kilder i src/assets/keys/LICENSE.md): 6-8 taster og mellemrum for hvert. */
+const KEYS = import.meta.glob<string>('../assets/keys/*/*.wav', { eager: true, query: '?inline', import: 'default' });
+/** 1984 IBM Model F · 1987 IBM Model M · 1991 og 1996 kontortastatur med gummitaster · 2000 bærbar */
+const BOARDS = ['model-f', 'model-m', 'office', 'office', 'laptop'];
+
 class Sound {
+  private keys: Record<string, AudioBuffer> = {};
   private ctx?: AudioContext;
   private master?: GainNode;
   private ambGain?: GainNode;
@@ -66,6 +72,10 @@ class Sound {
     const n = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     this.noiseBuf = buf;
+    for (const [path, url] of Object.entries(KEYS)) {
+      void this.ctx.decodeAudioData(Uint8Array.from(atob(url.split(',')[1]), ch => ch.charCodeAt(0)).buffer)
+        .then(b => { this.keys[path.split('/').slice(-2).join('/').replace('.wav', '')] = b; });
+    }
     if (this.ambLevel) { const kind = this.musicKind; this.ambience(this.ambLevel); if (kind === 'drama') this.music('drama'); }
   }
 
@@ -131,13 +141,19 @@ class Sound {
     if (this.era > 1) { fs.forEach(f => this.note(f, dur, vol, at)); return; }
     for (let i = 0; i * 0.045 < dur; i++) this.note(fs[i % fs.length] * 2, 0.045, vol, at + i * 0.045);
   }
-  /** en tast: høje klik i 80'erne, bløde gummitaster i 90'erne, flade taster på den bærbare i 2000 */
-  private keyClick(vol: number, at = 0, out?: AudioNode): void {
-    const [freq, thock] = this.era < 3 ? [3600, 190] : this.era < 5 ? [1900, 130] : [2700, 0];
-    this.noise(0.016, { freq: freq * (0.85 + Math.random() * 0.3), q: 1.5, vol, at, out });
-    if (this.era < 3) this.noise(0.01, { freq: 4500, q: 2, vol: vol * 0.5, at: at + 0.055, out });   // tasten slippes
-    if (thock) this.tone(thock, 0.03, { type: 'sine', vol: vol * 0.7, at, out });
+  /** en tast på årtiets tastatur: den samme tast lyder ens hver gang, men aldrig helt magen til */
+  private keyClick(vol: number, at = 0, out?: AudioNode, code = String(Math.random())): void {
+    const c = this.ctx, board = BOARDS[this.era - 1]; if (!c) return;
+    const wide = /^(Space|Enter|Backspace|Tab|Shift|CapsLock)/.test(code);
+    const n = board === 'laptop' ? 6 : 8, i = [...code].reduce((s, ch) => s + ch.charCodeAt(0), 0) % n + 1;
+    const buffer = this.keys[`${board}/${wide ? 'space' : i}`]; if (!buffer) return;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = buffer; s.playbackRate.value = (wide && code !== 'Space' ? 1.12 : 1) * (0.97 + Math.random() * 0.06);
+    g.gain.value = vol * (0.8 + Math.random() * 0.2);
+    s.connect(g).connect(out ?? this.master!); s.start(c.currentTime + at);
   }
+  /** spilleren trykker på sit eget tastatur; code er KeyboardEvent.code */
+  key(code: string): void { if (!this.muted) this.keyClick(0.35, 0, undefined, code); }
   /** harddisk eller diskettedrev, der søger */
   private seek(clicks: number, step: number, freq: number, vol: number, at = 0, out?: AudioNode): void {
     for (let i = 0; i < clicks; i++) this.noise(0.02, { freq, q: 4, vol: vol * (0.6 + Math.random() * 0.4), at: at + i * step * (0.8 + Math.random() * 0.4), out });
@@ -205,7 +221,6 @@ class Sound {
         if (this.era < 3) { this.tone(1800, 0.03, { vol: 0.05, out: this.speaker }); this.noise(0.02, { freq: 3000, vol: 0.05 }); }
         else { this.noise(0.012, { freq: 3200, q: 2, vol: 0.4 }); this.noise(0.01, { freq: 4200, q: 2, vol: 0.22, at: 0.075 }); }
         break;
-      case 'key': this.keyClick(this.era === 5 ? 0.22 : 0.1); break;
       case 'open': this.note(520, 0.06, 0.08); this.note(780, 0.08, 0.08, 0.06); break;
       case 'mail':   // terminalens klokke, FM-klokker, kontorets ding-dong og til sidst et blødt pling
         ([[[1000, 0], [1000, 0.16]], [[784, 0], [1047, 0.12]], [[659, 0], [880, 0.1], [1319, 0.2]], [[1047, 0], [784, 0.16], [1175, 0.32]], [[1319, 0], [1976, 0.13]]][this.era - 1])
@@ -389,7 +404,7 @@ class Sound {
         this.every(6, 16, () => { const f = 330 + Math.random() * 90, d = 0.12 + Math.random() * 0.3; [f, f * 1.26].forEach(x => this.tone(x, d, { type: 'sawtooth', vol: 0.012, out: street, soft: true })); });   // taxaer
         this.every(40, 80, () => { for (let i = 0; i < 6; i++) { this.tone(520, 0.9, { type: 'triangle', vol: 0.012 * Math.sin(Math.PI * (i + 0.5) / 6), at: i * 1.7, to: 850, soft: true, out: street }); this.tone(850, 0.8, { type: 'triangle', vol: 0.012 * Math.sin(Math.PI * (i + 0.5) / 6), at: i * 1.7 + 0.85, to: 520, soft: true, out: street }); } });   // en sirene langt væk
         this.every(25, 50, () => this.walkBy(room, 7, 0.02, 0.6, true));
-        this.every(20, 40, () => this.typing(room, n(6, 12), 0.008));
+        this.every(20, 40, () => this.typing(room, n(6, 12), 0.004));
         break;
       }
     }

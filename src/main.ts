@@ -235,7 +235,7 @@ else {
 }
 
 document.addEventListener('pointerdown', () => sound.unlock(), true);
-document.addEventListener('keydown', () => sound.unlock(), true);
+document.addEventListener('keydown', e => { sound.unlock(); if (!e.repeat) sound.key(e.code); }, true);
 // A, B og C (eller 1, 2 og 3) vælger et svar, når man ikke er ved at skrive i et felt
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as Element).matches('input, textarea') || document.querySelector('#overlay.on')) return;

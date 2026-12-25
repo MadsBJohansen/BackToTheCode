@@ -75,7 +75,6 @@ export class GameView {
       sound.setVolume(+t.value / 100);
     });
     root.addEventListener('change', e => { const c = (e.target as HTMLElement).classList; if (c.contains('vol') || c.contains('mvol')) sound.play('click'); });
-    root.addEventListener('keydown', e => { const id = (e.target as HTMLElement).id; if ((id === 'sql' || id === 'fixline') && e.key.length === 1) sound.play('key'); });
     // SQL-feltet og ret-koden-linjen deler tekst: kun én af dem er på skærmen ad gangen
     root.addEventListener('input', e => { const t = e.target as HTMLInputElement; if (t.id === 'sql' || t.id === 'fixline') this.sql = t.value; });
     root.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target as HTMLElement).id === 'fixline') { this.act('answerFix'); e.preventDefault(); } });
