@@ -234,8 +234,10 @@ else {
   if (save) load(save); else title();
 }
 
-document.addEventListener('pointerdown', () => sound.unlock(), true);
+document.addEventListener('pointerdown', () => { sound.unlock(); sound.mouse(false); }, true);
+document.addEventListener('pointerup', () => sound.mouse(true), true);
 document.addEventListener('keydown', e => { sound.unlock(); if (!e.repeat) sound.key(e.code); }, true);
+document.addEventListener('keyup', e => sound.key(e.code, true), true);
 // A, B og C (eller 1, 2 og 3) vælger et svar, når man ikke er ved at skrive i et felt
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as Element).matches('input, textarea') || document.querySelector('#overlay.on')) return;
@@ -248,5 +250,4 @@ document.addEventListener('mouseover', e => {   // et lille klik, når musen kom
   if (b && b !== hovered) sound.play('hover');
   hovered = b ?? null;
 });
-document.addEventListener('click', e => { if ((e.target as Element).closest?.('button, summary')) sound.play('click'); }, true);
 

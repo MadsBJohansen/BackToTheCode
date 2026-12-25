@@ -134,17 +134,17 @@ All numbers are in `config/rules.ts`.
 
 ## Sound (`src/ui/sound.ts`)
 
-The sounds are made with Web Audio; only the keyboard is recorded. Each level sounds like its year. The menu is 1984.
+The keyboard, mouse, power switch, floppy drive and room acoustics are real recordings. The rest is made with Web Audio. Each level sounds like its year. The menu is 1984.
 
 | Level | Messages and melodies | When the level starts | Music | Background |
 |---|---|---|---|---|
-| 1 · 1984 | PC speaker, one tone at a time | beep and floppy drive | analog synth and drum machine | computer hum, floppy drive, coffee, a car on the road |
-| 2 · 1987 | FM sound card | the hard disk spins up | FM electric piano, dry snare drum | hall with echo, a few people, dot matrix printer, the gate |
-| 3 · 1991 | FM bells | the memory counts up | electric piano, finger snaps | keyboards, hard disks, dot matrix printers, footsteps on carpet |
+| 1 · 1984 | PC speaker, one tone at a time | red IBM switch, beep and floppy drive | analog synth and drum machine | computer hum, floppy drive, coffee, a car on the road |
+| 2 · 1987 | FM sound card | red IBM switch, beep and floppy drive | FM electric piano, dry snare drum | hall with echo, a few people, dot matrix printer, the gate |
+| 3 · 1991 | FM bells | switch, the memory counts up, floppy drive | electric piano, finger snaps | keyboards, hard disks, dot matrix printers, footsteps on carpet |
 | 4 · 1996 | bells | the modem dials up | trip hop with a scratched record | keyboards, mouse clicks, inkjet printer, water cooler |
 | 5 · 2000 | soft glass tones | the laptop wakes up | lounge house | taxis and a siren far below, marble floor |
 
-When you press a key, you hear a recording of the year's keyboard: IBM Model F (1984 and the menu), IBM Model M (1987), an office keyboard with rubber domes (1991 and 1996) and a laptop (2000). The colleagues typing in the background use the same recordings. They are all CC0; the sources are in `src/assets/keys/LICENSE.md`.
+When you press a key, you hear the whole stroke from the year's keyboard: IBM Model F (1984 and the menu), IBM's buckling springs as on the Model M (1987), ALPS switches (1991), an office keyboard with rubber domes (1996) and a laptop (2000). The press sounds when the key goes down and the release when it comes up, and both ring out in the room: a real basement's acoustics for the garage, an ordinary room's for the offices. The mouse has a press and a release too. The colleagues' typing uses the same recordings. All sources and licences are in `src/assets/LYDE.md`.
 
 The phone in 1984-1991 rings like Motorola's ringer chip MC34017-1 (808/1010 Hz, from the data sheet). From 1996 it is the Nokia 3310's standard ringtone (bars 13-16 of Tárrega's Gran Vals from 1902). The music is in the public domain, but Nokia has it as a registered sound trademark, so replace `GRAN_VALS` if the game is to be released. During a hacker attack the music turns dramatic.
 
