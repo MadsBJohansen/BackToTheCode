@@ -134,15 +134,15 @@ All numbers are in `config/rules.ts`.
 
 ## Sound (`src/ui/sound.ts`)
 
-The keyboard, mouse, power switch, floppy drive and room acoustics are real recordings. The rest is made with Web Audio. Each level sounds like its year. The menu is 1984.
+The keyboard, mouse, computer, floppy drive, fan, office, street and room acoustics are real recordings. Messages, phone, modem and music are made with Web Audio. Each level sounds like its year. The menu is 1984.
 
 | Level | Messages and melodies | When the level starts | Music | Background |
 |---|---|---|---|---|
-| 1 · 1984 | PC speaker, one tone at a time | red IBM switch, beep and floppy drive | analog synth and drum machine | computer hum, floppy drive, coffee, a car on the road |
-| 2 · 1987 | FM sound card | red IBM switch, beep and floppy drive | FM electric piano, dry snare drum | hall with echo, a few people, dot matrix printer, the gate |
-| 3 · 1991 | FM bells | switch, the memory counts up, floppy drive | electric piano, finger snaps | keyboards, hard disks, dot matrix printers, footsteps on carpet |
-| 4 · 1996 | bells | the modem dials up | trip hop with a scratched record | keyboards, mouse clicks, inkjet printer, water cooler |
-| 5 · 2000 | soft glass tones | the laptop wakes up | lounge house | taxis and a siren far below, marble floor |
+| 1 · 1984 | PC speaker, one tone at a time | an IBM PC is switched on: switch, fan, beep and drive | analog synth and drum machine | the computer running, a desk fan turning back and forth, floppy drive |
+| 2 · 1987 | FM sound card | the same IBM PC | FM electric piano, dry snare drum | the computer, and a few people far away in a hall with echo |
+| 3 · 1991 | FM bells | the same IBM PC | electric piano, finger snaps | the computer, colleagues, a phone, paper and many keyboards |
+| 4 · 1996 | bells | the modem dials up | trip hop with a scratched record | a calmer computer fan and a busy office |
+| 5 · 2000 | soft glass tones | the laptop wakes up | lounge house | the street far below, marble floor |
 
 When you press a key, you hear the whole stroke from the year's keyboard: IBM Model F (1984 and the menu), IBM's buckling springs as on the Model M (1987), ALPS switches (1991), an office keyboard with rubber domes (1996) and a laptop (2000). The press sounds when the key goes down and the release when it comes up, and both ring out in the room: a real basement's acoustics for the garage, an ordinary room's for the offices. The mouse has a press and a release too. The colleagues' typing uses the same recordings. All sources and licences are in `src/assets/LYDE.md`.
 

@@ -1,5 +1,5 @@
 /**
- * Lyde i retro-stil, lavet med Web Audio. Tastaturer, mus, tænd-knap, diskettedrev og rumklang er rigtige optagelser (kilder i src/assets/LYDE.md). Hvert level lyder som sit årstal (`era`):
+ * Lyde i retro-stil, lavet med Web Audio. Tastaturer, mus, computer, diskettedrev, blæser, kontor, gade og rumklang er rigtige optagelser (kilder i src/assets/LYDE.md). Hvert level lyder som sit årstal (`era`):
  * 1984 pc-højttaler, der kun kan én tone ad gangen · 1987 og 1991 FM-lydkort · 1996 klokker og modem · 2000 bløde glastoner.
  * Lounge-musikken er den samme akkordrunde i alle levels, men spilles med årtiets instrumenter, og bliver dramatisk under et hackerangreb.
  * Browseren tillader først lyd efter et klik, så AudioContext laves ved første klik (unlock).
@@ -12,11 +12,14 @@ const KEY = 'btc-sound';
  *  Musikken er fri, men Nokia har den som varemærke: byt den ud, hvis spillet skal udgives. */
 const GRAN_VALS = 'E6:2 D6:2 Gb5:4 Ab5:4 Db6:2 B5:2 D5:4 E5:4 B5:2 A5:2 Db5:4 E5:4 A5:8';
 
-/** Alle optagelser: keys/<tastatur>/p1.. (tryk), r1.. (slip) og space, pc/<lyd> og rooms/<rum> (rumklang). */
-const RECORDINGS = import.meta.glob<string>('../assets/{keys/*,pc,rooms}/*.flac', { eager: true, query: '?inline', import: 'default' });
+/** Alle optagelser: keys/<tastatur>/p1.. (tryk), r1.. (slip) og space, pc/<lyd>, amb/<baggrund> og rooms/<rum> (rumklang). */
+const RECORDINGS = import.meta.glob<string>('../assets/{keys/*,pc,amb,rooms}/*.{flac,mp3}', { eager: true, query: '?inline', import: 'default' });
 const recorded = (prefix: string) => Object.keys(RECORDINGS).filter(p => p.includes(`/${prefix}`)).length;
 /** 1984 IBM Model F · 1987 IBM's fjedertaster (Model M) · 1991 ALPS-taster · 1996 kontortastatur med gummitaster · 2000 bærbar */
 const BOARDS = ['model-f', 'model-m', 'alps', 'office', 'laptop'];
+
+/** computerens styrke: kontakt, bip, drev og blæser er én optagelse, så de passer sammen */
+const PC = 0.42;
 
 class Sound {
   private recordings: Record<string, AudioBuffer> = {};
@@ -31,7 +34,10 @@ class Sound {
   private musicKind: 'lounge' | 'drama' | null = null;
   private noiseBuf?: AudioBuffer;
   private ambStop: (() => void)[] = [];
+  /** baggrunde, hvis optagelse ikke er pakket ud endnu */
+  private waiting: (() => void)[] = [];
   private ambLevel = 0;
+  private running = false;
   /** årtiet, effekterne spiller i: levelets nummer; menuen er 1984 */
   private era = 1;
   /** pc-højttaleren fra 1984: lille og uden bas */
@@ -78,9 +84,9 @@ class Sound {
     this.room = this.ctx.createConvolver(); this.room.normalize = false; this.room.connect(this.master);
     for (const [path, url] of Object.entries(RECORDINGS)) {
       void this.ctx.decodeAudioData(Uint8Array.from(atob(url.split(',')[1]), ch => ch.charCodeAt(0)).buffer)
-        .then(b => { this.recordings[path.replace(/^.*assets\//, '').replace('.flac', '')] = b; if (path.includes('/rooms/')) this.enterRoom(); });
+        .then(b => { this.recordings[path.replace(/^.*assets\//, '').replace(/\.\w+$/, '')] = b; if (path.includes('/rooms/')) this.enterRoom(); this.waiting.splice(0).forEach(f => f()); });
     }
-    if (this.ambLevel) { const kind = this.musicKind; this.ambience(this.ambLevel); if (kind === 'drama') this.music('drama'); }
+    if (this.ambLevel) { const kind = this.musicKind; this.ambience(this.ambLevel, this.running); if (kind === 'drama') this.music('drama'); }
   }
 
   /** slå alle lyde fra/til */
@@ -180,18 +186,6 @@ class Sound {
     for (let i = 0; i < moves; i++) { const far = Math.random() < 0.3, k = 1 + Math.floor(Math.random() * 6), name = `pc/${far ? 'seek' : 'step'}${k}`; this.recording(name, vol, { at: t, out }); t += far ? (this.recordings[name]?.duration ?? 0.4) + 0.05 : 0.09 + Math.random() * 0.12; }
     return t;
   }
-  /** harddisk, der søger */
-  private seek(clicks: number, step: number, freq: number, vol: number, at = 0, out?: AudioNode): void {
-    for (let i = 0; i < clicks; i++) this.noise(0.02, { freq, q: 4, vol: vol * (0.6 + Math.random() * 0.4), at: at + i * step * (0.8 + Math.random() * 0.4), out });
-  }
-  /** matrixprinter: nålene hamrer en linje, og papiret rykker */
-  private dotMatrix(lines: number, vol: number, out: AudioNode): void {
-    for (let l = 0; l < lines; l++) {
-      const at = l * 0.85, n = 14 + Math.floor(Math.random() * 14);
-      for (let i = 0; i < n; i++) this.noise(0.014, { freq: l % 2 ? 1500 : 1700, q: 5, vol, at: at + i * 0.024, out });
-      this.noise(0.09, { freq: 500, q: 1, vol: vol * 0.8, at: at + 0.72, out });
-    }
-  }
   /** modem, der ringer op: bærebølger, som svarer hinanden, og så støj */
   private modem(at: number, vol: number): void {
     const out = this.chainTo(this.master!, [], ['highpass', 400], ['lowpass', 3200]);   // telefonlinjens smalle lyd
@@ -200,20 +194,22 @@ class Sound {
     this.noise(0.9, { freq: 1700, q: 0.6, vol: vol * 1.6, at: at + 1.2, out }); this.noise(0.7, { freq: 2600, q: 2, vol: vol * 1.2, at: at + 1.5, out });
   }
 
-  /** en uendelig, filtreret støj (baggrund): returnerer dens gain, så den kan svinge */
-  private bed(freq: number, type: BiquadFilterType, vol: number, q = 0.7): GainNode {
-    const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = this.noiseBuf!; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
-    s.connect(f).connect(g).connect(this.ambGain!); s.start();
-    this.ambStop.push(() => s.stop());
-    return g;
-  }
-
-  private hum(freq: number, vol: number, type: OscillatorType = 'sine'): void {
-    const c = this.ctx!, o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.value = freq; g.gain.value = vol;
-    o.connect(g).connect(this.ambGain!); o.start();
-    this.ambStop.push(() => o.stop());
+  /** en optagelse i ring (computer, blæser, kontor). Filen er et helt antal sekunder plus lidt overlap, så samlingen ikke høres.
+   *  sweep: en blæser, der drejer; den er svag og mørk, når den vender væk */
+  private runs(name: string, vol: number, o: { at?: number; sweep?: number; out?: AudioNode; spinUp?: boolean } = {}): void {
+    const c = this.ctx!, buffer = this.recordings[name];
+    if (!buffer) { const level = this.ambLevel; this.waiting.push(() => { if (this.ambLevel === level) this.runs(name, vol, o); }); return; }
+    const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(), t = c.currentTime + (o.at ?? 0);
+    s.buffer = buffer; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + Math.floor(buffer.duration); f.frequency.value = 20000;
+    if (o.spinUp) { s.playbackRate.setValueAtTime(0.5, t); s.playbackRate.linearRampToValueAtTime(1, t + 1.4); }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1); s.connect(f).connect(g).connect(p).connect(o.out ?? this.ambGain!); s.start(t);
+    const all: AudioScheduledSourceNode[] = [s];
+    if (o.sweep) {
+      const turn = c.createOscillator(); turn.frequency.value = o.sweep; f.frequency.value = 1400;
+      for (const [param, depth] of [[g.gain, vol * 0.45], [f.frequency, 950], [p.pan, 0.35]] as [AudioParam, number][]) { const d = c.createGain(); d.gain.value = depth; turn.connect(d).connect(param); }
+      turn.start(t); all.push(turn);
+    }
+    this.ambStop.push(() => all.forEach(x => x.stop()));
   }
 
   /** gentager en lyd med tilfældigt mellemrum (min–max sek.), så længe levelet kører */
@@ -277,17 +273,22 @@ class Sound {
     }
   }
 
-  /** computeren tændes, når levelet starter: den røde kontakt fra en IBM PC, og i 80'erne og 1991 et rigtigt diskettedrev */
+  /** computeren kører: IBM PC'en til og med 1991, en maskine med rolig blæser i 1996, og den bærbare er lydløs */
+  private computer(at: number): void {
+    if (this.era < 4) this.runs('pc/run', PC / this.ambVolume, { at }); else if (this.era === 4) this.runs('pc/run-90', 0.05 / this.ambVolume, { at, spinUp: at > 0 });
+  }
+
+  /** computeren tændes, når levelet starter: den røde kontakt fra en IBM PC, og i 1984-1991 en hel optagelse af den, der starter */
   private boot(): void {
     if (this.era === 5) { this.recording('pc/button-down', 0.5); this.recording('pc/button-up', 0.4, { at: 0.16 }); this.chord([220, 330, 494, 659], 1.4, 0.05, 0.3); this.note(988, 0.6, 0.05, 0.8); return; }   // den bærbare vågner
-    this.recording('pc/switch-on', 0.75);
+    if (this.era < 4) {   // én optagelse af en IBM PC fra 1981: kontakt, blæser, hukommelsestest, bip og drev, og så kører den
+      this.recording('pc/start', PC); this.computer(8.2); return;
+    }
+    this.recording('pc/switch-on', 0.75); this.computer(0.3);
     if (this.era === 4) {   // modemet ringer op til internettet (tastetoner)
       [[770, 1336], [697, 1209], [852, 1477], [941, 1336], [697, 1477], [770, 1209]].forEach((p, i) => p.forEach(f => this.tone(f, 0.09, { type: 'sine', vol: 0.05, at: 0.5 + i * 0.13, soft: true })));
       this.modem(1.5, 0.045); return;
     }
-    if (this.era === 3) for (let i = 0; i < 14; i++) this.tone(1500, 0.012, { vol: 0.05, at: 0.5 + i * 0.05, out: this.speaker });   // hukommelsen tælles op
-    const beep = this.era === 3 ? 1.3 : 0.7; this.tone(1000, 0.18, { vol: 0.08, at: beep, out: this.speaker });
-    const end = this.drive(9, 0.55, beep + 0.75); this.recording('pc/motor', 0.5, { at: beep + 0.25, seconds: end - beep + 0.5 });
   }
 
   /** 80'ernes ringetone: som Motorolas ringechip MC34017-1, der skifter mellem 808 og 1010 Hz 12,5 gange i sekundet */
@@ -340,15 +341,6 @@ class Sound {
     return out;
   }
 
-  /** en person, der går forbi: hæl og tå, først svagt, så tæt på, så væk igen */
-  private walkBy(out: AudioNode, steps: number, vol: number, pace = 0.5, hard = false): void {
-    for (let i = 0; i < steps; i++) {
-      const near = Math.sin(Math.PI * (i + 0.5) / steps), at = i * pace * (0.95 + Math.random() * 0.1);
-      this.tone(90 + Math.random() * 20, 0.07, { type: 'sine', vol: vol * near, at, to: 50, out });
-      this.noise(hard ? 0.02 : 0.04, { freq: hard ? 1400 : 350, type: hard ? 'bandpass' : 'lowpass', vol: vol * (hard ? 1.2 : 0.6) * near, at: at + 0.05, out });   // hårdt gulv klikker
-    }
-  }
-
   /** et rum med ekko, fx lagerhallen eller marmorgulvet */
   private echo(out: AudioNode, time: number, back: number): AudioNode {
     const c = this.ctx!, d = c.createDelay(1), g = c.createGain(), into = c.createGain();
@@ -374,59 +366,44 @@ class Sound {
     stops.push(() => clearInterval(id));
   }
 
-  ambience(level: number): void {
+  /** running: computeren er allerede tændt (et gemt spil); ellers tænder boot() den */
+  ambience(level: number, running = false): void {
     this.stopAmbience();
-    this.ambLevel = level;
+    this.ambLevel = level; this.running = running;
     if (level) { this.era = level; this.enterRoom(); }
     if (!this.ctx || !level) return;
     this.ambVolume = ({ 1: 2.5, 2: 4, 3: 4, 4: 4, 5: 3 } as Record<number, number>)[level] ?? 1;
     this.ambGain!.gain.setTargetAtTime(this.bgMuted ? 0 : this.ambVolume, this.ctx.currentTime, 0.3);
     this.music('lounge');
+    if (running) this.computer(0);
     const n = (a: number, b: number) => a + Math.floor(Math.random() * (b - a));
     switch (level) {
-      case 1: {   // garagen 1984: computerens brum, diskettedrevet, kaffen og en bil, der kører forbi på vejen
-        const muffled = this.chain(['lowpass', 2200]), car = this.chain(['lowpass', 260]);
-        this.bed(300, 'lowpass', 0.012);
-        this.hum(50, 0.015); this.hum(100, 0.006);   // dansk strøm: 50 Hz
-        this.every(9, 18, () => { for (let i = 0; i < 6; i++) this.tone(250 + Math.random() * 250, 0.07, { type: 'sine', vol: 0.02, at: i * 0.12, to: 600, out: muffled }); });   // kaffen bobler
-        this.every(8, 16, () => { const s = this.drive(n(4, 8), 0.07, 0.4, muffled); this.recording('pc/motor', 0.08, { out: muffled, seconds: s + 0.7 }); });   // diskettedrevet
-        this.every(25, 50, () => { for (let i = 0; i < 12; i++) this.noise(0.7, { freq: 180, q: 0.6, vol: 0.06 * Math.sin(Math.PI * (i + 0.5) / 12), at: i * 0.3, out: car }); });
+      case 1: {   // garagen 1984: blæseren på bordet drejer frem og tilbage, og diskettedrevet arbejder af og til
+        const muffled = this.chain(['lowpass', 2200]);
+        this.runs('amb/fan', 0.036, { sweep: 0.075 });
+        this.every(12, 26, () => { const s = this.drive(n(4, 8), 0.07, 0.4, muffled); this.recording('pc/motor', 0.08, { out: muffled, seconds: s + 0.7 }); });
         break;
       }
-      case 2: {   // lageret 1987: få mennesker i en hal med ekko, terminaltastaturer og en matrixprinter
-        const hall = this.echo(this.chain(['lowpass', 2600]), 0.13, 0.35);
-        this.bed(220, 'lowpass', 0.004);
+      case 2: {   // lageret 1987: få mennesker langt væk i en hal med ekko
+        const hall = this.echo(this.chain(['lowpass', 1500]), 0.13, 0.35);
+        this.runs('amb/office', 0.022, { out: hall });
         this.every(6, 14, () => this.typing(hall, n(8, 20), 0.012));
-        this.every(14, 28, () => this.walkBy(hall, n(6, 10), 0.03, 0.55, true));
-        this.every(22, 40, () => this.dotMatrix(n(2, 4), 0.022, hall));
-        this.every(35, 60, () => { this.tone(75, 0.5, { type: 'sine', vol: 0.03, to: 45, out: hall }); this.noise(0.25, { freq: 700, q: 2, vol: 0.02, out: hall }); });   // porten
         break;
       }
-      case 3: {   // kontoret 1991: gulvtæppe, mange tastaturer, harddiske og matrixprintere
-        const room = this.chain(['lowpass', 2200]);
+      case 3: {   // kontoret 1991: gulvtæppe, kolleger og mange tastaturer
+        const room = this.chain(['lowpass', 3200]);
+        this.runs('amb/office', 0.03, { out: room });
         this.every(1.5, 4, () => this.typing(room, n(8, 20), 0.02));
-        this.every(7, 14, () => this.walkBy(room, n(6, 11), 0.05, 0.5));
-        this.every(9, 20, () => this.seek(n(6, 16), 0.045, 1400, 0.03, 0, room));   // harddisk
-        this.every(16, 32, () => this.dotMatrix(n(2, 5), 0.02, room));
-        this.every(12, 25, () => this.noise(0.2, { freq: 2000, q: 0.6, vol: 0.01, out: room }));   // papir
-        this.hum(100, 0.003);
         break;
       }
-      case 4: {   // open office 1996: hektisk, tastaturer og mus overalt, inkjetprinter og vandautomaten
-        const room = this.chain(['lowpass', 2400]);
-        this.every(0.8, 2.5, () => this.typing(room, n(10, 25), 0.022, 0.07));
-        this.every(2, 5, () => { for (let i = n(1, 3); i--;) { this.noise(0.012, { freq: 2200, q: 2, vol: 0.03, at: i * 0.3, out: room }); this.noise(0.01, { freq: 2400, q: 2, vol: 0.02, at: i * 0.3 + 0.08, out: room }); } });   // museklik
-        this.every(2.5, 6, () => this.walkBy(room, n(5, 10), 0.06, 0.36));   // folk der går hurtigt
-        this.every(15, 30, () => { for (let i = n(4, 8); i--;) { this.noise(0.4, { freq: i % 2 ? 1100 : 1300, q: 1.5, vol: 0.012, at: i * 0.5, out: room }); this.tone(i % 2 ? 210 : 230, 0.38, { type: 'triangle', vol: 0.004, at: i * 0.5, soft: true, out: room }); } });   // inkjet
-        this.every(20, 40, () => { for (let i = 0; i < 4; i++) this.tone(200 + Math.random() * 120, 0.12, { type: 'sine', vol: 0.02, at: i * 0.18, to: 420, out: room }); });   // vandautomaten
+      case 4: {   // open office 1996: hektisk, tastaturer overalt
+        this.runs('amb/office', 0.042);
+        this.every(0.8, 2.5, () => this.typing(this.ambGain!, n(10, 25), 0.018, 0.07));
         break;
       }
-      case 5: {   // CEO-kontoret i New York 2000: Manhattan langt nede, marmorgulv og en bærbar
-        const street = this.chain(['lowpass', 700]), room = this.echo(this.chain(['lowpass', 3000]), 0.09, 0.3);
-        this.bed(160, 'lowpass', 0.016);
-        this.every(6, 16, () => { const f = 330 + Math.random() * 90, d = 0.12 + Math.random() * 0.3; [f, f * 1.26].forEach(x => this.tone(x, d, { type: 'sawtooth', vol: 0.012, out: street, soft: true })); });   // taxaer
-        this.every(40, 80, () => { for (let i = 0; i < 6; i++) { this.tone(520, 0.9, { type: 'triangle', vol: 0.012 * Math.sin(Math.PI * (i + 0.5) / 6), at: i * 1.7, to: 850, soft: true, out: street }); this.tone(850, 0.8, { type: 'triangle', vol: 0.012 * Math.sin(Math.PI * (i + 0.5) / 6), at: i * 1.7 + 0.85, to: 520, soft: true, out: street }); } });   // en sirene langt væk
-        this.every(25, 50, () => this.walkBy(room, 7, 0.02, 0.6, true));
+      case 5: {   // CEO-kontoret i New York 2000: gaden langt nede, marmorgulv og en bærbar
+        const room = this.echo(this.chain(['lowpass', 3000]), 0.09, 0.3);
+        this.runs('amb/street', 0.05, { out: this.chain(['lowpass', 700]) });
         this.every(20, 40, () => this.typing(room, n(6, 12), 0.004));
         break;
       }

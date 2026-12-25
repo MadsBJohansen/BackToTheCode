@@ -130,15 +130,15 @@ Alle tal står i `config/rules.ts`.
 
 ## Lyd (`src/ui/sound.ts`)
 
-Tastatur, mus, tænd-knap, diskettedrev og rumklang er rigtige optagelser. Resten laves med Web Audio. Hvert level lyder som sit årstal. Menuen er 1984.
+Tastatur, mus, computer, diskettedrev, blæser, kontor, gade og rumklang er rigtige optagelser. Beskeder, telefon, modem og musik laves med Web Audio. Hvert level lyder som sit årstal. Menuen er 1984.
 
 | Level | Beskeder og melodier | Når levelet starter | Musik | Baggrund |
 |---|---|---|---|---|
-| 1 · 1984 | pc-højttaler, én tone ad gangen | rød IBM-kontakt, bip og diskettedrev | analog synth og rytmeboks | computerbrum, diskettedrev, kaffe, en bil på vejen |
-| 2 · 1987 | FM-lydkort | rød IBM-kontakt, bip og diskettedrev | FM-elklaver, tør lilletromme | hal med ekko, få mennesker, matrixprinter, porten |
-| 3 · 1991 | FM-klokker | kontakt, hukommelsen tælles op, diskettedrev | elklaver, fingerknips | tastaturer, harddiske, matrixprintere, skridt på tæppe |
-| 4 · 1996 | klokker | modemet ringer op | triphop med ridset plade | tastaturer, museklik, inkjetprinter, vandautomat |
-| 5 · 2000 | bløde glastoner | den bærbare vågner | lounge-house | taxaer og en sirene langt nede, marmorgulv |
+| 1 · 1984 | pc-højttaler, én tone ad gangen | en IBM PC tændes: kontakt, blæser, bip og drev | analog synth og rytmeboks | computeren kører, en bordventilator drejer frem og tilbage, diskettedrev |
+| 2 · 1987 | FM-lydkort | samme IBM PC | FM-elklaver, tør lilletromme | computeren, og få mennesker langt væk i en hal med ekko |
+| 3 · 1991 | FM-klokker | samme IBM PC | elklaver, fingerknips | computeren, kolleger, telefon, papir og mange tastaturer |
+| 4 · 1996 | klokker | modemet ringer op | triphop med ridset plade | en roligere computerblæser og et travlt kontor |
+| 5 · 2000 | bløde glastoner | den bærbare vågner | lounge-house | gaden langt nede, marmorgulv |
 
 Når man trykker på en tast, hører man hele anslaget fra årets tastatur: IBM Model F (1984 og menuen), IBM's fjedertaster som på Model M (1987), ALPS-taster (1991), kontortastatur med gummitaster (1996) og bærbar (2000). Trykket lyder, når tasten går ned, slippet når den går op, og begge klinger ud i rummet: garagen i en rigtig kælders klang, kontorerne i et almindeligt rums. Musen har også tryk og slip. Kollegernes tasteri bruger de samme optagelser. Alle kilder og licenser står i `src/assets/LYDE.md`.
 

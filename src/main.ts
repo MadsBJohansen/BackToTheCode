@@ -159,7 +159,7 @@ async function play(levelId: number, carry?: Carry, crashOnly = false, resume?: 
   };
   const view = new GameView(freshStage(art.glass), game, runner.schema(), art, menu);
   game.bus.on('levelEnded', e => ended(e));
-  sound.ambience(levelId);
+  sound.ambience(levelId, !!resume || crashOnly);
   if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;   // til test i browseren under npm run dev
   if (resume) { view.replay(resume.actions, resume.now); start(game, view); }   // står i kaffepausen, hvor der blev gemt
   else if (crashOnly) start(game, view);   // GameView viser selv krakkets intro, og spillet venter på den
